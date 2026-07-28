@@ -1,0 +1,1626 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Pixel Bitmap Designer</title>
+<style>
+  :root{
+    --bg:#1b1d22; --panel:#24262c; --panel2:#2c2f36; --border:#3a3d45;
+    --text:#e8e8ea; --accent:#5ac8fa; --accent2:#ffcc33;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:Segoe UI,Arial,sans-serif;font-size:13px;}
+  #app{display:flex;height:100%;}
+  .panel{background:var(--panel);border-right:1px solid var(--border);padding:10px;overflow-y:auto;}
+  #left{width:240px;}
+  #right{width:260px;border-right:none;border-left:1px solid var(--border);}
+  #center{flex:1;display:flex;flex-direction:column;min-width:0;}
+  #toolbar{background:var(--panel2);border-bottom:1px solid var(--border);padding:6px 10px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
+  #canvasWrap{flex:1;overflow:auto;background:#111214;display:flex;align-items:flex-start;justify-content:flex-start;padding:24px;}
+  #stage{position:relative;background:#000;box-shadow:0 0 0 1px #444, 0 4px 20px rgba(0,0,0,.5);}
+  #drawCanvas{display:block;image-rendering:pixelated;cursor:crosshair;}
+  h3{margin:4px 0 8px;font-size:12px;color:var(--accent);text-transform:uppercase;letter-spacing:.5px;}
+  label{display:block;margin:6px 0 2px;color:#aaa;font-size:11px;}
+  input[type=number], input[type=text], select{
+    width:100%;background:#15161a;border:1px solid var(--border);color:var(--text);
+    padding:4px 6px;border-radius:4px;font-size:12px;
+  }
+  input[type=color]{width:100%;height:26px;border:1px solid var(--border);border-radius:4px;background:#15161a;padding:2px;}
+  input[type=range]{width:100%;}
+  .row2{display:flex;gap:6px;}
+  .row2>div{flex:1;}
+  .row3{display:flex;gap:4px;}
+  .row3>button{flex:1;padding:6px 2px;}
+  button{
+    background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:5px;
+    padding:6px 10px;cursor:pointer;font-size:12px;
+  }
+  button:hover{background:#383b43;}
+  button.active{background:var(--accent);color:#001;border-color:var(--accent);}
+  button.tool{display:flex;flex-direction:column;align-items:center;gap:2px;width:56px;padding:6px 2px;}
+  .toolgrp{display:flex;gap:4px;}
+  hr{border:none;border-top:1px solid var(--border);margin:10px 0;}
+  #elList{list-style:none;margin:0;padding:0;}
+  #elList li{
+    padding:6px 8px;border-radius:4px;margin-bottom:3px;cursor:pointer;background:#1d1f24;
+    display:flex;justify-content:space-between;align-items:center;font-size:11px;
+  }
+  #elList li.sel{background:#3a5570;}
+  #elList li span.del{color:#e66;padding:0 4px;}
+  .checkboxrow{display:flex;align-items:center;gap:6px;margin:6px 0;}
+  .zoomrow{display:flex;gap:4px;align-items:center;margin-left:auto;}
+  .small{font-size:10px;color:#888;}
+  .colorSwatches{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;}
+  .sw{width:18px;height:18px;border-radius:3px;border:1px solid #555;cursor:pointer;}
+  #propsEmpty{color:#777;font-style:italic;margin-top:20px;}
+  .bigTextInput{
+    font-size:18px !important;
+    padding:10px 12px !important;
+    height:auto !important;
+    border:2px solid var(--accent) !important;
+    background:#0d1116 !important;
+    font-weight:600;
+  }
+  .alignGrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;margin-top:6px;}
+  .alignGrid button{padding:8px 2px;font-size:11px;}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <div id="left" class="panel">
+    <h3 data-i18n="canvas_h3">Leinwand</h3>
+    <div class="row2">
+      <div><label data-i18n="width_label">Breite (px)</label><input id="cWidth" type="number" value="320" min="1"></div>
+      <div><label data-i18n="height_label">Höhe (px)</label><input id="cHeight" type="number" value="240" min="1"></div>
+    </div>
+    <label data-i18n="bgcolor_label">Hintergrundfarbe</label>
+    <input id="cBg" type="color" value="#000000">
+    <button id="applyCanvas" data-i18n="apply_size_btn" style="width:100%;margin-top:8px;">Größe anwenden</button>
+
+    <hr>
+    <h3 data-i18n="templates_h3">Vorlagen (Templates)</h3>
+    <button id="btnTemplatesFolder" data-i18n="choose_template_folder_btn" style="width:100%;">Vorlagen-Ordner wählen…</button>
+    <input id="fileTemplates" type="file" webkitdirectory directory multiple accept="image/*,.json" style="display:none;">
+    <div id="templateModeNote" class="small" style="margin-top:6px;"></div>
+    <div id="templateGrid" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;"></div>
+
+    <div id="templateSaveBox" style="display:none;margin-top:10px;">
+      <label data-i18n="template_name_label">Template-Name (Dateiname ohne Endung)</label>
+      <input id="templateNameInput" type="text" data-i18n-placeholder="template_name_placeholder" placeholder="z.B. ActrosO">
+      <button id="btnSaveTemplate" data-i18n="save_template_btn" style="width:100%;margin-top:6px;">Als Template speichern (inkl. Textfelder)</button>
+      <div class="small" data-i18n-html="save_template_note" style="margin-top:4px;">Speichert Position/Farbe/Schrift aller aktuellen Elemente als <code>&lt;Name&gt;.json</code> neben dem Bild.</div>
+    </div>
+
+    <hr>
+    <h3 data-i18n="project_h3">Projekt</h3>
+    <button id="btnSave" data-i18n="save_project_btn" style="width:100%;margin-bottom:6px;">Projekt speichern (.json)</button>
+    <button id="btnLoad" data-i18n="load_project_btn" style="width:100%;">Projekt laden</button>
+    <input id="fileLoad" type="file" accept=".json" style="display:none;">
+
+    <hr>
+    <h3 data-i18n="export_h3">Export</h3>
+    <button id="btnExport" data-i18n="export_btn" style="width:100%;">Bitmap exportieren (16-Bit RGB565 .bmp)</button>
+    <div class="small" data-i18n-html="export_note" style="margin-top:6px;">Export exakt in Pixelgröße, als 16-Bit RGB565-BMP mit BITFIELDS-Header. <strong>Dieses exakte Format wird zwingend benötigt, damit FrSky Ethos die Bitmap korrekt einlesen kann</strong> — ein normales 24-Bit-BMP oder PNG wird dort nicht erkannt.</div>
+  </div>
+
+  <div id="center">
+    <div id="toolbar">
+      <button id="btnNewCanvas" data-i18n-title="reset_all_title" title="Alles zurücksetzen" style="background:#552;border-color:#753;">⨯ <span data-i18n="new_btn">Neu</span></button>
+      <div class="toolgrp" style="margin-left:4px;">
+        <button id="langDE" class="tool active" style="width:34px;">DE</button>
+        <button id="langEN" class="tool" style="width:34px;">EN</button>
+      </div>
+      <div class="toolgrp">
+        <button class="tool active" data-tool="select" data-i18n-title="tool_select_title" title="Auswählen">↖<span class="small" data-i18n="tool_select_label">Wähl.</span></button>
+        <button class="tool" data-tool="line" data-i18n-title="tool_line_title" title="Linie">╱<span class="small" data-i18n="tool_line_label">Linie</span></button>
+        <button class="tool" data-tool="arrow" data-i18n-title="tool_arrow_title" title="Pfeil">➔<span class="small" data-i18n="tool_arrow_label">Pfeil</span></button>
+        <button class="tool" data-tool="circle" data-i18n-title="tool_circle_title" title="Kreis">○<span class="small" data-i18n="tool_circle_label">Kreis</span></button>
+        <button class="tool" data-tool="rect" data-i18n-title="tool_rect_title" title="Rechteck">▭<span class="small" data-i18n="tool_rect_label">Rechteck</span></button>
+        <button class="tool" data-tool="text" data-i18n-title="tool_text_title" title="Text">T<span class="small" data-i18n="tool_text_label">Text</span></button>
+      </div>
+      <div class="small" data-i18n="shortcuts_note" style="margin-left:10px;">Shift+Klick = Mehrfachauswahl · Ziehen im Leerraum = Rahmenauswahl</div>
+      <div class="zoomrow">
+        <span class="small" data-i18n="zoom_label">Zoom</span>
+        <button data-zoom="1">100%</button>
+        <button data-zoom="2">200%</button>
+        <button data-zoom="4">400%</button>
+        <button data-zoom="8">800%</button>
+        <button id="zoomFit" data-i18n="zoom_fit_btn">In Fenster einpassen</button>
+      </div>
+    </div>
+    <div id="canvasWrap">
+      <div id="stage">
+        <canvas id="drawCanvas" width="320" height="240"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div id="right" class="panel">
+    <h3 data-i18n="props_h3">Eigenschaften</h3>
+    <div id="propsBox"></div>
+    <div id="propsEmpty" data-i18n="no_element_selected">Kein Element ausgewählt.</div>
+
+    <hr>
+    <h3 id="elementsHeading">Elemente (<span id="elCount">0</span>)</h3>
+    <ul id="elList"></ul>
+  </div>
+
+</div>
+
+<script>
+(function(){
+  const canvas = document.getElementById('drawCanvas');
+  const ctx = canvas.getContext('2d');
+  const stage = document.getElementById('stage');
+
+  let state = {
+    width: 320, height: 240, bg: '#000000',
+    gridSize: 1, showGrid: false, snapGrid: true,
+    zoom: 1, tool: 'select', elements: [], selectedIds: [], nextId: 1,
+    bgImage: null, // {src, img, opacity, show, inExport, fit}
+    templateDirHandle: null, currentTemplateBaseName: '',
+    nextGroupId: 1,
+    lang: 'de',
+  };
+
+  // Standardfarben: nur Schwarz, Weiß und die 3 exakten Farben aus deinen RGB565-Referenz-BMPs
+  // (Kran_U_Stuetz_1_InOut.bmp / ActrosO.bmp) — jeder Wert ist bereits 565-safe.
+  const PRESET_COLORS = ['#000000','#ffffff','#9cce9c','#9cceff','#ffef00','#ff9300'];
+
+  // ---------- i18n ----------
+  const I18N = {
+    de: {
+      canvas_h3: 'Leinwand', width_label: 'Breite (px)', height_label: 'Höhe (px)',
+      bgcolor_label: 'Hintergrundfarbe', apply_size_btn: 'Größe anwenden',
+      templates_h3: 'Vorlagen (Templates)', choose_template_folder_btn: 'Vorlagen-Ordner wählen…',
+      template_name_label: 'Template-Name (Dateiname ohne Endung)', template_name_placeholder: 'z.B. ActrosO',
+      save_template_btn: 'Als Template speichern (inkl. Textfelder)',
+      save_template_note: 'Speichert Position/Farbe/Schrift aller aktuellen Elemente als <code>&lt;Name&gt;.json</code> neben dem Bild.',
+      project_h3: 'Projekt', save_project_btn: 'Projekt speichern (.json)', load_project_btn: 'Projekt laden',
+      export_h3: 'Export', export_btn: 'Bitmap exportieren (16-Bit RGB565 .bmp)',
+      export_note: 'Export exakt in Pixelgröße, als 16-Bit RGB565-BMP mit BITFIELDS-Header. <strong>Dieses exakte Format wird zwingend benötigt, damit FrSky Ethos die Bitmap korrekt einlesen kann</strong> — ein normales 24-Bit-BMP oder PNG wird dort nicht erkannt.',
+      reset_all_title: 'Alles zurücksetzen', new_btn: 'Neu',
+      tool_select_title: 'Auswählen', tool_select_label: 'Wähl.',
+      tool_line_title: 'Linie', tool_line_label: 'Linie',
+      tool_arrow_title: 'Pfeil', tool_arrow_label: 'Pfeil',
+      tool_circle_title: 'Kreis', tool_circle_label: 'Kreis',
+      tool_rect_title: 'Rechteck', tool_rect_label: 'Rechteck',
+      tool_text_title: 'Text', tool_text_label: 'Text',
+      shortcuts_note: 'Shift+Klick = Mehrfachauswahl · Ziehen im Leerraum = Rahmenauswahl',
+      zoom_label: 'Zoom', zoom_fit_btn: 'In Fenster einpassen',
+      props_h3: 'Eigenschaften', no_element_selected: 'Kein Element ausgewählt.',
+      elements_h3: 'Elemente',
+      multi_select_info: 'Mehrfachauswahl: {n} Elemente',
+      multi_size_info: 'Breite: {w}px · Höhe: {h}px',
+      group_btn: '🔗 Gruppieren', ungroup_btn: '🔗 Gruppierung aufheben',
+      align_h3: 'Ausrichten', align_left: 'Links', align_centerH: 'Mitte H', align_right: 'Rechts',
+      align_top: 'Oben', align_centerV: 'Mitte V', align_bottom: 'Unten',
+      distribute_h3: 'Verteilen', dist_h: 'Horiz. verteilen', dist_v: 'Vert. verteilen',
+      dup_all_btn: 'Alle duplizieren', del_all_btn: 'Alle löschen',
+      label_x: 'X', label_y: 'Y', mid_x_label: 'Mitte X', mid_y_label: 'Mitte Y',
+      radius_label: 'Radius', start_angle_label: 'Startwinkel (°)', sweep_angle_label: 'Bogenlänge (°)',
+      arc_note: '0° = rechts, 90° = unten, negative Bogenlänge = gegen den Uhrzeigersinn.',
+      stroke_width_label: 'Strichstärke', arrowheads_label: 'Pfeilspitzen',
+      arrow_single: 'Einseitig (nur Ende)', arrow_double: 'Beidseitig',
+      curved_checkbox: 'Gebogen (Kreisbogen)', color_label_default: 'Farbe',
+      fill_checkbox: 'Fläche füllen (mit Füllfarbe unten)',
+      border_color_label: 'Rahmenfarbe', fill_color_label: 'Füllfarbe',
+      text_content_label: 'Textinhalt', font_size_label: 'Schriftgröße', font_family_label: 'Schriftart',
+      text_align_label: 'Ausrichtung', bold_checkbox: 'fett',
+      vertical_checkbox: 'Hochkant (Buchstaben untereinander)',
+      rotation_label: 'Drehung: {deg}°', rotate_btn: '⟳ Um 90° drehen',
+      dup_btn: 'Duplizieren', del_btn: 'Löschen',
+      type_line: 'Linie', type_arrow: 'Pfeil', type_circle: 'Kreis', type_rect: 'Rechteck', type_text: 'Text',
+      confirm_reset: 'Wirklich alles zurücksetzen? Nicht gespeicherte Änderungen gehen verloren.',
+      alert_need_template_name: 'Bitte einen Template-Namen angeben.',
+      alert_template_saved: 'Template gespeichert: {name}.json (im Vorlagenordner)',
+      alert_image_not_displayable: 'Hinweis: Das Referenzbild "{name}" konnte im Browser nicht als Bild angezeigt werden. Die gespeicherten Textfelder/Elemente wurden trotzdem geladen.',
+      alert_load_error: 'Fehler beim Laden: {msg}',
+      prompt_filename: 'Dateiname:',
+      template_mode_write: 'Dein Browser unterstützt Schreibzugriff: "Als Template speichern" legt die .json direkt neben dem Bild ab.',
+      template_mode_readonly: 'Dein Browser erlaubt nur Lesezugriff auf Ordner: "Als Template speichern" lädt eine .json herunter, die du manuell neben das Bild in den Vorlagenordner legen musst.',
+      loading_templates: 'Lade Vorlagen…', no_images_found: 'Keine Bilder im gewählten Ordner gefunden.',
+      thumb_saved_suffix: ' (Textfelder gespeichert)',
+    },
+    en: {
+      canvas_h3: 'Canvas', width_label: 'Width (px)', height_label: 'Height (px)',
+      bgcolor_label: 'Background color', apply_size_btn: 'Apply size',
+      templates_h3: 'Templates', choose_template_folder_btn: 'Choose templates folder…',
+      template_name_label: 'Template name (filename without extension)', template_name_placeholder: 'e.g. ActrosO',
+      save_template_btn: 'Save as template (incl. text fields)',
+      save_template_note: 'Saves position/color/font of all current elements as <code>&lt;name&gt;.json</code> next to the image.',
+      project_h3: 'Project', save_project_btn: 'Save project (.json)', load_project_btn: 'Load project',
+      export_h3: 'Export', export_btn: 'Export bitmap (16-bit RGB565 .bmp)',
+      export_note: 'Exported at exact pixel size, as a 16-bit RGB565 BMP with a BITFIELDS header. <strong>This exact format is required for FrSky Ethos to read the bitmap correctly</strong> — a regular 24-bit BMP or PNG will not be recognized.',
+      reset_all_title: 'Reset everything', new_btn: 'New',
+      tool_select_title: 'Select', tool_select_label: 'Select',
+      tool_line_title: 'Line', tool_line_label: 'Line',
+      tool_arrow_title: 'Arrow', tool_arrow_label: 'Arrow',
+      tool_circle_title: 'Circle', tool_circle_label: 'Circle',
+      tool_rect_title: 'Rectangle', tool_rect_label: 'Rectangle',
+      tool_text_title: 'Text', tool_text_label: 'Text',
+      shortcuts_note: 'Shift+click = multi-select · drag on empty space = box select',
+      zoom_label: 'Zoom', zoom_fit_btn: 'Fit to window',
+      props_h3: 'Properties', no_element_selected: 'No element selected.',
+      elements_h3: 'Elements',
+      multi_select_info: 'Multi-selection: {n} elements',
+      multi_size_info: 'Width: {w}px · Height: {h}px',
+      group_btn: '🔗 Group', ungroup_btn: '🔗 Ungroup',
+      align_h3: 'Align', align_left: 'Left', align_centerH: 'Center H', align_right: 'Right',
+      align_top: 'Top', align_centerV: 'Center V', align_bottom: 'Bottom',
+      distribute_h3: 'Distribute', dist_h: 'Distribute H', dist_v: 'Distribute V',
+      dup_all_btn: 'Duplicate all', del_all_btn: 'Delete all',
+      label_x: 'X', label_y: 'Y', mid_x_label: 'Center X', mid_y_label: 'Center Y',
+      radius_label: 'Radius', start_angle_label: 'Start angle (°)', sweep_angle_label: 'Arc length (°)',
+      arc_note: '0° = right, 90° = down, negative arc length = counter-clockwise.',
+      stroke_width_label: 'Stroke width', arrowheads_label: 'Arrowheads',
+      arrow_single: 'Single (end only)', arrow_double: 'Double',
+      curved_checkbox: 'Curved (circular arc)', color_label_default: 'Color',
+      fill_checkbox: 'Fill shape (using fill color below)',
+      border_color_label: 'Border color', fill_color_label: 'Fill color',
+      text_content_label: 'Text content', font_size_label: 'Font size', font_family_label: 'Font family',
+      text_align_label: 'Alignment', bold_checkbox: 'bold',
+      vertical_checkbox: 'Vertical (stacked letters)',
+      rotation_label: 'Rotation: {deg}°', rotate_btn: '⟳ Rotate 90°',
+      dup_btn: 'Duplicate', del_btn: 'Delete',
+      type_line: 'Line', type_arrow: 'Arrow', type_circle: 'Circle', type_rect: 'Rectangle', type_text: 'Text',
+      confirm_reset: 'Really reset everything? Unsaved changes will be lost.',
+      alert_need_template_name: 'Please enter a template name.',
+      alert_template_saved: 'Template saved: {name}.json (in the templates folder)',
+      alert_image_not_displayable: 'Note: The reference image "{name}" could not be displayed by the browser. The saved text fields/elements were loaded anyway.',
+      alert_load_error: 'Error while loading: {msg}',
+      prompt_filename: 'File name:',
+      template_mode_write: 'Your browser supports write access: "Save as template" places the .json directly next to the image.',
+      template_mode_readonly: 'Your browser only allows read access to folders: "Save as template" downloads a .json file that you need to manually place next to the image in the templates folder.',
+      loading_templates: 'Loading templates…', no_images_found: 'No images found in the selected folder.',
+      thumb_saved_suffix: ' (text fields saved)',
+    }
+  };
+
+  function t(key, vars){
+    let s = (I18N[state.lang] && I18N[state.lang][key]) || I18N.de[key] || key;
+    if(vars) Object.keys(vars).forEach(k=>{ s = s.replace('{'+k+'}', vars[k]); });
+    return s;
+  }
+
+  function applyI18n(){
+    document.documentElement.lang = state.lang;
+    document.querySelectorAll('[data-i18n]').forEach(elm=>{ elm.textContent = t(elm.dataset.i18n); });
+    document.querySelectorAll('[data-i18n-html]').forEach(elm=>{ elm.innerHTML = t(elm.dataset.i18nHtml); });
+    document.querySelectorAll('[data-i18n-title]').forEach(elm=>{ elm.title = t(elm.dataset.i18nTitle); });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(elm=>{ elm.placeholder = t(elm.dataset.i18nPlaceholder); });
+    document.getElementById('langDE').classList.toggle('active', state.lang==='de');
+    document.getElementById('langEN').classList.toggle('active', state.lang==='en');
+    document.getElementById('templateModeNote').textContent = supportsFSA
+      ? t('template_mode_write') : t('template_mode_readonly');
+  }
+
+  function setLang(lang){
+    state.lang = lang;
+    applyI18n();
+    refreshList(); refreshProps();
+  }
+
+
+  function snap(v){ return state.snapGrid ? Math.round(v/state.gridSize)*state.gridSize : Math.round(v); }
+  function newId(){ return state.nextId++; }
+
+  function addElement(el){
+    el.id = newId();
+    state.elements.push(el);
+    selectOnly(el.id);
+    render(); refreshList();
+  }
+
+  function getSelectedElements(){
+    return state.elements.filter(e=>state.selectedIds.includes(e.id));
+  }
+  function isSelected(id){ return state.selectedIds.includes(id); }
+
+  function selectOnly(id){
+    state.selectedIds = (id===null) ? [] : [id];
+    refreshProps(); refreshListSelection(); render();
+  }
+  function toggleSelect(id){
+    if(isSelected(id)) state.selectedIds = state.selectedIds.filter(x=>x!==id);
+    else state.selectedIds.push(id);
+    refreshProps(); refreshListSelection(); render();
+  }
+  function setSelection(ids){
+    state.selectedIds = ids;
+    refreshProps(); refreshListSelection(); render();
+  }
+
+  // ---------- element geometry helpers ----------
+  function moveElementBy(el, dx, dy){
+    dx = Math.round(dx); dy = Math.round(dy);
+    if(el.type==='arrow' && el.curved){
+      el.cx+=dx; el.cy+=dy;
+    } else if(el.type==='line'||el.type==='arrow'||el.type==='rect'){
+      el.x1+=dx; el.y1+=dy; el.x2+=dx; el.y2+=dy;
+    } else if(el.type==='circle'){
+      el.cx+=dx; el.cy+=dy;
+    } else if(el.type==='text'){
+      el.x+=dx; el.y+=dy;
+    }
+  }
+
+  function roundElementCoords(el){
+    ['x1','y1','x2','y2','cx','cy','r','x','y'].forEach(k=>{
+      if(k in el && typeof el[k]==='number') el[k] = Math.round(el[k]);
+    });
+    return el;
+  }
+
+  function rotatePoint(px,py,angleDeg){
+    const a = angleDeg*Math.PI/180;
+    return {x: px*Math.cos(a) - py*Math.sin(a), y: px*Math.sin(a) + py*Math.cos(a)};
+  }
+
+  function measureVerticalStack(el){
+    ctx.font = `${el.bold?'bold ':''}${el.fontSize}px ${el.fontFamily}`;
+    const gap = Math.max(1, el.fontSize*0.1); // small, consistent visual gap between glyphs
+    let cursorBottom = 0;
+    const chars = [];
+    let maxW = 0;
+    for(const ch of el.text){
+      const m = ctx.measureText(ch);
+      const hasMetrics = m && !isNaN(m.actualBoundingBoxAscent) && !isNaN(m.actualBoundingBoxDescent);
+      const ascent = hasMetrics ? m.actualBoundingBoxAscent : el.fontSize*0.75;
+      const descent = hasMetrics ? m.actualBoundingBoxDescent : el.fontSize*0.2;
+      const baselineY = cursorBottom + ascent;
+      chars.push({ch, baselineY});
+      maxW = Math.max(maxW, (m && m.width) || el.fontSize*0.6);
+      cursorBottom = baselineY + descent + gap;
+    }
+    const totalHeight = Math.max(0, cursorBottom - gap);
+    return {chars, totalHeight, maxWidth: maxW};
+  }
+
+  function textLocalSize(el){
+    if(el.vertical){
+      const layout = measureVerticalStack(el);
+      return {w: layout.maxWidth, h: layout.totalHeight};
+    }
+    ctx.font = `${el.bold?'bold ':''}${el.fontSize}px ${el.fontFamily}`;
+    return {w: ctx.measureText(el.text).width, h: el.fontSize};
+  }
+
+  function arcBBox(cx, cy, r, startDeg, sweepDeg){
+    const steps = 32;
+    const startRad = startDeg*Math.PI/180, sweepRad = sweepDeg*Math.PI/180;
+    let minX=Infinity, minY=Infinity, maxX=-Infinity, maxY=-Infinity;
+    for(let i=0;i<=steps;i++){
+      const t = startRad + sweepRad*(i/steps);
+      const x = cx+r*Math.cos(t), y = cy+r*Math.sin(t);
+      minX=Math.min(minX,x); maxX=Math.max(maxX,x);
+      minY=Math.min(minY,y); maxY=Math.max(maxY,y);
+    }
+    return {x:minX, y:minY, w:maxX-minX, h:maxY-minY};
+  }
+
+  function bboxOf(el){
+    if(el.type==='arrow' && el.curved){
+      return arcBBox(el.cx, el.cy, el.r, el.startAngle||0, el.sweepAngle||90);
+    } else if(el.type==='line'||el.type==='arrow'||el.type==='rect'){
+      const x=Math.min(el.x1,el.x2), y=Math.min(el.y1,el.y2);
+      return {x,y,w:Math.abs(el.x2-el.x1),h:Math.abs(el.y2-el.y1)};
+    } else if(el.type==='circle'){
+      return {x:el.cx-el.r, y:el.cy-el.r, w:el.r*2, h:el.r*2};
+    } else if(el.type==='text'){
+      const {w,h} = textLocalSize(el);
+      let x0 = 0;
+      if(el.vertical){
+        x0 = -w/2;
+      } else if(el.align==='center'){
+        x0 = -w/2;
+      } else if(el.align==='right'){
+        x0 = -w;
+      }
+      const corners = [[x0,0],[x0+w,0],[x0,h],[x0+w,h]];
+      const rot = el.rotation||0;
+      const rp = corners.map(([px,py])=>rotatePoint(px,py,rot));
+      const xs = rp.map(p=>p.x), ys = rp.map(p=>p.y);
+      const minX = Math.min(...xs), maxX = Math.max(...xs);
+      const minY = Math.min(...ys), maxY = Math.max(...ys);
+      return {x: el.x+minX, y: el.y+minY, w: maxX-minX, h: maxY-minY};
+    }
+    return {x:0,y:0,w:0,h:0};
+  }
+
+  function unionBbox(elements){
+    if(elements.length===0) return null;
+    let boxes = elements.map(bboxOf);
+    let x1 = Math.min(...boxes.map(b=>b.x));
+    let y1 = Math.min(...boxes.map(b=>b.y));
+    let x2 = Math.max(...boxes.map(b=>b.x+b.w));
+    let y2 = Math.max(...boxes.map(b=>b.y+b.h));
+    return {x:x1,y:y1,w:x2-x1,h:y2-y1};
+  }
+
+  // ---------- alignment / distribution ----------
+  function alignSelection(mode){
+    const sel = getSelectedElements();
+    if(sel.length<2) return;
+    const boxes = sel.map(el=>({el, b:bboxOf(el)}));
+    if(mode==='left'){
+      const target = Math.min(...boxes.map(o=>o.b.x));
+      boxes.forEach(o=>moveElementBy(o.el, target-o.b.x, 0));
+    } else if(mode==='right'){
+      const target = Math.max(...boxes.map(o=>o.b.x+o.b.w));
+      boxes.forEach(o=>moveElementBy(o.el, target-(o.b.x+o.b.w), 0));
+    } else if(mode==='top'){
+      const target = Math.min(...boxes.map(o=>o.b.y));
+      boxes.forEach(o=>moveElementBy(o.el, 0, target-o.b.y));
+    } else if(mode==='bottom'){
+      const target = Math.max(...boxes.map(o=>o.b.y+o.b.h));
+      boxes.forEach(o=>moveElementBy(o.el, 0, target-(o.b.y+o.b.h)));
+    } else if(mode==='centerH'){ // align horizontal centers (same X center), stacks vertically
+      const target = boxes.reduce((s,o)=>s+o.b.x+o.b.w/2,0)/boxes.length;
+      boxes.forEach(o=>moveElementBy(o.el, target-(o.b.x+o.b.w/2), 0));
+    } else if(mode==='centerV'){ // align vertical centers (same Y center), stacks horizontally
+      const target = boxes.reduce((s,o)=>s+o.b.y+o.b.h/2,0)/boxes.length;
+      boxes.forEach(o=>moveElementBy(o.el, 0, target-(o.b.y+o.b.h/2)));
+    } else if(mode==='distH'){
+      if(boxes.length<3) return;
+      boxes.sort((a,b)=>a.b.x-b.b.x);
+      const first = boxes[0], last = boxes[boxes.length-1];
+      const totalSpan = (last.b.x+last.b.w/2) - (first.b.x+first.b.w/2);
+      const step = totalSpan/(boxes.length-1);
+      boxes.forEach((o,i)=>{
+        if(i===0||i===boxes.length-1) return;
+        const targetCenter = first.b.x+first.b.w/2 + step*i;
+        const curCenter = o.b.x+o.b.w/2;
+        moveElementBy(o.el, targetCenter-curCenter, 0);
+      });
+    } else if(mode==='distV'){
+      if(boxes.length<3) return;
+      boxes.sort((a,b)=>a.b.y-b.b.y);
+      const first = boxes[0], last = boxes[boxes.length-1];
+      const totalSpan = (last.b.y+last.b.h/2) - (first.b.y+first.b.h/2);
+      const step = totalSpan/(boxes.length-1);
+      boxes.forEach((o,i)=>{
+        if(i===0||i===boxes.length-1) return;
+        const targetCenter = first.b.y+first.b.h/2 + step*i;
+        const curCenter = o.b.y+o.b.h/2;
+        moveElementBy(o.el, 0, targetCenter-curCenter);
+      });
+    }
+    render(); refreshProps();
+  }
+
+  // ---------- rendering ----------
+  function arrowHeadGeom(fromX, fromY, toX, toY, size){
+    const ang = Math.atan2(toY-fromY, toX-fromX);
+    const wing = size*0.55;
+    const backX = toX - size*Math.cos(ang);
+    const backY = toY - size*Math.sin(ang);
+    const perp = ang + Math.PI/2;
+    return {
+      tipX: toX, tipY: toY,
+      backX, backY,
+      leftX: backX + wing*Math.cos(perp), leftY: backY + wing*Math.sin(perp),
+      rightX: backX - wing*Math.cos(perp), rightY: backY - wing*Math.sin(perp),
+    };
+  }
+  function fillArrowHead(c, geom, color){
+    c.save();
+    c.beginPath();
+    c.moveTo(geom.tipX, geom.tipY);
+    c.lineTo(geom.leftX, geom.leftY);
+    c.lineTo(geom.rightX, geom.rightY);
+    c.closePath();
+    c.fillStyle = color;
+    c.fill();
+    c.restore();
+  }
+
+  function renderElement(c, el){
+    c.lineCap = 'round';
+    c.strokeStyle = el.color || '#ffffff';
+    c.fillStyle = el.fillColor || el.color || '#ffffff';
+    c.lineWidth = el.strokeWidth || 1;
+    if(el.type==='line'){
+      c.beginPath(); c.moveTo(el.x1,el.y1); c.lineTo(el.x2,el.y2); c.stroke();
+    } else if(el.type==='arrow' && !el.curved){
+      const headSize = 6 + (el.strokeWidth||1)*3;
+      const geomEnd = arrowHeadGeom(el.x1,el.y1,el.x2,el.y2,headSize);
+      let shaftX1=el.x1, shaftY1=el.y1;
+      let geomStart = null;
+      if(el.arrowSides==='double'){
+        geomStart = arrowHeadGeom(el.x2,el.y2,el.x1,el.y1,headSize);
+        shaftX1 = geomStart.backX; shaftY1 = geomStart.backY;
+      }
+      c.beginPath(); c.moveTo(shaftX1,shaftY1); c.lineTo(geomEnd.backX,geomEnd.backY); c.stroke();
+      fillArrowHead(c, geomEnd, el.color);
+      if(geomStart) fillArrowHead(c, geomStart, el.color);
+    } else if(el.type==='arrow' && el.curved){
+      const headSize2 = 6 + (el.strokeWidth||1)*3;
+      const r = Math.max(el.r||1, 1);
+      const startRad = (el.startAngle||0)*Math.PI/180;
+      const sweepRad = (el.sweepAngle||90)*Math.PI/180;
+      const endRad = startRad + sweepRad;
+      const dirSign = sweepRad>=0 ? 1 : -1;
+      const angForHead = Math.min(Math.abs(headSize2/r), Math.abs(sweepRad)*0.45);
+      const ptAt = (t)=>({x: el.cx+r*Math.cos(t), y: el.cy+r*Math.sin(t)});
+
+      let trimStart2 = startRad, trimEnd2 = endRad - dirSign*angForHead;
+      let geomStart2 = null;
+      if(el.arrowSides==='double'){
+        trimStart2 = startRad + dirSign*angForHead;
+        const sTip = ptAt(startRad), sFrom = ptAt(startRad + dirSign*0.06);
+        geomStart2 = arrowHeadGeom(sFrom.x, sFrom.y, sTip.x, sTip.y, headSize2);
+      }
+      const eTip = ptAt(endRad), eFrom = ptAt(endRad - dirSign*0.06);
+      const geomEnd2 = arrowHeadGeom(eFrom.x, eFrom.y, eTip.x, eTip.y, headSize2);
+
+      c.beginPath();
+      c.arc(el.cx, el.cy, r, trimStart2, trimEnd2, dirSign<0);
+      c.stroke();
+      fillArrowHead(c, geomEnd2, el.color);
+      if(geomStart2) fillArrowHead(c, geomStart2, el.color);
+    } else if(el.type==='circle'){
+      c.beginPath(); c.arc(el.cx, el.cy, Math.abs(el.r), 0, Math.PI*2);
+      if(el.filled) c.fill();
+      c.stroke();
+    } else if(el.type==='rect'){
+      const x = Math.min(el.x1,el.x2), y = Math.min(el.y1,el.y2);
+      const w = Math.abs(el.x2-el.x1), h = Math.abs(el.y2-el.y1);
+      if(el.filled) c.fillRect(x,y,w,h);
+      c.strokeRect(x,y,w,h);
+    } else if(el.type==='text'){
+      c.save();
+      c.translate(el.x, el.y);
+      c.rotate((el.rotation||0)*Math.PI/180);
+      c.font = `${el.bold?'bold ':''}${el.fontSize}px ${el.fontFamily}`;
+      c.textBaseline = 'top';
+      c.fillStyle = el.color;
+      if(el.vertical){
+        c.textAlign = 'center';
+        c.textBaseline = 'alphabetic';
+        const layout = measureVerticalStack(el);
+        layout.chars.forEach(item=>{
+          c.fillText(item.ch, 0, item.baselineY);
+        });
+      } else {
+        c.textAlign = el.align || 'left';
+        c.fillText(el.text, 0, 0);
+      }
+      c.restore();
+    }
+  }
+
+  function drawBgImage(c){
+    const bi = state.bgImage;
+    if(!bi || !bi.img) return;
+    c.save();
+    c.globalAlpha = bi.opacity;
+    const iw = bi.img.naturalWidth, ih = bi.img.naturalHeight;
+    if(bi.fit==='stretch'){
+      c.drawImage(bi.img, 0,0, state.width, state.height);
+    } else if(bi.fit==='contain'){
+      const scale = Math.min(state.width/iw, state.height/ih);
+      const w = iw*scale, h = ih*scale;
+      const x = (state.width-w)/2, y=(state.height-h)/2;
+      c.drawImage(bi.img, x,y,w,h);
+    } else { // topleft
+      c.drawImage(bi.img, 0,0, iw, ih);
+    }
+    c.restore();
+  }
+
+  function renderAll(c, opts){
+    opts = opts||{};
+    c.fillStyle = state.bg;
+    c.fillRect(0,0,state.width,state.height);
+    drawBgImage(c);
+    state.elements.forEach(el=>renderElement(c, el));
+  }
+
+  let rubberBand = null; // {x1,y1,x2,y2} in canvas coords, active while dragging empty select
+
+  function render(){
+    canvas.width = state.width;
+    canvas.height = state.height;
+    canvas.style.width = (state.width*state.zoom)+'px';
+    canvas.style.height = (state.height*state.zoom)+'px';
+    stage.style.width = (state.width*state.zoom)+'px';
+    stage.style.height = (state.height*state.zoom)+'px';
+
+    renderAll(ctx, {forcePreviewBg:true});
+
+    const sel = getSelectedElements();
+    sel.forEach(el=>{
+      ctx.save();
+      ctx.strokeStyle = '#5ac8fa';
+      ctx.setLineDash([4,3]);
+      ctx.lineWidth = 1;
+      const b = bboxOf(el);
+      ctx.strokeRect(b.x-3, b.y-3, b.w+6, b.h+6);
+      ctx.restore();
+      if(sel.length===1){
+        if(el.type==='arrow' && el.curved){
+          // curved arrows are edited via numeric properties, not drag handles
+        } else if(el.type==='line'||el.type==='arrow'||el.type==='rect'){
+          drawHandle(el.x1, el.y1); drawHandle(el.x2, el.y2);
+        } else if(el.type==='circle'){
+          drawHandle(el.cx+el.r, el.cy);
+        }
+      }
+    });
+
+    if(rubberBand){
+      ctx.save();
+      ctx.strokeStyle = '#ffcc33';
+      ctx.fillStyle = 'rgba(255,204,51,0.1)';
+      ctx.lineWidth = 1;
+      const x=Math.min(rubberBand.x1,rubberBand.x2), y=Math.min(rubberBand.y1,rubberBand.y2);
+      const w=Math.abs(rubberBand.x2-rubberBand.x1), h=Math.abs(rubberBand.y2-rubberBand.y1);
+      ctx.fillRect(x,y,w,h);
+      ctx.strokeRect(x,y,w,h);
+      ctx.restore();
+    }
+  }
+
+  function drawHandle(x,y){
+    ctx.save();
+    ctx.fillStyle = '#ffcc33';
+    ctx.fillRect(x-3,y-3,6,6);
+    ctx.restore();
+  }
+
+  // ---------- mouse interaction ----------
+  let dragging=null;
+  function toCanvasCoords(evt){
+    const rect = canvas.getBoundingClientRect();
+    const x = (evt.clientX - rect.left) / state.zoom;
+    const y = (evt.clientY - rect.top) / state.zoom;
+    return {x, y};
+  }
+
+  function angleWithinArc(theta, startRad, endRad){
+    const lo = Math.min(startRad,endRad), hi = Math.max(startRad,endRad);
+    for(let k=-2;k<=2;k++){
+      const t = theta + k*2*Math.PI;
+      if(t>=lo-0.02 && t<=hi+0.02) return true;
+    }
+    return false;
+  }
+
+  function pointNearArc(px, py, el){
+    const dx = px-el.cx, dy = py-el.cy;
+    const dist = Math.hypot(dx,dy);
+    const tolerance = Math.max(8, (el.strokeWidth||1)*2 + 6) / state.zoom;
+    if(Math.abs(dist-Math.abs(el.r)) > tolerance) return false;
+    const theta = Math.atan2(dy,dx);
+    const startRad = (el.startAngle||0)*Math.PI/180;
+    const endRad = startRad + (el.sweepAngle||90)*Math.PI/180;
+    return angleWithinArc(theta, startRad, endRad);
+  }
+
+  function hitTest(x,y){
+    for(let i=state.elements.length-1;i>=0;i--){
+      const el = state.elements[i];
+      if(el.type==='arrow' && el.curved){
+        if(pointNearArc(x,y,el)) return el;
+        continue;
+      }
+      const b = bboxOf(el);
+      if(x>=b.x-4 && x<=b.x+b.w+4 && y>=b.y-4 && y<=b.y+b.h+4) return el;
+    }
+    return null;
+  }
+  function near(x,y,px,py){ return Math.hypot(x-px,y-py) < 6/state.zoom; }
+
+  canvas.addEventListener('mousedown', (evt)=>{
+    const {x,y} = toCanvasCoords(evt);
+    const sx = snap(x), sy = snap(y);
+
+    if(state.tool==='select'){
+      const selArr = getSelectedElements();
+      if(selArr.length===1){
+        const s0 = selArr[0];
+        if((s0.type==='line'||s0.type==='arrow'||s0.type==='rect')){
+          if(near(x,y,s0.x1,s0.y1)){ dragging={mode:'handle', el:s0, which:'p1'}; return; }
+          if(near(x,y,s0.x2,s0.y2)){ dragging={mode:'handle', el:s0, which:'p2'}; return; }
+        }
+        if(s0.type==='circle' && near(x,y,s0.cx+s0.r, s0.cy)){
+          dragging={mode:'handle', el:s0, which:'r'}; return;
+        }
+      }
+      const hit = hitTest(x,y);
+      if(hit){
+        const idsToSelect = (hit.groupId!==undefined)
+          ? state.elements.filter(e=>e.groupId===hit.groupId).map(e=>e.id)
+          : [hit.id];
+        if(evt.shiftKey){
+          const allSelected = idsToSelect.every(id=>isSelected(id));
+          if(allSelected){
+            state.selectedIds = state.selectedIds.filter(id=>!idsToSelect.includes(id));
+          } else {
+            state.selectedIds = Array.from(new Set([...state.selectedIds, ...idsToSelect]));
+          }
+          refreshProps(); refreshListSelection(); render();
+        } else if(!idsToSelect.every(id=>isSelected(id))){
+          setSelection(idsToSelect);
+        }
+        const group = getSelectedElements();
+        dragging={mode:'move', startX:x, startY:y,
+          origs: group.map(el=>JSON.parse(JSON.stringify(el))), ids: group.map(el=>el.id)};
+      } else {
+        if(!evt.shiftKey) selectOnly(null);
+        rubberBand = {x1:x,y1:y,x2:x,y2:y};
+        dragging = {mode:'rubberband', additive: evt.shiftKey};
+      }
+    } else if(state.tool==='line' || state.tool==='arrow'){
+      dragging={mode:'create', type:state.tool, x1:sx,y1:sy};
+    } else if(state.tool==='rect'){
+      dragging={mode:'create', type:'rect', x1:sx,y1:sy};
+    } else if(state.tool==='circle'){
+      dragging={mode:'create', type:'circle', cx:sx,cy:sy};
+    } else if(state.tool==='text'){
+      const el = {type:'text', x:sx, y:sy, text:'Text', fontSize:16, fontFamily:'Arial', align:'left', color:'#9cce9c', bold:false, rotation:0, vertical:false};
+      addElement(el);
+      state.tool='select'; setActiveTool('select');
+    }
+    render();
+  });
+
+  canvas.addEventListener('mousemove', (evt)=>{
+    if(!dragging) return;
+    const {x,y} = toCanvasCoords(evt);
+    const sx = snap(x), sy = snap(y);
+
+    if(dragging.mode==='create'){
+      const t = dragging.type;
+      if(t==='line'||t==='arrow'||t==='rect'){
+        dragging.x2 = sx; dragging.y2 = sy;
+        previewCreate();
+      } else if(t==='circle'){
+        dragging.r = Math.hypot(sx-dragging.cx, sy-dragging.cy);
+        previewCreate();
+      }
+    } else if(dragging.mode==='move'){
+      const dx = snap(x-dragging.startX), dy = snap(y-dragging.startY);
+      dragging.ids.forEach((id,i)=>{
+        const el = state.elements.find(e=>e.id===id);
+        const o = dragging.origs[i];
+        if(el.type==='arrow' && el.curved){
+          el.cx=o.cx+dx; el.cy=o.cy+dy;
+        } else if(el.type==='line'||el.type==='arrow'||el.type==='rect'){
+          el.x1=o.x1+dx; el.y1=o.y1+dy; el.x2=o.x2+dx; el.y2=o.y2+dy;
+        } else if(el.type==='circle'){
+          el.cx=o.cx+dx; el.cy=o.cy+dy;
+        } else if(el.type==='text'){
+          el.x=o.x+dx; el.y=o.y+dy;
+        }
+      });
+      render(); refreshProps();
+    } else if(dragging.mode==='handle'){
+      const el = dragging.el;
+      if(dragging.which==='p1'){ el.x1=sx; el.y1=sy; }
+      else if(dragging.which==='p2'){ el.x2=sx; el.y2=sy; }
+      else if(dragging.which==='r'){ el.r = Math.round(Math.hypot(sx-el.cx, sy-el.cy)); }
+      render(); refreshProps();
+    } else if(dragging.mode==='rubberband'){
+      rubberBand.x2 = x; rubberBand.y2 = y;
+      render();
+    }
+  });
+
+  function previewCreate(){
+    render();
+    const d = dragging;
+    ctx.save();
+    ctx.strokeStyle = '#5ac8fa';
+    ctx.lineWidth = 1.5;
+    if(d.type==='line'||d.type==='arrow'){
+      ctx.beginPath(); ctx.moveTo(d.x1,d.y1); ctx.lineTo(d.x2,d.y2); ctx.stroke();
+    } else if(d.type==='rect'){
+      const x=Math.min(d.x1,d.x2), y=Math.min(d.y1,d.y2);
+      ctx.strokeRect(x,y,Math.abs(d.x2-d.x1),Math.abs(d.y2-d.y1));
+    } else if(d.type==='circle'){
+      ctx.beginPath(); ctx.arc(d.cx,d.cy,d.r,0,Math.PI*2); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  window.addEventListener('mouseup', ()=>{
+    if(!dragging) return;
+    if(dragging.mode==='create'){
+      const d = dragging;
+      let el = null;
+      if(d.type==='line'||d.type==='arrow'){
+        if(Math.hypot(d.x2-d.x1, d.y2-d.y1) > 1){
+          el = {type:d.type, x1:d.x1,y1:d.y1,x2:d.x2,y2:d.y2, color:'#ffef00', strokeWidth:2};
+          if(d.type==='arrow') el.arrowSides = 'single';
+        }
+      } else if(d.type==='rect'){
+        if(Math.abs(d.x2-d.x1)>1 && Math.abs(d.y2-d.y1)>1){
+          el = {type:'rect', x1:d.x1,y1:d.y1,x2:d.x2,y2:d.y2, color:'#9cceff', strokeWidth:2, filled:false, fillColor:'#9cceff'};
+        }
+      } else if(d.type==='circle'){
+        if(d.r>1){
+          el = {type:'circle', cx:d.cx, cy:d.cy, r:Math.round(d.r), color:'#9cce9c', strokeWidth:2, filled:false, fillColor:'#9cce9c'};
+        }
+      }
+      if(el){ addElement(el); }
+      state.tool='select'; setActiveTool('select');
+    } else if(dragging.mode==='rubberband'){
+      const x1=Math.min(rubberBand.x1,rubberBand.x2), x2=Math.max(rubberBand.x1,rubberBand.x2);
+      const y1=Math.min(rubberBand.y1,rubberBand.y2), y2=Math.max(rubberBand.y1,rubberBand.y2);
+      const hits = state.elements.filter(el=>{
+        const b = bboxOf(el);
+        return b.x>=x1 && b.y>=y1 && (b.x+b.w)<=x2 && (b.y+b.h)<=y2;
+      }).map(el=>el.id);
+      if(dragging.additive){
+        const merged = Array.from(new Set([...state.selectedIds, ...hits]));
+        setSelection(merged);
+      } else {
+        setSelection(hits);
+      }
+      rubberBand = null;
+    }
+    dragging=null;
+    render();
+    refreshList();
+  });
+
+  // ---------- toolbar ----------
+  document.querySelectorAll('.tool').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      state.tool = btn.dataset.tool;
+      setActiveTool(state.tool);
+    });
+  });
+  function setActiveTool(tool){
+    document.querySelectorAll('.tool').forEach(b=>b.classList.toggle('active', b.dataset.tool===tool));
+  }
+  document.querySelectorAll('[data-zoom]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      state.zoom = parseFloat(btn.dataset.zoom);
+      render();
+    });
+  });
+  function fitToWindow(){
+    const wrap = document.getElementById('canvasWrap');
+    const availW = wrap.clientWidth - 48;
+    const availH = wrap.clientHeight - 48;
+    const z = Math.min(availW/state.width, availH/state.height);
+    state.zoom = Math.max(0.05, z);
+    render();
+  }
+  document.getElementById('zoomFit').addEventListener('click', fitToWindow);
+
+  document.getElementById('btnNewCanvas').addEventListener('click', ()=>{
+    if(!confirm(t('confirm_reset'))) return;
+    state.width = 320; state.height = 240; state.bg = '#000000';
+    state.elements = []; state.selectedIds = []; state.nextId = 1; state.nextGroupId = 1;
+    state.bgImage = null; state.currentTemplateBaseName = '';
+    document.getElementById('cWidth').value = state.width;
+    document.getElementById('cHeight').value = state.height;
+    document.getElementById('cBg').value = state.bg;
+    document.getElementById('templateSaveBox').style.display = 'none';
+    state.zoom = 1;
+    refreshProps(); refreshList(); render();
+  });
+
+  // ---------- left panel: canvas ----------
+  document.getElementById('applyCanvas').addEventListener('click', ()=>{
+    state.width = Math.max(1, parseInt(document.getElementById('cWidth').value)||320);
+    state.height = Math.max(1, parseInt(document.getElementById('cHeight').value)||240);
+    state.bg = document.getElementById('cBg').value;
+    render();
+  });
+  document.getElementById('cBg').addEventListener('input', e=>{ state.bg = e.target.value; render(); });
+
+  // ---------- templates folder (with saved element/text-field companion JSON) ----------
+  const supportsFSA = typeof window.showDirectoryPicker === 'function';
+
+  function fileToDataURL(file){
+    return new Promise((resolve,reject)=>{
+      const reader = new FileReader();
+      reader.onload = ()=>resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function baseNameOf(fileName){ return fileName.replace(/\.[^.]+$/, ''); }
+  function isImageName(name){ return /\.(png|jpe?g|bmp|gif|webp)$/i.test(name); }
+  function isJsonName(name){ return /\.json$/i.test(name); }
+
+  function makeThumb(name, dataURL, hasJson, onClick){
+    const wrap = document.createElement('div');
+    wrap.style.cssText = 'position:relative;';
+    const thumb = document.createElement('img');
+    thumb.src = dataURL;
+    thumb.title = name + (hasJson ? t('thumb_saved_suffix') : '');
+    thumb.style.cssText = 'width:56px;height:42px;object-fit:cover;border:1px solid var(--border);border-radius:4px;cursor:pointer;background:#000;display:block;';
+    thumb.addEventListener('click', onClick);
+    wrap.appendChild(thumb);
+    if(hasJson){
+      const badge = document.createElement('div');
+      badge.textContent = '★';
+      badge.style.cssText = 'position:absolute;top:-4px;right:-4px;color:#ffcc33;font-size:12px;text-shadow:0 0 2px #000;';
+      wrap.appendChild(badge);
+    }
+    return wrap;
+  }
+
+  function loadTemplateImageSafe(dataURL){
+    return new Promise(resolve=>{
+      let done = false;
+      const finish = (ok)=>{ if(done) return; done = true; resolve(ok); };
+      const img = new Image();
+      img.onload = ()=>{
+        if(!img.naturalWidth || !img.naturalHeight){ finish(false); return; }
+        state.width = img.naturalWidth;
+        state.height = img.naturalHeight;
+        document.getElementById('cWidth').value = state.width;
+        document.getElementById('cHeight').value = state.height;
+        state.bgImage = {src:dataURL, img, opacity:1, show:true, inExport:false, fit:'stretch'};
+        finish(true);
+      };
+      img.onerror = ()=> finish(false);
+      img.src = dataURL;
+      // Safety net: some unusual BMP variants (e.g. our own 16-bit RGB565 export)
+      // may not fire onload/onerror reliably in every browser's image decoder.
+      setTimeout(()=> finish(false), 1500);
+    });
+  }
+
+  function applyTemplateElements(elements){
+    state.elements = (elements || []).map(roundElementCoords);
+    state.nextId = state.elements.length ? Math.max(...state.elements.map(e=>e.id||0))+1 : 1;
+    const gids = state.elements.map(e=>e.groupId).filter(g=>typeof g==='number');
+    state.nextGroupId = gids.length ? Math.max(...gids)+1 : 1;
+    selectOnly(null);
+    render(); refreshList();
+  }
+
+  function setCurrentTemplateName(baseName){
+    state.currentTemplateBaseName = baseName;
+    document.getElementById('templateSaveBox').style.display = 'block';
+    document.getElementById('templateNameInput').value = baseName;
+  }
+
+  // ---- File System Access API path (read + write) ----
+  async function refreshTemplateGridFromHandle(dirHandle){
+    const grid = document.getElementById('templateGrid');
+    grid.innerHTML = '<div class="small">'+t('loading_templates')+'</div>';
+    const entries = [];
+    for await (const [name, handle] of dirHandle.entries()){
+      if(handle.kind==='file') entries.push({name, handle});
+    }
+    const images = entries.filter(e=>isImageName(e.name));
+    const jsonNames = new Set(entries.filter(e=>isJsonName(e.name)).map(e=>e.name.toLowerCase()));
+    grid.innerHTML = '';
+    if(images.length===0){ grid.innerHTML = '<div class="small">'+t('no_images_found')+'</div>'; return; }
+    for(const {name, handle} of images){
+      const file = await handle.getFile();
+      const dataURL = await fileToDataURL(file);
+      const baseName = baseNameOf(name);
+      const hasJson = jsonNames.has((baseName+'.json').toLowerCase());
+      const thumb = makeThumb(name, dataURL, hasJson, async ()=>{
+        let jsonData = null;
+        if(hasJson){
+          try{
+            const jsonHandle = await dirHandle.getFileHandle(baseName+'.json');
+            const jsonFile = await jsonHandle.getFile();
+            jsonData = JSON.parse(await jsonFile.text());
+          }catch(err){ console.warn('Template-JSON konnte nicht gelesen werden', err); }
+        }
+        const imgOk = await loadTemplateImageSafe(dataURL);
+        if(!imgOk){
+          if(jsonData && jsonData.width && jsonData.height){
+            state.width = jsonData.width; state.height = jsonData.height;
+            document.getElementById('cWidth').value = state.width;
+            document.getElementById('cHeight').value = state.height;
+          }
+          state.bgImage = null;
+          alert(t('alert_image_not_displayable',{name:name}));
+        }
+        setCurrentTemplateName(baseName);
+        applyTemplateElements(jsonData ? jsonData.elements : []);
+        fitToWindow();
+      });
+      grid.appendChild(thumb);
+    }
+  }
+
+  document.getElementById('btnSaveTemplate').addEventListener('click', async ()=>{
+    const baseName = document.getElementById('templateNameInput').value.trim();
+    if(!baseName){ alert(t('alert_need_template_name')); return; }
+    const data = {width:state.width, height:state.height, elements:state.elements};
+    const jsonStr = JSON.stringify(data, null, 2);
+    if(state.templateDirHandle){
+      try{
+        const fileHandle = await state.templateDirHandle.getFileHandle(baseName+'.json', {create:true});
+        const writable = await fileHandle.createWritable();
+        await writable.write(jsonStr);
+        await writable.close();
+        state.currentTemplateBaseName = baseName;
+        await refreshTemplateGridFromHandle(state.templateDirHandle);
+        alert(t('alert_template_saved',{name:baseName}));
+        return;
+      }catch(err){
+        console.warn('Direktes Schreiben fehlgeschlagen, nutze Download-Fallback', err);
+      }
+    }
+    const blob = new Blob([jsonStr], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = baseName+'.json'; a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  // ---- Fallback path: <input webkitdirectory> (read-only) ----
+  document.getElementById('fileTemplates').addEventListener('change', async e=>{
+    const files = Array.from(e.target.files);
+    const imageFiles = files.filter(f=>isImageName(f.name));
+    const jsonFiles = files.filter(f=>isJsonName(f.name));
+    const jsonByBase = {};
+    jsonFiles.forEach(f=>{ jsonByBase[baseNameOf(f.name).toLowerCase()] = f; });
+
+    const grid = document.getElementById('templateGrid');
+    grid.innerHTML = '';
+    if(imageFiles.length===0){ grid.innerHTML = '<div class="small">'+t('no_images_found')+'</div>'; return; }
+    for(const file of imageFiles){
+      const dataURL = await fileToDataURL(file);
+      const baseName = baseNameOf(file.name);
+      const jsonFile = jsonByBase[baseName.toLowerCase()];
+      const thumb = makeThumb(file.name, dataURL, !!jsonFile, async ()=>{
+        let jsonData = null;
+        if(jsonFile){
+          try{
+            const text = await jsonFile.text();
+            jsonData = JSON.parse(text);
+          }catch(err){ console.warn('Template-JSON konnte nicht gelesen werden', err); }
+        }
+        const imgOk = await loadTemplateImageSafe(dataURL);
+        if(!imgOk){
+          if(jsonData && jsonData.width && jsonData.height){
+            state.width = jsonData.width; state.height = jsonData.height;
+            document.getElementById('cWidth').value = state.width;
+            document.getElementById('cHeight').value = state.height;
+          }
+          state.bgImage = null;
+          alert(t('alert_image_not_displayable',{name:file.name}));
+        }
+        setCurrentTemplateName(baseName);
+        applyTemplateElements(jsonData ? jsonData.elements : []);
+        fitToWindow();
+      });
+      grid.appendChild(thumb);
+    }
+  });
+
+  document.getElementById('btnTemplatesFolder').addEventListener('click', async ()=>{
+    if(supportsFSA){
+      try{
+        const dirHandle = await window.showDirectoryPicker({mode:'readwrite'});
+        state.templateDirHandle = dirHandle;
+        await refreshTemplateGridFromHandle(dirHandle);
+      }catch(err){
+        if(err.name!=='AbortError') console.warn('Ordnerauswahl fehlgeschlagen, Fallback', err);
+      }
+    } else {
+      document.getElementById('fileTemplates').click();
+    }
+  });
+
+  // ---------- export (16-bit RGB565 BMP, BI_BITFIELDS) ----------
+  // Matches the embedded-display BMP format: BITMAPINFOHEADER (40B) + 12B R/G/B
+  // bitmasks (offset 54-66), pixel data bottom-up, 5-6-5 bit packing, row padded to 4 bytes.
+  function canvasToBMP565Blob(canvas){
+    const w = canvas.width, h = canvas.height;
+    const cctx = canvas.getContext('2d');
+    const imgData = cctx.getImageData(0,0,w,h).data;
+    const rowSize = Math.floor((16*w+31)/32)*4; // padded to 4-byte boundary
+    const pixelArraySize = rowSize*h;
+    const headerSize = 14+40+12; // file header + info header + RGB bitmasks
+    const fileSize = headerSize+pixelArraySize;
+    const buffer = new ArrayBuffer(fileSize);
+    const view = new DataView(buffer);
+
+    // BITMAPFILEHEADER
+    view.setUint8(0, 0x42); view.setUint8(1, 0x4D); // 'BM'
+    view.setUint32(2, fileSize, true);
+    view.setUint32(6, 0, true);
+    view.setUint32(10, headerSize, true);
+    // BITMAPINFOHEADER
+    view.setUint32(14, 40, true);
+    view.setInt32(18, w, true);
+    view.setInt32(22, h, true); // positive = bottom-up
+    view.setUint16(26, 1, true);
+    view.setUint16(28, 16, true); // bpp
+    view.setUint32(30, 3, true); // BI_BITFIELDS
+    view.setUint32(34, pixelArraySize, true);
+    view.setInt32(38, 2835, true);
+    view.setInt32(42, 2835, true);
+    view.setUint32(46, 0, true);
+    view.setUint32(50, 0, true);
+    // RGB565 bitmasks
+    view.setUint32(54, 0xF800, true); // R: bits 15-11
+    view.setUint32(58, 0x07E0, true); // G: bits 10-5
+    view.setUint32(62, 0x001F, true); // B: bits 4-0
+
+    let offset = headerSize;
+    for(let y=h-1; y>=0; y--){
+      const rowStart = offset;
+      for(let x=0; x<w; x++){
+        const idx = (y*w+x)*4;
+        const r5 = Math.round(imgData[idx]  /255*31);
+        const g6 = Math.round(imgData[idx+1]/255*63);
+        const b5 = Math.round(imgData[idx+2]/255*31);
+        const px16 = (r5<<11) | (g6<<5) | b5;
+        view.setUint16(offset, px16, true);
+        offset += 2;
+      }
+      while(offset-rowStart < rowSize){ view.setUint8(offset++, 0); }
+    }
+    return new Blob([buffer], {type:'image/bmp'});
+  }
+
+  // ---------- generic "save to file" with location/name picker where supported ----------
+  async function saveBlobToFile(blob, suggestedName, description, accept){
+    if(typeof window.showSaveFilePicker === 'function'){
+      try{
+        const handle = await window.showSaveFilePicker({ suggestedName, types:[{description, accept}] });
+        const writable = await handle.createWritable();
+        await writable.write(blob);
+        await writable.close();
+        return true;
+      }catch(err){
+        if(err.name==='AbortError') return false; // user cancelled the dialog
+        console.warn('Datei-Speicherdialog fehlgeschlagen, nutze Download-Fallback', err);
+      }
+    }
+    const name = prompt(t('prompt_filename'), suggestedName);
+    if(name===null) return false; // user cancelled prompt
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = name || suggestedName; a.click();
+    URL.revokeObjectURL(url);
+    return true;
+  }
+
+  document.getElementById('btnExport').addEventListener('click', async ()=>{
+    const off = document.createElement('canvas');
+    off.width = state.width; off.height = state.height;
+    const octx = off.getContext('2d');
+    octx.fillStyle = state.bg;
+    octx.fillRect(0,0,state.width,state.height);
+    drawBgImage(octx);
+    state.elements.forEach(el=>renderElement(octx, el));
+    const blob = canvasToBMP565Blob(off);
+    await saveBlobToFile(blob, `bitmap_${state.width}x${state.height}.bmp`, 'Bitmap (RGB565)', {'image/bmp':['.bmp']});
+  });
+
+  // ---------- save/load project ----------
+  document.getElementById('btnSave').addEventListener('click', async ()=>{
+    const data = {
+      width:state.width, height:state.height, bg:state.bg, elements:state.elements
+    };
+    if(state.bgImage){
+      data.bgImage = {src:state.bgImage.src, opacity:state.bgImage.opacity, show:state.bgImage.show,
+        inExport:state.bgImage.inExport, fit:state.bgImage.fit};
+    }
+    const blob = new Blob([JSON.stringify(data,null,2)], {type:'application/json'});
+    await saveBlobToFile(blob, 'bitmap_project.json', 'JSON Projekt', {'application/json':['.json']});
+  });
+  document.getElementById('btnLoad').addEventListener('click', ()=> document.getElementById('fileLoad').click());
+  document.getElementById('fileLoad').addEventListener('change', e=>{
+    const file = e.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = ()=>{
+      try{
+        const data = JSON.parse(reader.result);
+        state.width = data.width; state.height = data.height;
+        state.bg = data.bg||'#000000';
+        state.elements = (data.elements||[]).map(roundElementCoords);
+        state.nextId = Math.max(1, ...state.elements.map(el=>el.id||0)) + 1;
+        const gids = state.elements.map(e=>e.groupId).filter(g=>typeof g==='number');
+        state.nextGroupId = gids.length ? Math.max(...gids)+1 : 1;
+        document.getElementById('cWidth').value = state.width;
+        document.getElementById('cHeight').value = state.height;
+        document.getElementById('cBg').value = state.bg;
+
+        if(data.bgImage && data.bgImage.src){
+          const img = new Image();
+          img.onload = ()=>{
+            state.bgImage = {src:data.bgImage.src, img, opacity:data.bgImage.opacity??1,
+              show:data.bgImage.show!==false, inExport:!!data.bgImage.inExport, fit:data.bgImage.fit||'stretch'};
+            render();
+          };
+          img.src = data.bgImage.src;
+        } else {
+          state.bgImage = null;
+        }
+
+        selectOnly(null);
+        render(); refreshList();
+      }catch(err){ alert(t('alert_load_error',{msg:err.message})); }
+    };
+    reader.readAsText(file);
+  });
+
+  // ---------- elements list ----------
+  function refreshList(){
+    document.getElementById('elementsHeading').innerHTML = `${t('elements_h3')} (<span id="elCount">${state.elements.length}</span>)`;
+    const ul = document.getElementById('elList');
+    ul.innerHTML='';
+    state.elements.forEach(el=>{
+      const li = document.createElement('li');
+      li.className = isSelected(el.id) ? 'sel' : '';
+      const label = labelFor(el);
+      li.innerHTML = `<span>${label}</span><span class="del" data-id="${el.id}">✕</span>`;
+      li.addEventListener('click', (e)=>{
+        if(e.target.classList.contains('del')){
+          state.elements = state.elements.filter(x=>x.id!==el.id);
+          state.selectedIds = state.selectedIds.filter(x=>x!==el.id);
+          render(); refreshList(); refreshProps();
+        } else {
+          const idsToSelect = (el.groupId!==undefined)
+            ? state.elements.filter(x=>x.groupId===el.groupId).map(x=>x.id)
+            : [el.id];
+          if(e.shiftKey){
+            const allSelected = idsToSelect.every(id=>isSelected(id));
+            if(allSelected) setSelection(state.selectedIds.filter(id=>!idsToSelect.includes(id)));
+            else setSelection(Array.from(new Set([...state.selectedIds, ...idsToSelect])));
+          } else {
+            setSelection(idsToSelect);
+          }
+        }
+      });
+      ul.appendChild(li);
+    });
+  }
+  function refreshListSelection(){
+    document.querySelectorAll('#elList li').forEach((li,i)=>{
+      li.className = state.elements[i] && isSelected(state.elements[i].id) ? 'sel' : '';
+    });
+  }
+  function labelFor(el){
+    const names = {line:t('type_line'), arrow:t('type_arrow'), circle:t('type_circle'), rect:t('type_rect'), text:t('type_text')};
+    let extra = '';
+    if(el.type==='text') extra = `: "${el.text.slice(0,12)}"`;
+    const groupTag = el.groupId!==undefined ? ' 🔗' : '';
+    return `${names[el.type]||el.type} #${el.id}${extra}${groupTag}`;
+  }
+
+  // ---------- properties panel ----------
+  function refreshProps(){
+    const box = document.getElementById('propsBox');
+    const empty = document.getElementById('propsEmpty');
+    const sel = getSelectedElements();
+
+    if(sel.length===0){ box.innerHTML=''; empty.style.display='block'; return; }
+    empty.style.display='none';
+
+    if(sel.length>1){
+      const bb = unionBbox(sel);
+      const existingGroupIds = new Set(sel.map(e=>e.groupId).filter(g=>g!==undefined));
+      const isExactGroup = existingGroupIds.size===1
+        && sel.every(e=>e.groupId===[...existingGroupIds][0])
+        && state.elements.filter(e=>e.groupId===[...existingGroupIds][0]).length===sel.length;
+      box.innerHTML = `
+        <div class="small">${t('multi_select_info',{n:sel.length})}</div>
+        <div class="row2" style="margin-top:8px;">
+          <div><label>${t('label_x')}</label><input type="number" id="multiX" value="${Math.round(bb.x)}"></div>
+          <div><label>${t('label_y')}</label><input type="number" id="multiY" value="${Math.round(bb.y)}"></div>
+        </div>
+        <div class="small" style="margin-top:4px;">${t('multi_size_info',{w:Math.round(bb.w), h:Math.round(bb.h)})}</div>
+        ${isExactGroup
+          ? `<button id="ungroupBtn" style="width:100%;margin-top:10px;">${t('ungroup_btn')}</button>`
+          : `<button id="groupBtn" style="width:100%;margin-top:10px;">${t('group_btn')}</button>`}
+        <h3 style="margin-top:14px;">${t('align_h3')}</h3>
+        <div class="alignGrid">
+          <button data-align="left">${t('align_left')}</button>
+          <button data-align="centerH">${t('align_centerH')}</button>
+          <button data-align="right">${t('align_right')}</button>
+          <button data-align="top">${t('align_top')}</button>
+          <button data-align="centerV">${t('align_centerV')}</button>
+          <button data-align="bottom">${t('align_bottom')}</button>
+        </div>
+        <h3 style="margin-top:14px;">${t('distribute_h3')}</h3>
+        <div class="row2">
+          <button data-align="distH" style="flex:1;">${t('dist_h')}</button>
+          <button data-align="distV" style="flex:1;">${t('dist_v')}</button>
+        </div>
+        <button id="dupMultiBtn" style="width:100%;margin-top:14px;">${t('dup_all_btn')}</button>
+        <button id="delMultiBtn" style="width:100%;margin-top:6px;background:#552;">${t('del_all_btn')}</button>
+      `;
+      box.querySelectorAll('[data-align]').forEach(btn=>{
+        btn.addEventListener('click', ()=> alignSelection(btn.dataset.align));
+      });
+      const groupBtn = document.getElementById('groupBtn');
+      if(groupBtn) groupBtn.addEventListener('click', ()=>{
+        const gid = state.nextGroupId++;
+        getSelectedElements().forEach(el=> el.groupId = gid);
+        refreshProps(); refreshList(); render();
+      });
+      const ungroupBtn = document.getElementById('ungroupBtn');
+      if(ungroupBtn) ungroupBtn.addEventListener('click', ()=>{
+        getSelectedElements().forEach(el=> delete el.groupId);
+        refreshProps(); refreshList(); render();
+      });
+      function moveGroupTo(newX, newY){
+        const curBB = unionBbox(getSelectedElements());
+        const dx = newX - curBB.x, dy = newY - curBB.y;
+        getSelectedElements().forEach(el=> moveElementBy(el, dx, dy));
+        render(); refreshProps();
+      }
+      document.getElementById('multiX').addEventListener('change', e=>{
+        moveGroupTo(parseFloat(e.target.value)||0, unionBbox(getSelectedElements()).y);
+      });
+      document.getElementById('multiY').addEventListener('change', e=>{
+        moveGroupTo(unionBbox(getSelectedElements()).x, parseFloat(e.target.value)||0);
+      });
+      document.getElementById('dupMultiBtn').addEventListener('click', ()=>{
+        const gidMap = {};
+        const copies = sel.map(el=>{
+          const copy = JSON.parse(JSON.stringify(el));
+          delete copy.id;
+          if('x1' in copy){ copy.x1+=10; copy.x2+=10; copy.y1+=10; copy.y2+=10; }
+          if('cx' in copy){ copy.cx+=10; copy.cy+=10; }
+          if('x' in copy && !('x1' in copy)){ copy.x+=10; copy.y+=10; }
+          roundElementCoords(copy);
+          if(copy.groupId!==undefined){
+            if(!(copy.groupId in gidMap)) gidMap[copy.groupId] = state.nextGroupId++;
+            copy.groupId = gidMap[copy.groupId];
+          }
+          copy.id = newId();
+          return copy;
+        });
+        state.elements.push(...copies);
+        setSelection(copies.map(c=>c.id));
+        render(); refreshList();
+      });
+      document.getElementById('delMultiBtn').addEventListener('click', ()=>{
+        state.elements = state.elements.filter(e=>!isSelected(e.id));
+        state.selectedIds=[];
+        render(); refreshList(); refreshProps();
+      });
+      return;
+    }
+
+    const el = sel[0];
+    let html = '';
+    if(el.type==='line'||el.type==='arrow'){
+      if(el.type==='arrow' && el.curved){
+        html += fieldRow2(t('mid_x_label'),'cx', el.cx, t('mid_y_label'),'cy', el.cy);
+        html += fieldSingle(t('radius_label'),'r', el.r);
+        html += fieldRow2(t('start_angle_label'),'startAngle', el.startAngle, t('sweep_angle_label'),'sweepAngle', el.sweepAngle);
+        html += `<div class="small" style="margin-top:2px;">${t('arc_note')}</div>`;
+      } else {
+        html += fieldRow2('X1','x1', el.x1, 'Y1','y1', el.y1);
+        html += fieldRow2('X2','x2', el.x2, 'Y2','y2', el.y2);
+      }
+      html += fieldStroke(el);
+      if(el.type==='arrow'){
+        html += `<label>${t('arrowheads_label')}</label><select data-k="arrowSides">
+          <option value="single" ${el.arrowSides!=='double'?'selected':''}>${t('arrow_single')}</option>
+          <option value="double" ${el.arrowSides==='double'?'selected':''}>${t('arrow_double')}</option>
+        </select>`;
+        html += `<div class="checkboxrow"><input type="checkbox" id="curvedToggle" ${el.curved?'checked':''}><label style="margin:0">${t('curved_checkbox')}</label></div>`;
+      }
+      html += fieldColor(el);
+    } else if(el.type==='rect'){
+      html += fieldRow2('X1','x1', el.x1, 'Y1','y1', el.y1);
+      html += fieldRow2('X2','x2', el.x2, 'Y2','y2', el.y2);
+      html += fieldStroke(el);
+      html += fieldCheckbox(t('fill_checkbox'),'filled', el.filled);
+      html += fieldColor(el, t('border_color_label'));
+      html += fieldColor(el, t('fill_color_label'), 'fillColor');
+    } else if(el.type==='circle'){
+      html += fieldRow2(t('mid_x_label'),'cx', el.cx, t('mid_y_label'),'cy', el.cy);
+      html += fieldSingle(t('radius_label'),'r', el.r);
+      html += fieldStroke(el);
+      html += fieldCheckbox(t('fill_checkbox'),'filled', el.filled);
+      html += fieldColor(el, t('border_color_label'));
+      html += fieldColor(el, t('fill_color_label'), 'fillColor');
+    } else if(el.type==='text'){
+      html += `<label style="font-size:13px;color:var(--accent);">${t('text_content_label')}</label><input type="text" class="bigTextInput" data-k="text" value="${escapeHtml(el.text)}">`;
+      html += fieldRow2(t('label_x'),'x', el.x, t('label_y'),'y', el.y);
+      html += fieldSingle(t('font_size_label'),'fontSize', el.fontSize);
+      html += `<label>${t('font_family_label')}</label><select data-k="fontFamily">
+        ${['Arial','Consolas','Courier New','Verdana','Georgia'].map(f=>`<option ${f===el.fontFamily?'selected':''}>${f}</option>`).join('')}
+      </select>`;
+      html += `<label>${t('text_align_label')}</label><select data-k="align">
+        ${['left','center','right'].map(a=>`<option value="${a}" ${a===el.align?'selected':''}>${a}</option>`).join('')}
+      </select>`;
+      html += fieldCheckbox(t('bold_checkbox'),'bold', el.bold);
+      html += fieldCheckbox(t('vertical_checkbox'),'vertical', el.vertical);
+      html += `<label>${t('rotation_label',{deg:el.rotation||0})}</label>
+        <button id="rotateBtn" style="width:100%;">${t('rotate_btn')}</button>`;
+      html += fieldColor(el);
+    }
+    html += `<button id="dupBtn" style="width:100%;margin-top:10px;">${t('dup_btn')}</button>`;
+    html += `<button id="delBtn" style="width:100%;margin-top:6px;background:#552;">${t('del_btn')}</button>`;
+
+    box.innerHTML = html;
+    bindPropInputs(el);
+  }
+
+  function fieldSingle(label, key, val){
+    return `<label>${label}</label><input type="number" data-k="${key}" value="${val}">`;
+  }
+  function fieldRow2(l1,k1,v1,l2,k2,v2){
+    return `<div class="row2">
+      <div><label>${l1}</label><input type="number" data-k="${k1}" value="${v1}"></div>
+      <div><label>${l2}</label><input type="number" data-k="${k2}" value="${v2}"></div>
+    </div>`;
+  }
+  function fieldStroke(el){
+    return `<label>${t('stroke_width_label')}</label><input type="number" min="1" data-k="strokeWidth" value="${el.strokeWidth||1}">`;
+  }
+  function fieldColor(el, label, key){
+    key = key||'color';
+    label = label||t('color_label_default');
+    const swatches = PRESET_COLORS.map(c=>`<span class="sw" style="background:${c}" data-swatch="${key}:${c}"></span>`).join('');
+    return `<label>${label}</label><input type="color" data-k="${key}" value="${el[key]||'#ffffff'}">
+      <div class="colorSwatches">${swatches}</div>`;
+  }
+  function fieldCheckbox(label, key, checked){
+    return `<div class="checkboxrow"><input type="checkbox" data-k="${key}" ${checked?'checked':''}><label style="margin:0">${label}</label></div>`;
+  }
+  function escapeHtml(s){ return (s||'').replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+  function bindPropInputs(el){
+    document.querySelectorAll('#propsBox [data-k]').forEach(input=>{
+      const k = input.dataset.k;
+      const handler = ()=>{
+        if(input.type==='checkbox') el[k]=input.checked;
+        else if(input.type==='number') el[k]=Math.round(parseFloat(input.value)||0);
+        else el[k]=input.value;
+        if(k==='fillColor' && !el.filled){
+          el.filled = true;
+          refreshProps();
+        }
+        render(); refreshList();
+      };
+      input.addEventListener('input', handler);
+      input.addEventListener('change', handler);
+    });
+    document.querySelectorAll('#propsBox .sw').forEach(sw=>{
+      sw.addEventListener('click', ()=>{
+        const [key,color] = sw.dataset.swatch.split(':');
+        el[key]=color;
+        if(key==='fillColor') el.filled = true;
+        refreshProps(); render();
+      });
+    });
+    const rotateBtn = document.getElementById('rotateBtn');
+    if(rotateBtn) rotateBtn.addEventListener('click', ()=>{
+      el.rotation = ((el.rotation||0)+90)%360;
+      refreshProps(); render(); refreshList();
+    });
+    const curvedToggle = document.getElementById('curvedToggle');
+    if(curvedToggle) curvedToggle.addEventListener('change', ()=>{
+      el.curved = curvedToggle.checked;
+      if(el.curved && el.cx===undefined){
+        const midX = (el.x1+el.x2)/2, midY = (el.y1+el.y2)/2;
+        el.cx = Math.round(midX);
+        el.cy = Math.round(midY-40);
+        el.r = 40;
+        el.startAngle = 200;
+        el.sweepAngle = 140;
+      }
+      refreshProps(); render(); refreshList();
+    });
+    const dup = document.getElementById('dupBtn');
+    if(dup) dup.addEventListener('click', ()=>{
+      const copy = JSON.parse(JSON.stringify(el));
+      delete copy.id;
+      delete copy.groupId;
+      if('x1' in copy){ copy.x1+=10; copy.x2+=10; copy.y1+=10; copy.y2+=10; }
+      if('cx' in copy){ copy.cx+=10; copy.cy+=10; }
+      if('x' in copy && !('x1' in copy)){ copy.x+=10; copy.y+=10; }
+      roundElementCoords(copy);
+      addElement(copy);
+    });
+    const del = document.getElementById('delBtn');
+    if(del) del.addEventListener('click', ()=>{
+      state.elements = state.elements.filter(x=>x.id!==el.id);
+      state.selectedIds = state.selectedIds.filter(x=>x!==el.id);
+      render(); refreshList(); refreshProps();
+    });
+  }
+
+  // ---------- keyboard: delete, copy/cut/paste, arrow-key nudge ----------
+  state.clipboard = [];
+
+  function cloneSelectedForClipboard(){
+    return getSelectedElements().map(el=>{
+      const copy = JSON.parse(JSON.stringify(el));
+      delete copy.id;
+      return copy;
+    });
+  }
+
+  function pasteClipboard(){
+    if(state.clipboard.length===0) return;
+    const gidMap = {};
+    const newEls = state.clipboard.map(proto=>{
+      const copy = JSON.parse(JSON.stringify(proto));
+      if('x1' in copy){ copy.x1+=10; copy.x2+=10; copy.y1+=10; copy.y2+=10; }
+      if('cx' in copy){ copy.cx+=10; copy.cy+=10; }
+      if('x' in copy && !('x1' in copy)){ copy.x+=10; copy.y+=10; }
+      roundElementCoords(copy);
+      if(copy.groupId!==undefined){
+        if(!(copy.groupId in gidMap)) gidMap[copy.groupId] = state.nextGroupId++;
+        copy.groupId = gidMap[copy.groupId];
+      }
+      copy.id = newId();
+      return copy;
+    });
+    // subsequent pastes stack further from the original each time
+    state.clipboard = newEls.map(el=>{ const c=JSON.parse(JSON.stringify(el)); delete c.id; return c; });
+    state.elements.push(...newEls);
+    setSelection(newEls.map(e=>e.id));
+    render(); refreshList();
+  }
+
+  window.addEventListener('keydown', (e)=>{
+    const tag = document.activeElement.tagName;
+    if(tag==='INPUT' || tag==='SELECT' || tag==='TEXTAREA') return;
+
+    const isMod = e.ctrlKey || e.metaKey;
+
+    if((e.key==='Delete'||e.key==='Backspace') && state.selectedIds.length>0){
+      state.elements = state.elements.filter(x=>!isSelected(x.id));
+      state.selectedIds=[];
+      render(); refreshList(); refreshProps();
+      return;
+    }
+
+    if(isMod && (e.key==='c'||e.key==='C')){
+      if(state.selectedIds.length>0){
+        state.clipboard = cloneSelectedForClipboard();
+      }
+      e.preventDefault();
+      return;
+    }
+
+    if(isMod && (e.key==='x'||e.key==='X')){
+      if(state.selectedIds.length>0){
+        state.clipboard = cloneSelectedForClipboard();
+        state.elements = state.elements.filter(x=>!isSelected(x.id));
+        state.selectedIds=[];
+        render(); refreshList(); refreshProps();
+      }
+      e.preventDefault();
+      return;
+    }
+
+    if(isMod && (e.key==='v'||e.key==='V')){
+      pasteClipboard();
+      e.preventDefault();
+      return;
+    }
+
+    if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key) && state.selectedIds.length>0){
+      let dx=0, dy=0;
+      if(e.key==='ArrowUp') dy=-1;
+      else if(e.key==='ArrowDown') dy=1;
+      else if(e.key==='ArrowLeft') dx=-1;
+      else if(e.key==='ArrowRight') dx=1;
+      getSelectedElements().forEach(el=> moveElementBy(el, dx, dy));
+      e.preventDefault();
+      render(); refreshProps();
+    }
+  });
+
+  document.getElementById('langDE').addEventListener('click', ()=> setLang('de'));
+  document.getElementById('langEN').addEventListener('click', ()=> setLang('en'));
+
+  applyI18n();
+  render();
+})();
+</script>
+</body>
+</html>

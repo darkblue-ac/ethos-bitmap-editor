@@ -1,2 +1,69 @@
-# ethos-bitmap-editor
-A bitmap image editor for creating custom switch/control labels used in our FrSky Ethos widget.
+# Ethos Bitmap Editor
+
+A single-file, browser-based bitmap editor for creating the label images used in our custom FrSky Ethos widget — switch labels, arrows, and annotations drawn directly on top of a reference screenshot of the widget.
+
+The UI is available in German and English (toggle with the **DE** / **EN** buttons in the toolbar); this document covers the English UI. A German version of this document is available in [README.de.md](README.de.md).
+
+## Why
+
+Our Ethos widget shows small graphics on the transmitter screen (e.g. labels for switches, callouts, arrows pointing at controls). These images have to match the widget's pixel dimensions exactly and be saved in a format Ethos can actually load. This editor exists so anyone on the team can open one HTML file, draw the label, and export a bitmap that just works — no image-editing software or manual format conversion needed.
+
+## Overview
+
+The editor runs entirely in the browser (no build step, no server — just open the `.html` file). It has three panels:
+
+- **Left** — **Canvas** size/background, **Templates**, **Project** save/load, and **Export**.
+- **Center** — the drawing canvas with a toolbar (language switch, tools, zoom).
+- **Right** — **Properties** for the selected element(s) and a list of **Elements**.
+
+## Controls (drawing tools)
+
+The toolbar offers six tools:
+
+- **Select** — click an element to select it ("Shift+click = multi-select · drag on empty space = box select", as the toolbar hint says). Selected shapes show drag handles for resizing; arrow keys nudge the selection by 1px.
+- **Line** / **Arrow** — drag to draw. The properties panel lets you set **Arrowheads** to "Single (end only)" or "Double", and toggle **Curved (circular arc)** mode, which replaces the endpoint handles with numeric **Start angle (°)** / **Arc length (°)** fields — useful for pointing at a switch from a specific direction (0° = right, 90° = down, negative arc length = counter-clockwise).
+- **Circle** and **Rectangle** — drag to draw; both support **Fill shape (using fill color below)** with separate **Border color** / **Fill color**.
+- **Text** — click to place a text box. Properties include **Text content**, **Font size**, **Font family**, **Alignment**, **bold**, 90°-step rotation ("Rotate 90°"), and **Vertical (stacked letters)** mode for labels that read top-to-bottom.
+
+Every element has a live **Properties** panel on the right (position, size, color, stroke width, etc.), editable by typing or via the small color swatches — a fixed palette matched to colors already verified in the reference bitmaps, so exports stay within safe RGB565 values.
+
+With two or more elements selected, the panel switches to multi-selection mode, offering:
+
+- **Align** (Left / Center H / Right / Top / Center V / Bottom) and **Distribute** (Distribute H / Distribute V).
+- **Group** / **Ungroup**, so a set of shapes (e.g. a label + its pointer arrow) moves and selects together afterwards.
+- **Duplicate all** and **Delete all** for the whole selection at once.
+
+Standard shortcuts also work: Ctrl/Cmd+C/X/V to copy/cut/paste, Delete/Backspace to remove, arrow keys to nudge.
+
+## Templates
+
+The idea behind templates is to draw once on top of a reference image (e.g. a screenshot of the widget or a specific control cluster) and reuse that layout for similar images later.
+
+1. Click **"Choose templates folder…"** and pick a folder containing your reference images (PNG/JPG/BMP/etc.).
+2. The editor shows a thumbnail grid of all images in that folder. Images that already have a saved layout are marked with a ★.
+3. Clicking a thumbnail loads the image as the canvas background and — if present — restores all the shapes/text (position, color, font, everything) from a companion `.json` file of the same name.
+4. After arranging your labels, enter a **Template name (filename without extension)** and click **"Save as template (incl. text fields)"** to write `<name>.json` next to the image — it "saves position/color/font of all current elements" as that file.
+
+Two save paths, depending on browser support:
+- Browsers with the **File System Access API** (e.g. Chrome/Edge) get read/write access to the folder, so saving writes the `.json` directly next to the image ("Your browser supports write access…").
+- Other browsers only get read access via a folder picker; in that case saving triggers a normal file download, and you manually drop the `.json` into the templates folder yourself ("Your browser only allows read access to folders…").
+
+Templates only store the vector elements (shapes/text), not the reference image itself — the image stays a separate file you provide, so the same layout logic can be reused across different reference pictures.
+
+## Save / Load project
+
+Independent of templates, **"Save project (.json)"** dumps the entire current state (canvas size, background color, all elements, and the background image if one is loaded) into a single `.json` file, and **"Load project"** restores it. This is the general-purpose "save my work" option — use it for anything you want to resume later, regardless of whether it's tied to a template.
+
+## Export format: why 16-bit RGB565 BMP
+
+**"Export bitmap (16-bit RGB565 .bmp)"** renders the canvas at its exact pixel size and saves it as a 16-bit RGB565 `.bmp` with a `BITFIELDS` header (`BITMAPINFOHEADER` + explicit R/G/B bitmasks, bottom-up pixel rows padded to 4 bytes).
+
+As the in-app note states: "This exact format is required for FrSky Ethos to read the bitmap correctly — a regular 24-bit BMP or PNG will not be recognized." Colors are converted per-pixel from 8-bit RGB to 5-6-5 bits (32/64/32 levels), which is also why the editor's default color palette is restricted to a handful of colors already verified to round-trip cleanly through RGB565.
+
+## Status
+
+🚧 Work in progress.
+
+## License
+
+MIT
