@@ -1873,7 +1873,7 @@
   function splitPath(p){ const parts = p.split('/').filter(Boolean); return {dir:parts.slice(0,-1), name:parts[parts.length-1]}; }
   async function fsaDir(segs, create){ let d = WS.root; for(const s of segs) d = await d.getDirectoryHandle(s, {create}); return d; }
   async function wsList(dir){
-    const pre = dir.replace(/\/?$/,'/');
+    const pre = dir ? dir.replace(/\/?$/,'/') : '';
     if(WS.kind==='mem'){
       const out = new Map();
       for(const k of WS.mem.keys()){
