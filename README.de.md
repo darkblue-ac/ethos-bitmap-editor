@@ -52,7 +52,7 @@ Templates speichern nur die Vektor-Elemente (Formen/Texte), nicht das Referenzbi
 
 ## Funken & Modelle
 
-Über **Funken & Modelle…** (oben links) verwaltest du alle Bilder pro Funke und Modell in einem Arbeitsordner:
+Die App startet mit **Funken & Modelle** (zurück dorthin über den Button oben links). Dort verwaltest du alle Bilder pro Funke und Modell in einem Arbeitsordner:
 
 ```
 EthosBitmaps/
@@ -70,8 +70,17 @@ EthosBitmaps/
 - **Funken**: Name, Bildschirme (z. B. Hauptdisplay 800×480 und Top-Display 320×240) und beliebig viele **Layouts** pro Bildschirm. **Beispiele anlegen** legt Tandem XE (11Lay, Top) und X-Lite R2 (XLITE) an.
 - **Layout-Editor**: Felder ziehen und an den Griffen in der Größe ändern (Raster 1/2/5/10 px), x/y/w/h eintippen, Name und Typ (Bild oder anderes Widget) setzen, Reihenfolge ändern, duplizieren, spiegeln. Systemleiste, Fußleiste, der original freie Bereich (0,95 · 800×316) und der überlagerte Bereich (0,58 · 800×365) sind eingezeichnet. Die Prüfung meldet Überlappungen und Felder, die in Kopf- oder Fußleiste ragen.
 - **Lua**: `system.registerLayout` einfügen (auskommentierte Zeilen werden ignoriert, ein Kommentar hinter dem Feld wird zum Namen) oder das Layout als `.lua` ausgeben.
-- **Modelle**: pro Bildschirm ein Layout wählen. Ein Bildfeld anklicken, rechts eine passende Vorlage wählen (gleiche Größe) oder leer anlegen, dann **Bearbeiten**. Im Editor speichert **Im Modell speichern** JSON und BMP, **Als Vorlage speichern…** legt die Gestaltung unter `templates/` ab. Feldnamen lassen sich auch hier überschreiben.
-- **Modell als ZIP**: BMPs im eingestellten SD-Pfad (Standard `bitmaps/user/{model}/`), die JSON-Projekte und die Lua-Layouts.
+- **Modelle**: pro Bildschirm ein Layout wählen und ein **Kürzel** vergeben (z. B. `actros`). Jedes Feld hat einen **Kurznamen** (z. B. `lu` für „links unten“), beide lassen sich ändern. Ein Bildfeld anklicken, rechts eine passende Vorlage wählen (gleiche Größe) oder leer anlegen, dann **Bearbeiten**. Im Editor speichert **Im Modell speichern** JSON und BMP. Feldnamen lassen sich auch hier überschreiben.
+- **Vorlagen im Editor**: Sobald der Arbeitsordner offen ist, zeigt die linke Spalte alle Vorlagen mit Vorschau. Ein Klick öffnet die Vorlage zum Bearbeiten (**Vorlage speichern**, **Als Kopie speichern…**, **Umbenennen…**). Umbenennen ändert die Dateien in `templates/` und die Verweise in den Modellen. **+ Neue Vorlage** legt eine leere Vorlage in beliebiger Größe an. Beim Bearbeiten eines Modellfelds setzt ein Klick auf eine Vorlage deren Gestaltung ins Feld.
+- **ZIP für die SD-Karte** (pro Modell oder alle Modelle einer Funke): Der Inhalt wird 1:1 auf die SD-Karte der Funke kopiert:
+
+```
+bitmaps/BmpPro/<kürzel>_<kurzname>.bmp   z. B. actros_lu.bmp, vom BmpPro-Widget direkt auswählbar
+scripts/Lay800x480/main.lua              alle Layouts dieser Displaygröße
+scripts/Lay320x240/main.lua              (Top-Display der Tandem XE)
+```
+
+  Der Lua-Ordner hängt nur von der Displaygröße ab und ist damit bei allen Funken gleich. Der Bildordner lässt sich pro Funke ändern (Standard `bitmaps/BmpPro`). Kurze Namen sparen Platz im Speicher des BmpPro-Widgets.
 
 ## Projekt speichern/laden
 

@@ -52,7 +52,7 @@ Templates only store the vector elements (shapes/text), not the reference image 
 
 ## Radios & models
 
-**Radios & models…** (top left) keeps every image per radio and model in one working folder:
+The app starts in **Radios & models** (get back there with the button at the top left). It keeps every image per radio and model in one working folder:
 
 ```
 EthosBitmaps/
@@ -70,8 +70,17 @@ EthosBitmaps/
 - **Radios**: name, screens (e.g. main display 800×480 and top display 320×240) and any number of **layouts** per screen. **Add examples** creates Tandem XE (11Lay, Top) and X-Lite R2 (XLITE).
 - **Layout editor**: drag fields and resize them by their handles (grid 1/2/5/10 px), type x/y/w/h, set name and type (image or other widget), reorder, duplicate, mirror. System bar, footer, the original free area (0,95 · 800×316) and the overlaid area (0,58 · 800×365) are drawn in. The check reports overlaps and fields reaching into the header or footer.
 - **Lua**: paste `system.registerLayout` (commented-out lines are ignored, a comment after a field becomes its name) or export the layout as `.lua`.
-- **Models**: pick a layout per screen. Click an image field, choose a matching template on the right (same size) or create an empty one, then **Edit**. In the editor, **Save to model** writes JSON and BMP, **Save as template…** stores the design in `templates/`. Field names can be overwritten here too.
-- **Model as ZIP**: BMPs in the configured SD path (default `bitmaps/user/{model}/`), the JSON projects and the Lua layouts.
+- **Models**: pick a layout per screen and set a **short code** (e.g. `actros`). Every field has a **short name** (e.g. `lu` for "links unten"); both can be changed. Click an image field, choose a matching template on the right (same size) or create an empty one, then **Edit**. In the editor, **Save to model** writes JSON and BMP. Field names can be overwritten here too.
+- **Templates in the editor**: once the working folder is open, the left column lists all templates with previews. A click opens a template for editing (**Save template**, **Save as copy…**, **Rename…**). Renaming changes the files in `templates/` and the references in the models. **+ New template** creates an empty template of any size. While editing a model field, clicking a template puts its design into the field.
+- **ZIP for the SD card** (one model or all models of a radio): copy its contents 1:1 onto the radio's SD card:
+
+```
+bitmaps/BmpPro/<code>_<short>.bmp   e.g. actros_lu.bmp, selectable in the BmpPro widget
+scripts/Lay800x480/main.lua         all layouts of this display size
+scripts/Lay320x240/main.lua         (Tandem XE top display)
+```
+
+  The Lua folder depends only on the display size, so it is the same on every radio. The image folder can be changed per radio (default `bitmaps/BmpPro`). Short names save space in the BmpPro widget's storage.
 
 ## Save / Load project
 

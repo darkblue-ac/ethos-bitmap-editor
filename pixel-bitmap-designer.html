@@ -119,6 +119,10 @@
   .pt-modal{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:16px;width:min(720px,92vw);}
   #projToast{position:fixed;right:16px;bottom:16px;z-index:70;background:#2d6a3e;color:#fff;padding:8px 14px;border-radius:6px;display:none;}
   #fieldBar{display:none;gap:8px;align-items:center;padding:6px 10px;background:#3a2a12;border-bottom:1px solid #6b4a1a;}
+  .ws-tpl{display:flex;gap:6px;align-items:center;padding:4px;border:1px solid var(--border);border-radius:5px;cursor:pointer;margin-bottom:4px;font-size:11px;}
+  .ws-tpl:hover{border-color:#ff9300;} .ws-tpl.sel{border-color:#ff9300;background:#3a2a12;}
+  .ws-tpl img{width:72px;height:40px;object-fit:contain;background:#000;image-rendering:pixelated;flex:none;}
+  .ws-tpl span{overflow:hidden;text-overflow:ellipsis;}
   #fieldBar button[data-a="save"]{background:#ff9300;color:#111;border-color:#ff9300;font-weight:600;}
 </style>
 </head>
@@ -138,6 +142,8 @@
 
     <hr>
     <h3 data-i18n="templates_h3">Vorlagen (Templates)</h3>
+    <div id="wsTplBox" style="display:none;"></div>
+    <div id="oldTplBox">
     <button id="btnTemplatesFolder" data-i18n="choose_template_folder_btn" style="width:100%;">Vorlagen-Ordner wählen…</button>
     <input id="fileTemplates" type="file" webkitdirectory directory multiple accept="image/*,.json" style="display:none;">
     <div id="templateModeNote" class="small" style="margin-top:6px;"></div>
@@ -148,6 +154,7 @@
       <input id="templateNameInput" type="text" data-i18n-placeholder="template_name_placeholder" placeholder="z.B. ActrosO">
       <button id="btnSaveTemplate" data-i18n="save_template_btn" style="width:100%;margin-top:6px;">Als Template speichern (inkl. Textfelder)</button>
       <div class="small" data-i18n-html="save_template_note" style="margin-top:4px;">Speichert Position/Farbe/Schrift aller aktuellen Elemente als <code>&lt;Name&gt;.json</code> neben dem Bild.</div>
+    </div>
     </div>
 
     <hr>
@@ -165,7 +172,7 @@
   </div>
 
   <div id="center">
-    <div id="fieldBar"><span id="fieldBarText" style="font-weight:600"></span><span style="flex:1"></span><button data-a="save"></button><button data-a="tpl"></button><button data-a="back"></button></div>
+    <div id="fieldBar"><span id="fieldBarText" style="font-weight:600"></span><span style="flex:1"></span><button data-a="save"></button><button data-a="tpl"></button><button data-a="rename"></button><button data-a="back"></button></div>
     <div id="toolbar">
       <button id="btnNewCanvas" data-i18n-title="reset_all_title" title="Alles zurücksetzen" style="background:#552;border-color:#753;">⨯ <span data-i18n="new_btn">Neu</span></button>
       <div class="toolgrp" style="margin-left:4px;">
@@ -1086,7 +1093,7 @@
     const thumb = document.createElement('img');
     thumb.src = dataURL;
     thumb.title = name + (hasJson ? t('thumb_saved_suffix') : '');
-    thumb.style.cssText = 'width:56px;height:42px;object-fit:cover;border:1px solid var(--border);border-radius:4px;cursor:pointer;background:#000;display:block;';
+    thumb.style.cssText = 'width:56px;height:42px;object-fit:contain;image-rendering:pixelated;border:1px solid var(--border);border-radius:4px;cursor:pointer;background:#000;display:block;';
     thumb.addEventListener('click', onClick);
     wrap.appendChild(thumb);
     if(hasJson){
@@ -1152,7 +1159,9 @@
       const dataURL = await fileToDataURL(file);
       const baseName = baseNameOf(name);
       const hasJson = jsonNames.has((baseName+'.json').toLowerCase());
-      const thumb = makeThumb(name, dataURL, hasJson, async ()=>{
+      let thumbURL = dataURL;
+      if(hasJson){ try{ const jd = JSON.parse(await (await (await dirHandle.getFileHandle(baseName+'.json')).getFile()).text()); if(jd && jd.width && jd.elements) thumbURL = renderDocCanvas(jd).toDataURL(); }catch(e){} }
+      const thumb = makeThumb(name, thumbURL, hasJson, async ()=>{
         let jsonData = null;
         if(hasJson){
           try{
@@ -1220,7 +1229,9 @@
       const dataURL = await fileToDataURL(file);
       const baseName = baseNameOf(file.name);
       const jsonFile = jsonByBase[baseName.toLowerCase()];
-      const thumb = makeThumb(file.name, dataURL, !!jsonFile, async ()=>{
+      let thumbURL = dataURL;
+      if(jsonFile){ try{ const jd = JSON.parse(await jsonFile.text()); if(jd && jd.width && jd.elements) thumbURL = renderDocCanvas(jd).toDataURL(); }catch(e){} }
+      const thumb = makeThumb(file.name, thumbURL, !!jsonFile, async ()=>{
         let jsonData = null;
         if(jsonFile){
           try{
@@ -1775,7 +1786,7 @@
   // =====================================================================
   // Workspace folder layout:
   //   templates/<name>.json (+ .png/.bmp base image)
-  //   radios/<radioId>.json            name, screens, layouts (fields), sdPath
+  //   radios/<radioId>.json            name, screens, layouts (fields), bmpDir
   //   models/<radioId>/<modelId>/model.json + <field>.json + <field>.bmp
   const PT = {
     de: {
@@ -1817,6 +1828,13 @@
       zip_loaded: 'ZIP geladen: {n} Dateien', imported: '{n} Dateien importiert', no_fsa: 'Dieser Browser kann keine Ordner öffnen. Nutze „Im Browser arbeiten“.',
       perm_denied: 'Kein Schreibzugriff auf den Ordner.', exists: 'Gibt es schon.', tpl_count: '{n} Vorlagen in templates/',
       read_folder: 'Ordner einlesen…',
+      bmp_dir: 'Bildordner auf der SD-Karte (BmpPro: bitmaps/BmpPro)', zip_radio: 'Alle Modelle als ZIP für die SD-Karte', zip_radio_note: 'Ordner 1:1 auf die SD-Karte kopieren.',
+      field_code: 'Kurzname für den Dateinamen (max. 5)', model_short: 'Kürzel', on_radio: 'Auf der Funke',
+      name_clash: 'Diese Dateinamen kommen doppelt vor und wurden nur einmal exportiert: {names}. Bitte Kürzel oder Kurznamen ändern.',
+      tpl_bar: 'Vorlage „{name}“ {w}×{h}', tpl_save: 'Vorlage speichern', tpl_copy: 'Als Kopie speichern…', tpl_rename: 'Umbenennen…', tpl_rename_prompt: 'Neuer Name der Vorlage:',
+      tpl_renamed: 'Umbenannt in {name}', tpl_overwrite: 'Vorlage „{name}“ gibt es schon. Überschreiben?', tpl_ws_note: '{n} Vorlagen im Arbeitsordner. Anklicken zum Bearbeiten.',
+      tpl_apply_hint: 'Beim Bearbeiten eines Feldes übernimmt ein Klick die Vorlage ins Feld.', tpl_apply_confirm: 'Vorlage „{tpl}“ in dieses Feld übernehmen? Der aktuelle Inhalt wird ersetzt.',
+      tpl_new: '+ Neue Vorlage', tpl_from_canvas: 'Aktuelles Bild als Vorlage speichern…', prompt_size: 'Größe (Breite x Höhe):',
       safari_1: 'Dieser Browser (z. B. Safari) darf nicht direkt in Ordner schreiben. So arbeitest du trotzdem mit deinem Ordner:',
       safari_2: '„Ordner einlesen…“ und den Arbeitsordner (mit templates/, radios/, models/) wählen. Er wird in den Browser übernommen.',
       safari_3: 'Arbeiten wie gewohnt. Der Stand bleibt im Browser gespeichert, auch nach Neuladen.',
@@ -1861,6 +1879,13 @@
       zip_loaded: 'ZIP loaded: {n} files', imported: '{n} files imported', no_fsa: 'This browser cannot open folders. Use “Work in the browser”.',
       perm_denied: 'No write access to the folder.', exists: 'Already exists.', tpl_count: '{n} templates in templates/',
       read_folder: 'Read folder…',
+      bmp_dir: 'Image folder on the SD card (BmpPro: bitmaps/BmpPro)', zip_radio: 'All models as ZIP for the SD card', zip_radio_note: 'Copy the folders 1:1 onto the SD card.',
+      field_code: 'Short name for the file name (max. 5)', model_short: 'Short', on_radio: 'On the radio',
+      name_clash: 'These file names occur twice and were exported only once: {names}. Please change the short names.',
+      tpl_bar: 'Template “{name}” {w}×{h}', tpl_save: 'Save template', tpl_copy: 'Save as copy…', tpl_rename: 'Rename…', tpl_rename_prompt: 'New template name:',
+      tpl_renamed: 'Renamed to {name}', tpl_overwrite: 'Template “{name}” already exists. Overwrite?', tpl_ws_note: '{n} templates in the working folder. Click to edit.',
+      tpl_apply_hint: 'While editing a field, a click copies the template into the field.', tpl_apply_confirm: 'Copy template “{tpl}” into this field? The current content is replaced.',
+      tpl_new: '+ New template', tpl_from_canvas: 'Save current image as template…', prompt_size: 'Size (width x height):',
       safari_1: 'This browser (e.g. Safari) may not write into folders. You can still work with your folder:',
       safari_2: '“Read folder…” and choose the working folder (with templates/, radios/, models/). It is copied into the browser.',
       safari_3: 'Work as usual. Everything stays saved in the browser, even after reloading.',
@@ -2053,7 +2078,7 @@
   function F(x,y,w,h,name,type){ return {x,y,w,h,name,type}; }
   function exampleRadios(){
     return [
-      { id:'tandem_xe', data:{ name:'Tandem XE', sdPath:'bitmaps/user/{model}/',
+      { id:'tandem_xe', data:{ name:'Tandem XE', bmpDir:'bitmaps/BmpPro',
         screens:[{id:'main',name:'Hauptdisplay',w:800,h:480},{id:'top',name:'Top-Display',w:320,h:240}],
         layouts:[
           {id:'l_11lay', key:'11Lay', screen:'main', fields:[
@@ -2062,7 +2087,7 @@
             F(700,95,100,60,'Rechts 1','widget'),F(700,165,100,80,'Rechts 2','widget'),F(700,255,100,80,'Rechts 3','widget'),F(700,345,100,80,'Rechts 4','widget')]},
           {id:'l_top', key:'Top', screen:'top', fields:[F(0,0,320,240,'Top','bild')]}
         ]}},
-      { id:'xlite_r2', data:{ name:'X-Lite R2', sdPath:'bitmaps/user/{model}/',
+      { id:'xlite_r2', data:{ name:'X-Lite R2', bmpDir:'bitmaps/BmpPro',
         screens:[{id:'main',name:'Hauptdisplay',w:800,h:480}],
         layouts:[
           {id:'l_xlite', key:'XLITE', screen:'main', fields:[
@@ -2078,8 +2103,22 @@
   let fieldCtx = null; // set while a model field is open in the editor
   function ensureFieldIds(layout){
     let n = 1; const used = new Set(layout.fields.map(f=>f.id).filter(Boolean));
-    layout.fields.forEach(f=>{ if(!f.id){ while(used.has('f'+n)) n++; f.id = 'f'+n; used.add(f.id); } if(!f.type) f.type = guessType(f.w,f.h); if(f.name==null) f.name=''; });
+    layout.fields.forEach(f=>{ if(!f.id){ while(used.has('f'+n)) n++; f.id = 'f'+n; used.add(f.id); } if(!f.type) f.type = guessType(f.w,f.h); if(f.name==null) f.name=''; if(!f.code) f.code = fieldCode(f.name, layout); });
   }
+  // short code per field and per model: the BMP on the radio is <model>_<field>.bmp (BmpPro stores the
+  // file names in a ~210 character widget budget, so they have to stay short)
+  function fieldCode(name, layout){
+    const words = slugify(name).split('_').filter(w=>w && !/^\d+$/.test(w));
+    const nums = (slugify(name).match(/\d+/g)||[]).join('');
+    let c = words.length>1 ? words.map(w=>w[0]).join('') : (words[0]||'f').slice(0,3);
+    c = (c+nums).slice(0,5);
+    if(layout){ const taken = layout.fields.map(f=>f.code).filter(Boolean); let x = c, n = 2; while(taken.includes(x)) x = c+(n++); c = x; }
+    return c;
+  }
+  function modelShort(m){ return (m.data.short || slugify(m.data.name).replace(/_/g,'').slice(0,6) || 'm').toLowerCase(); }
+  function exportName(m, f){ return modelShort(m)+'_'+(f.code||'f'); }
+  function bmpDir(r){ return (r.data.bmpDir || 'bitmaps/BmpPro').replace(/^\/+|\/+$/g,''); }
+  function luaDirFor(sc){ return `scripts/Lay${sc.w}x${sc.h}`; }
   function newFieldId(layout){ let n = 1; const used = new Set(layout.fields.map(f=>f.id)); while(used.has('f'+n)) n++; return 'f'+n; }
   function radioById(id){ return P.radios.find(r=>r.id===id); }
   function modelById(rid, mid){ return (P.models[rid]||[]).find(m=>m.id===mid); }
@@ -2118,6 +2157,7 @@
       if(doc && doc.width && doc.height && Array.isArray(doc.elements)) P.templates.push({name:e.name.replace(/\.json$/i,''), doc});
     }
     P.templates.sort((a,b)=>a.name.localeCompare(b.name));
+    renderWsTemplates();
   }
 
   // ---------- rendering a saved doc (thumbnails, BMP export) ----------
@@ -2276,7 +2316,7 @@
     else if(a==='addradio'){
       const name = prompt(pt('prompt_radio')); if(!name) return;
       const id = uniqueId(slugify(name), P.radios.map(r=>r.id));
-      const r = {id, data:{name, sdPath:'bitmaps/user/{model}/', screens:[{id:'main',name:'Hauptdisplay',w:800,h:480}], layouts:[]}};
+      const r = {id, data:{name, bmpDir:'bitmaps/BmpPro', screens:[{id:'main',name:'Hauptdisplay',w:800,h:480}], layouts:[]}};
       P.radios.push(r); P.models[id] = []; await saveRadio(r); P.sel = {view:'radio', rid:id};
     }
     else if(a==='seed'){
@@ -2327,7 +2367,7 @@
     const r = radioById(P.sel.rid); if(!r){ P.sel={view:'welcome'}; return renderProjMain(); }
     let h = `<h3>${pt('radio_settings')}</h3>
       <label>${pt('name')}</label><input type="text" id="rName" value="${esc(r.data.name)}" style="max-width:360px">
-      <label>${pt('sd_path')}</label><input type="text" id="rSd" value="${esc(r.data.sdPath||'')}" style="max-width:360px">
+      <label>${pt('bmp_dir')}</label><input type="text" id="rSd" value="${esc(bmpDir(r))}" style="max-width:360px">
       <h3 style="margin-top:18px">${pt('screens')}</h3><table class="pt-table"><tr><th>${pt('name')}</th><th>${pt('width')}</th><th>${pt('height')}</th><th></th></tr>`;
     r.data.screens.forEach((sc,i)=>{
       h += `<tr><td><input type="text" data-sc="${i}" data-k="name" value="${esc(sc.name)}"></td>
@@ -2335,11 +2375,12 @@
         <td>${r.data.screens.length>1?`<button data-a="rmscreen" data-i="${i}">${pt('remove')}</button>`:''}</td></tr>`;
     });
     h += `</table><button data-a="addscreen" style="margin-top:6px">${pt('add_screen')}</button>
+      <hr><button data-a="zipall" class="active">${pt('zip_radio')}</button> <span class="small">${pt('zip_radio_note')}</span>
       <hr><button data-a="delradio" style="background:#552">${pt('del_radio')}</button>`;
     main.innerHTML = h;
     const save = async ()=>{ await saveRadio(r); renderProjSide(); };
     main.querySelector('#rName').addEventListener('change', e=>{ r.data.name = e.target.value.trim()||r.data.name; save(); });
-    main.querySelector('#rSd').addEventListener('change', e=>{ r.data.sdPath = e.target.value.trim(); save(); });
+    main.querySelector('#rSd').addEventListener('change', e=>{ r.data.bmpDir = e.target.value.trim(); save(); });
     main.querySelectorAll('[data-sc]').forEach(inp=>inp.addEventListener('change', e=>{
       const sc = r.data.screens[+e.target.dataset.sc], k = e.target.dataset.k;
       sc[k] = k==='name' ? e.target.value : Math.max(1, parseInt(e.target.value)||1); save();
@@ -2348,6 +2389,7 @@
       const b = e.target.closest('button'); if(!b) return;
       if(b.dataset.a==='addscreen'){ r.data.screens.push({id:uniqueId('s'+(r.data.screens.length+1), r.data.screens.map(s=>s.id)), name:'Display '+(r.data.screens.length+1), w:320, h:240}); await save(); renderRadioView(main); }
       if(b.dataset.a==='rmscreen'){ const sc = r.data.screens[+b.dataset.i]; r.data.screens.splice(+b.dataset.i,1); r.data.layouts.filter(l=>l.screen===sc.id).forEach(l=>l.screen=r.data.screens[0].id); await save(); renderRadioView(main); }
+      if(b.dataset.a==='zipall') await exportZip(r, P.models[r.id]||[]);
       if(b.dataset.a==='delradio'){
         if(!confirm(pt('confirm_del_radio',{name:r.data.name}))) return;
         await wsDelete(`radios/${r.id}.json`); await wsDelete(`models/${r.id}`, true);
@@ -2429,6 +2471,7 @@
       if(!f){ h += `<div class="small">${pt('no_field')}</div>`; }
       else {
         h += `<h3>${pt('field')}</h3><label>${pt('name')}</label><input type="text" id="fName" value="${esc(f.name)}">
+          <label>${pt('field_code')}</label><input type="text" id="fCode" maxlength="5" value="${esc(f.code||'')}">
           <div class="row2"><div><label>x</label><input type="number" id="fx" value="${f.x}"></div><div><label>y</label><input type="number" id="fy" value="${f.y}"></div></div>
           <div class="row2"><div><label>w</label><input type="number" id="fw" value="${f.w}"></div><div><label>h</label><input type="number" id="fh" value="${f.h}"></div></div>
           <label>${pt('type')}</label><select id="fType"><option value="bild" ${f.type==='bild'?'selected':''}>${pt('type_bild')}</option><option value="widget" ${f.type!=='bild'?'selected':''}>${pt('type_widget')}</option></select>
@@ -2446,13 +2489,14 @@
         const num = (id,k)=> right.querySelector(id).addEventListener('change', e=>{ f[k] = parseInt(e.target.value)||0; if(k==='w'||k==='h') f[k]=Math.max(1,f[k]); persist(); draw(); drawRight(); });
         num('#fx','x'); num('#fy','y'); num('#fw','w'); num('#fh','h');
         right.querySelector('#fName').addEventListener('change', e=>{ f.name = e.target.value.trim(); persist(); draw(); drawRight(); });
+        right.querySelector('#fCode').addEventListener('change', e=>{ f.code = slugify(e.target.value).replace(/_/g,'').slice(0,5) || fieldCode(f.name, l); persist(); drawRight(); });
         right.querySelector('#fType').addEventListener('change', e=>{ f.type = e.target.value; persist(); draw(); drawRight(); });
       }
     };
     right.onclick = async e=>{
       const b = e.target.closest('button[data-a]'); if(!b) return;
       const f = l.fields.find(x=>x.id===P.lay.selField); if(!f) return;
-      if(b.dataset.a==='dup'){ const g = {...f, id:newFieldId(l), x:Math.min(sc.w-f.w, f.x+10), y:Math.min(sc.h-f.h, f.y+10)}; l.fields.push(g); P.lay.selField = g.id; }
+      if(b.dataset.a==='dup'){ const g = {...f, id:newFieldId(l), code:fieldCode(f.name, l), x:Math.min(sc.w-f.w, f.x+10), y:Math.min(sc.h-f.h, f.y+10)}; l.fields.push(g); P.lay.selField = g.id; }
       if(b.dataset.a==='mirror'){ f.x = sc.w - f.x - f.w; }
       if(b.dataset.a==='delf'){ l.fields = l.fields.filter(x=>x!==f); P.lay.selField = null; }
       await persist(); draw(); drawRight();
@@ -2464,7 +2508,7 @@
     main.querySelector('.pt-toolbar').addEventListener('click', async e=>{
       const b = e.target.closest('button[data-a]'); if(!b) return;
       if(b.dataset.a==='addfield'){
-        const f = {id:newFieldId(l), x:Math.round(sc.w/2-50), y:Math.round(sc.h/2-40), w:100, h:80, name:'', type:'widget'};
+        const f = {id:newFieldId(l), x:Math.round(sc.w/2-50), y:Math.round(sc.h/2-40), w:100, h:80, name:'', type:'widget'}; f.code = fieldCode('', l);
         l.fields.push(f); P.lay.selField = f.id; await persist(); draw(); drawRight();
       }
       if(b.dataset.a==='luain') luaImportDialog(r, l);
@@ -2561,6 +2605,7 @@
     if(!m){ P.sel={view:'welcome'}; return renderProjMain(); }
     let bild = 0, filled = 0;
     let h = `<div class="pt-toolbar"><b style="font-size:16px">${esc(m.data.name)}</b><span class="small">${esc(r.data.name)}</span><span class="small" id="mCount"></span><span style="flex:1"></span>
+      <label style="margin:0">${pt('model_short')}</label><input type="text" id="mShort" maxlength="8" value="${esc(modelShort(m))}" style="width:80px">
       <button data-a="rename">${pt('rename')}</button><button data-a="zip" class="active">${pt('zip_model')}</button><button data-a="delmodel" style="background:#552">${pt('del_model')}</button></div>`;
     const avail = Math.max(320, main.clientWidth-40);
     for(const sc of r.data.screens){
@@ -2584,6 +2629,7 @@
     }
     main.innerHTML = h;
     main.querySelector('#mCount').textContent = pt('img_fields',{n:filled, m:bild});
+    main.querySelector('#mShort').addEventListener('change', async e=>{ m.data.short = slugify(e.target.value).replace(/_/g,'').slice(0,8); await saveModel(r.id, m); renderProjMain(); });
     // thumbnails
     main.querySelectorAll('img[data-thumb]').forEach(async img=>{ const u = await fieldThumb(r.id, m.id, img.dataset.thumb); if(u) img.src = u; });
     main.querySelectorAll('select[data-scr]').forEach(sel=>sel.addEventListener('change', async e=>{ m.data.layouts[e.target.dataset.scr] = e.target.value; await saveModel(r.id, m); P.field.sel=null; renderProjMain(); }));
@@ -2595,7 +2641,7 @@
     main.querySelector('.pt-toolbar').onclick = async e=>{
       const b = e.target.closest('button[data-a]'); if(!b) return;
       if(b.dataset.a==='rename'){ const n = prompt(pt('prompt_model'), m.data.name); if(n){ m.data.name = n; await saveModel(r.id, m); renderProj(); } }
-      if(b.dataset.a==='zip') await exportModelZip(r, m);
+      if(b.dataset.a==='zip') await exportZip(r, [m]);
       if(b.dataset.a==='delmodel'){
         if(!confirm(pt('confirm_del_model',{name:m.data.name}))) return;
         await wsDelete(`models/${r.id}/${m.id}`, true); P.models[r.id] = P.models[r.id].filter(x=>x!==m); P.sel = {view:'radio', rid:r.id}; renderProj();
@@ -2615,6 +2661,8 @@
       right.innerHTML = h;
     } else {
       h += `<div class="small" style="margin-top:4px">${pt('file')}: ${base?esc(`models/${r.id}/${m.id}/${base}.bmp`):pt('none')}</div>
+        <div class="small" style="margin-top:4px">${pt('on_radio')}: <b style="color:#ffb54d">/${esc(bmpDir(r))}/${esc(exportName(m,f))}.bmp</b></div>
+        <label>${pt('field_code')}</label><input type="text" id="mfCode" maxlength="5" value="${esc(f.code||'')}" style="width:90px">
         <div class="row3" style="margin-top:10px"><button data-a="edit" class="active">${base?pt('edit'):pt('new_empty')}</button>${base?`<button data-a="unassign">${pt('unassign')}</button>`:''}</div>
         <hr><h3>${pt('templates_for',{w:f.w,h:f.h})}</h3>
         <div class="checkboxrow"><input type="checkbox" id="mfAll" ${P.field.allSizes?'checked':''}><label for="mfAll" style="margin:0">${pt('all_sizes')}</label></div><div class="pt-tgrid">`;
@@ -2627,6 +2675,7 @@
       h += `</div><hr><button data-a="mkwidget" style="width:100%">${pt('make_widget')}</button>`;
       right.innerHTML = h;
       right.querySelector('#mfAll').addEventListener('change', e=>{ P.field.allSizes = e.target.checked; renderFieldPanel(right, r, m); });
+      right.querySelector('#mfCode').addEventListener('change', async e=>{ f.code = slugify(e.target.value).replace(/_/g,'').slice(0,5) || fieldCode(f.name, l); await saveRadio(r); renderProjMain(); });
     }
     right.querySelector('#mfName').addEventListener('change', async e=>{ f.name = e.target.value.trim(); await saveRadio(r); renderProjMain(); });
     right.onclick = async e=>{
@@ -2660,23 +2709,43 @@
     P.thumbs.delete(dir+base+'.json');
     return base;
   }
-  async function exportModelZip(r, m){
-    const files = [], sd = (r.data.sdPath||'').replace(/\{model\}/g, slugify(m.data.name)).replace(/^\/+/,'').replace(/\/?$/,'/');
-    const usedLayouts = new Set();
-    for(const sc of r.data.screens){
-      const l = layoutById(r, m.data.layouts[sc.id]) || r.data.layouts.find(x=>x.screen===sc.id);
-      if(!l) continue; usedLayouts.add(l);
-      for(const f of l.fields){
-        const base = m.data.files[fieldKey(l.id, f.id)]; if(!base || f.type!=='bild') continue;
-        const dir = `models/${r.id}/${m.id}/`;
-        const bmp = await wsRead(dir+base+'.bmp'), json = await wsRead(dir+base+'.json');
-        if(bmp) files.push({path:(sd==='/'?'':sd)+base+'.bmp', data:bmp});
-        if(json) files.push({path:'projekt/'+base+'.json', data:json});
+  // The ZIP mirrors the SD card: copy its folders 1:1 onto the radio.
+  //   bitmaps/BmpPro/<model>_<field>.bmp   (flat, where BmpPro looks for images)
+  //   scripts/Lay<w>x<h>/main.lua          (one fixed folder per screen format, all layouts of that format)
+  function layoutsLua(layouts){
+    const body = layouts.map(l=>{
+      const lines = l.fields.map((f,i)=>`      {x=${f.x}, y=${f.y}, w=${f.w}, h=${f.h}}${i<l.fields.length-1?',':''}`+(f.name?' --'+f.name.replace(/[\r\n]/g,' '):''));
+      return `  system.registerLayout({key="${(l.key||'').slice(0,7)}", widgets={\n${lines.join('\n')}\n  }})`;
+    }).join('\n');
+    return `-- Layouts (Ethos Bitmap Editor)\n\nlocal function init()\n${body}\nend\n\nreturn {init=init}\n`;
+  }
+  async function exportZip(r, models){
+    const files = [], used = new Map(), clashes = [];
+    for(const m of models){
+      for(const sc of r.data.screens){
+        const l = layoutById(r, m.data.layouts[sc.id]) || r.data.layouts.find(x=>x.screen===sc.id);
+        if(!l) continue;
+        for(const f of l.fields){
+          const base = m.data.files[fieldKey(l.id, f.id)]; if(!base || f.type!=='bild') continue;
+          const bmp = await wsRead(`models/${r.id}/${m.id}/${base}.bmp`); if(!bmp) continue;
+          const name = exportName(m, f);
+          if(used.has(name)){ clashes.push(name); continue; }
+          used.set(name, true);
+          files.push({path:`${bmpDir(r)}/${name}.bmp`, data:bmp});
+        }
       }
     }
-    usedLayouts.forEach(l=>files.push({path:`lua/${l.key||l.id}.lua`, data:layoutToLua(l)}));
-    files.push({path:'projekt/model.json', data:JSON.stringify(m.data,null,2)});
-    downloadBlob(await makeZip(files), `${slugify(r.data.name)}_${slugify(m.data.name)}.zip`);
+    const formats = new Map();
+    r.data.screens.forEach(sc=>{
+      const lays = r.data.layouts.filter(l=>l.screen===sc.id && l.fields.length);
+      if(!lays.length) return;
+      const dir = luaDirFor(sc);
+      formats.set(dir, (formats.get(dir)||[]).concat(lays));
+    });
+    formats.forEach((lays, dir)=>files.push({path:`${dir}/main.lua`, data:layoutsLua(lays)}));
+    if(clashes.length) alert(pt('name_clash',{names:clashes.join(', ')}));
+    const zipName = models.length===1 ? `${slugify(r.data.name)}_${modelShort(models[0])}_SD.zip` : `${slugify(r.data.name)}_SD.zip`;
+    downloadBlob(await makeZip(files), zipName);
   }
 
   // ---------- editing a model field in the main editor ----------
@@ -2699,59 +2768,156 @@
     let doc = base ? await wsReadJSON(`models/${r.id}/${m.id}/${base}.json`) : null;
     if(!doc) doc = {width:f.w, height:f.h, bg:'#000000', smoothEdges:true, elements:[]};
     doc.width = f.w; doc.height = f.h; // the layout field decides the size
+    if(isDirty() && !confirm(pt('confirm_discard'))) return;
+    tplCtx = null;
     fieldCtx = {r, m, l, f};
     loadDocIntoEditor(doc);
     fieldCtx.saved = JSON.stringify(editorDoc());
-    setFieldMode(true);
+    updateBar();
     closeProj();
     fitToWindow();
   }
-  function setFieldMode(on){
+  let tplCtx = null; // set while a template is open in the editor
+  function setFieldMode(){ updateBar(); }
+  function updateBar(){
     const bar = document.getElementById('fieldBar');
+    const on = !!(fieldCtx || tplCtx);
     bar.style.display = on ? 'flex' : 'none';
-    ['cWidth','cHeight','applyCanvas','btnNewCanvas','btnLoad'].forEach(id=>document.getElementById(id).disabled = on);
-    if(on){
+    ['cWidth','cHeight','applyCanvas'].forEach(id=>document.getElementById(id).disabled = !!fieldCtx);
+    ['btnNewCanvas','btnLoad'].forEach(id=>document.getElementById(id).disabled = on);
+    const set = (a, txt)=>{ const b = bar.querySelector(`[data-a="${a}"]`); b.textContent = txt||''; b.style.display = txt ? '' : 'none'; };
+    if(fieldCtx){
       const {r,m,l,f} = fieldCtx;
       bar.querySelector('#fieldBarText').textContent = pt('field_bar',{radio:r.data.name, model:m.data.name, field:fieldLabel(f, l.fields.indexOf(f)), w:f.w, h:f.h});
-      bar.querySelector('[data-a="save"]').textContent = pt('save_model');
-      bar.querySelector('[data-a="tpl"]').textContent = pt('save_tpl');
-      bar.querySelector('[data-a="back"]').textContent = pt('back_proj');
+      set('save', pt('save_model')); set('tpl', pt('save_tpl')); set('rename', ''); set('back', pt('back_proj'));
+    } else if(tplCtx){
+      bar.querySelector('#fieldBarText').textContent = pt('tpl_bar',{name:tplCtx.name, w:state.width, h:state.height});
+      set('save', pt('tpl_save')); set('tpl', pt('tpl_copy')); set('rename', pt('tpl_rename')); set('back', pt('back_proj'));
     }
+    renderWsTemplates();
   }
-  document.getElementById('fieldBar').addEventListener('click', async e=>{
-    const a = e.target.dataset && e.target.dataset.a; if(!a || !fieldCtx) return;
-    const {r,m,l,f} = fieldCtx;
-    if(a==='save'){
-      const doc = JSON.parse(JSON.stringify(editorDoc()));
-      doc.width = f.w; doc.height = f.h;
-      const prev = await wsReadJSON(`models/${r.id}/${m.id}/${m.data.files[fieldKey(l.id,f.id)]}.json`);
-      if(prev && prev.template) doc.template = prev.template;
-      const base = await writeFieldFiles(r, m, l, f, doc);
-      fieldCtx.saved = JSON.stringify(editorDoc());
-      toast(pt('saved',{name:base+'.bmp'}));
+  function isDirty(){ const c = fieldCtx || tplCtx; return c && JSON.stringify(editorDoc())!==c.saved; }
+  function cleanTplName(n){ return (n||'').trim().replace(/[\\/:*?"<>|]/g,'_').replace(/\.json$/i,''); }
+  async function writeTemplate(name, doc){
+    await wsWriteJSON(`templates/${name}.json`, {width:doc.width, height:doc.height, bg:doc.bg, smoothEdges:doc.smoothEdges, elements:doc.elements});
+    // black base image of the same size, so the template also shows up in the classic template folder view
+    const names = (await wsList('templates')).map(e=>e.name);
+    if(!names.some(n=>n.toLowerCase().startsWith(name.toLowerCase()+'.') && isImageName(n))){
+      const base = document.createElement('canvas'); base.width = doc.width; base.height = doc.height;
+      const bc = base.getContext('2d'); bc.fillStyle = doc.bg||'#000000'; bc.fillRect(0,0,base.width,base.height);
+      await wsWrite(`templates/${name}.png`, await new Promise(res=>base.toBlob(res,'image/png')));
     }
-    if(a==='tpl'){
-      const name = prompt(pt('prompt_tpl'), slugify(f.name||'vorlage').replace(/_/g,'')+state.width+'x'+state.height);
-      if(!name) return;
-      const clean = name.replace(/[\\/:*?"<>|]/g,'_');
-      await wsWriteJSON(`templates/${clean}.json`, {width:state.width, height:state.height, bg:state.bg, smoothEdges:state.smoothEdges, elements:state.elements});
-      const base = document.createElement('canvas'); base.width = state.width; base.height = state.height;
-      const bc = base.getContext('2d'); bc.fillStyle = state.bg; bc.fillRect(0,0,base.width,base.height);
-      await wsWrite(`templates/${clean}.png`, await new Promise(res=>base.toBlob(res,'image/png')));
-      await loadTemplates(); P.thumbs.delete('templates/'+clean);
-      toast(pt('tpl_saved',{name:clean}));
+    P.thumbs.delete('templates/'+name);
+    await loadTemplates();
+  }
+  async function saveAsTemplatePrompt(suggest){
+    const name = cleanTplName(prompt(pt('prompt_tpl'), suggest));
+    if(!name) return null;
+    if(P.templates.some(t=>t.name.toLowerCase()===name.toLowerCase()) && !confirm(pt('tpl_overwrite',{name}))) return null;
+    await writeTemplate(name, JSON.parse(JSON.stringify(editorDoc())));
+    toast(pt('tpl_saved',{name}));
+    return name;
+  }
+  async function renameTemplate(oldName, newName){
+    if(P.templates.some(t=>t.name.toLowerCase()===newName.toLowerCase())){ alert(pt('exists')); return false; }
+    for(const e of await wsList('templates')){
+      if(e.kind!=='file' || baseNameOf(e.name)!==oldName) continue;
+      const ext = e.name.slice(oldName.length);
+      await wsWrite(`templates/${newName}${ext}`, await wsRead(`templates/${e.name}`));
+      await wsDelete(`templates/${e.name}`);
+    }
+    // keep the "made from template" note in model files pointing at the new name
+    for(const r of P.radios) for(const m of (P.models[r.id]||[])) for(const base of Object.values(m.data.files)){
+      const path = `models/${r.id}/${m.id}/${base}.json`, doc = await wsReadJSON(path);
+      if(doc && doc.template===oldName){ doc.template = newName; await wsWriteJSON(path, doc); }
+    }
+    P.thumbs.delete('templates/'+oldName);
+    await loadTemplates();
+    return true;
+  }
+  async function openTemplateInEditor(name){
+    const tp = P.templates.find(t=>t.name===name); if(!tp) return;
+    if(isDirty() && !confirm(pt('confirm_discard'))) return;
+    fieldCtx = null;
+    loadDocIntoEditor(JSON.parse(JSON.stringify(tp.doc)));
+    tplCtx = {name, saved: JSON.stringify(editorDoc())};
+    updateBar(); closeProj(); fitToWindow();
+  }
+  function renderWsTemplates(){
+    const box = document.getElementById('wsTplBox'), old = document.getElementById('oldTplBox');
+    if(!WS.kind){ box.style.display='none'; old.style.display=''; return; }
+    box.style.display=''; old.style.display='none';
+    let h = `<div class="small" style="margin-bottom:6px">${esc(pt('tpl_ws_note',{n:P.templates.length}))}${fieldCtx?'<br>'+esc(pt('tpl_apply_hint')):''}</div>`;
+    P.templates.forEach(tp=>{
+      const sel = tplCtx && tplCtx.name===tp.name;
+      h += `<div class="ws-tpl ${sel?'sel':''}" data-tpl="${esc(tp.name)}" title="${esc(tp.name)}"><img src="${docThumb('templates/'+tp.name, tp.doc)}" alt=""><span>${esc(tp.name)}<br><span class="small">${tp.doc.width}×${tp.doc.height}</span></span></div>`;
+    });
+    h += `<button data-a="newtpl" style="width:100%;margin-top:4px">${pt('tpl_new')}</button>`;
+    h += `<button data-a="savecur" style="width:100%;margin-top:4px">${pt('tpl_from_canvas')}</button>`;
+    box.innerHTML = h;
+  }
+  document.getElementById('wsTplBox').addEventListener('click', async e=>{
+    const item = e.target.closest('.ws-tpl');
+    if(item){
+      const tp = P.templates.find(t=>t.name===item.dataset.tpl); if(!tp) return;
+      if(fieldCtx){
+        if(!confirm(pt('tpl_apply_confirm',{tpl:tp.name}))) return;
+        const doc = JSON.parse(JSON.stringify(tp.doc)); doc.width = fieldCtx.f.w; doc.height = fieldCtx.f.h;
+        const saved = fieldCtx.saved; loadDocIntoEditor(doc); fieldCtx.saved = saved; fieldCtx.template = tp.name; fitToWindow();
+        return;
+      }
+      await openTemplateInEditor(tp.name);
+      return;
+    }
+    const b = e.target.closest('button[data-a]'); if(!b) return;
+    if(b.dataset.a==='newtpl'){
+      const name = cleanTplName(prompt(pt('prompt_tpl'), 'Neu'+state.width+'x'+state.height)); if(!name) return;
+      if(P.templates.some(t=>t.name.toLowerCase()===name.toLowerCase())){ alert(pt('exists')); return; }
+      const size = prompt(pt('prompt_size'), state.width+'x'+state.height); if(!size) return;
+      const m = size.match(/(\d+)\s*[x×*]\s*(\d+)/); if(!m) return;
+      await writeTemplate(name, {width:+m[1], height:+m[2], bg:'#000000', smoothEdges:true, elements:[]});
+      await openTemplateInEditor(name);
+    }
+    if(b.dataset.a==='savecur'){
+      const name = await saveAsTemplatePrompt((fieldCtx ? slugify(fieldCtx.f.name||'vorlage').replace(/_/g,'') : 'Vorlage')+state.width+'x'+state.height);
+      if(name && !fieldCtx){ tplCtx = {name, saved: JSON.stringify(editorDoc())}; updateBar(); }
+      else renderWsTemplates();
+    }
+  });
+  document.getElementById('fieldBar').addEventListener('click', async e=>{
+    const a = e.target.dataset && e.target.dataset.a; if(!a) return;
+    if(fieldCtx){
+      const {r,m,l,f} = fieldCtx;
+      if(a==='save'){
+        const doc = JSON.parse(JSON.stringify(editorDoc()));
+        doc.width = f.w; doc.height = f.h;
+        const prev = await wsReadJSON(`models/${r.id}/${m.id}/${m.data.files[fieldKey(l.id,f.id)]}.json`);
+        if(fieldCtx.template) doc.template = fieldCtx.template; else if(prev && prev.template) doc.template = prev.template;
+        const base = await writeFieldFiles(r, m, l, f, doc);
+        fieldCtx.saved = JSON.stringify(editorDoc());
+        toast(pt('saved',{name:exportName(m,f)+'.bmp'}));
+      }
+      if(a==='tpl') await saveAsTemplatePrompt(slugify(f.name||'vorlage').replace(/_/g,'')+state.width+'x'+state.height);
+    } else if(tplCtx){
+      if(a==='save'){ await writeTemplate(tplCtx.name, JSON.parse(JSON.stringify(editorDoc()))); tplCtx.saved = JSON.stringify(editorDoc()); toast(pt('tpl_saved',{name:tplCtx.name})); updateBar(); }
+      if(a==='tpl'){ const n = await saveAsTemplatePrompt(tplCtx.name+'_kopie'); if(n){ tplCtx = {name:n, saved:JSON.stringify(editorDoc())}; updateBar(); } }
+      if(a==='rename'){
+        const n = cleanTplName(prompt(pt('tpl_rename_prompt'), tplCtx.name));
+        if(n && n!==tplCtx.name && await renameTemplate(tplCtx.name, n)){ tplCtx.name = n; updateBar(); toast(pt('tpl_renamed',{name:n})); }
+      }
     }
     if(a==='back'){
-      if(JSON.stringify(editorDoc())!==fieldCtx.saved && !confirm(pt('confirm_discard'))) return;
-      fieldCtx = null; setFieldMode(false); openProj();
+      if(isDirty() && !confirm(pt('confirm_discard'))) return;
+      fieldCtx = null; tplCtx = null; updateBar(); openProj();
     }
   });
 
   // keep the new UI in the chosen language
   const _setLang = setLang;
-  setLang = function(lang){ _setLang(lang); document.getElementById('btnProj').textContent = pt('open_btn'); if(fieldCtx) setFieldMode(true); if(projEl.style.display==='flex') renderProj(); };
+  setLang = function(lang){ _setLang(lang); document.getElementById('btnProj').textContent = pt('open_btn'); updateBar(); if(projEl.style.display==='flex') renderProj(); };
   document.getElementById('btnProj').textContent = pt('open_btn');
   window.__proj = { WS, P, loadAll, parseLua, layoutToLua, readZip, makeZip, crc32 };
+  openProj(); // the project view is the start screen
 
   applyI18n();
   render();
