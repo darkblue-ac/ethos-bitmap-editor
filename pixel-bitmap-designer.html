@@ -2188,27 +2188,11 @@
 
   // ---------- example radios (Stefan's layouts) ----------
   function F(x,y,w,h,name,type){ return {x,y,w,h,name,type}; }
+  // examples = Stefan's layouts from 2026-12-18 (radios/*.json of his working folder)
   function exampleRadios(){
-    return [
-      { id:'tandem_xe', data:{ name:'Tandem XE', bmpDir:'bitmaps/BmpPro',
-        screens:[{id:'main',name:'Hauptdisplay',w:800,h:480},{id:'top',name:'Top-Display',w:320,h:240}],
-        layouts:[
-          {id:'l_11lay', key:'11Lay', screen:'main', fields:[
-            F(0,58,800,37,'Header','widget'),F(0,95,100,60,'Links 1','widget'),F(0,165,100,80,'Links 2','widget'),F(0,255,100,80,'Links 3','widget'),F(0,345,100,80,'Links 4','widget'),
-            F(104,95,592,228,'Mitte','bild'),F(104,323,592,100,'Unten','bild'),
-            F(700,95,100,60,'Rechts 1','widget'),F(700,165,100,80,'Rechts 2','widget'),F(700,255,100,80,'Rechts 3','widget'),F(700,345,100,80,'Rechts 4','widget')]},
-          {id:'l_top', key:'Top', screen:'top', fields:[F(0,0,320,240,'Top','bild')]}
-        ]}},
-      { id:'xlite_r2', data:{ name:'X-Lite R2', bmpDir:'bitmaps/BmpPro',
-        screens:[{id:'main',name:'Hauptdisplay',w:800,h:480}],
-        layouts:[
-          {id:'l_xlite', key:'XLITE', screen:'main', fields:[
-            F(200,348,100,80,'unten mitte 1','widget'),F(300,348,100,80,'unten mitte 2','widget'),F(400,348,100,80,'unten mitte 3','widget'),F(500,348,100,80,'unten mitte 4','widget'),
-            F(0,58,800,37,'Header','widget'),F(102,95,596,231,'Mitte','bild'),F(0,95,100,231,'Links oben','bild'),F(700,95,100,231,'rechts oben','bild'),
-            F(0,328,198,100,'links unten','bild'),F(602,328,198,100,'rechts unten','bild'),F(200,328,400,18,'mitte mitte','widget')]}
-        ]}}
-    ];
+    return JSON.parse(JSON.stringify([{"id": "tandem_xe", "data": {"name": "Tandem XE", "screens": [{"id": "main", "name": "Hauptdisplay", "w": 800, "h": 480}, {"id": "top", "name": "Top-Display", "w": 320, "h": 240}], "layouts": [{"id": "l_11lay", "key": "11Lay", "screen": "main", "fields": [{"x": 0, "y": 58, "w": 800, "h": 37, "name": "Header", "type": "widget", "id": "f1", "code": "hea"}, {"x": 0, "y": 95, "w": 100, "h": 60, "name": "Links 1", "type": "widget", "id": "f2", "code": "lin1"}, {"x": 0, "y": 164, "w": 100, "h": 80, "name": "Links 2", "type": "widget", "id": "f3", "code": "lin2"}, {"x": 0, "y": 253, "w": 100, "h": 80, "name": "Links 3", "type": "widget", "id": "f4", "code": "lin3"}, {"x": 0, "y": 343, "w": 100, "h": 80, "name": "Links 4", "type": "widget", "id": "f5", "code": "lin4"}, {"x": 104, "y": 95, "w": 592, "h": 228, "name": "Mitte", "type": "bild", "id": "f6", "code": "mit"}, {"x": 104, "y": 323, "w": 592, "h": 100, "name": "Unten", "type": "bild", "id": "f7", "code": "unt"}, {"x": 700, "y": 95, "w": 100, "h": 60, "name": "Rechts 1", "type": "widget", "id": "f8", "code": "rec1"}, {"x": 700, "y": 164, "w": 100, "h": 80, "name": "Rechts 2", "type": "widget", "id": "f9", "code": "rec2"}, {"x": 700, "y": 253, "w": 100, "h": 80, "name": "Rechts 3", "type": "widget", "id": "f10", "code": "rec3"}, {"x": 700, "y": 343, "w": 100, "h": 80, "name": "Rechts 4", "type": "widget", "id": "f11", "code": "rec4"}]}, {"id": "l_top", "key": "Top", "screen": "top", "fields": [{"x": 0, "y": 0, "w": 320, "h": 240, "name": "Top", "type": "bild", "id": "f1", "code": "top"}]}], "bmpDir": "bitmaps/BmpPro"}}, {"id": "xlite_r2", "data": {"name": "X-Lite R2", "screens": [{"id": "main", "name": "Hauptdisplay", "w": 800, "h": 480}], "layouts": [{"id": "l_xlite", "key": "XLITE", "screen": "main", "fields": [{"x": 200, "y": 343, "w": 100, "h": 80, "name": "unten mitte 1", "type": "widget", "id": "f1", "code": "um1"}, {"x": 300, "y": 343, "w": 100, "h": 80, "name": "unten mitte 2", "type": "widget", "id": "f2", "code": "um2"}, {"x": 400, "y": 343, "w": 100, "h": 80, "name": "unten mitte 3", "type": "widget", "id": "f3", "code": "um3"}, {"x": 500, "y": 343, "w": 100, "h": 80, "name": "unten mitte 4", "type": "widget", "id": "f4", "code": "um4"}, {"x": 0, "y": 58, "w": 800, "h": 37, "name": "statuszeile", "type": "widget", "id": "f5", "code": "stat"}, {"x": 104, "y": 95, "w": 592, "h": 228, "name": "Mitte", "type": "bild", "id": "f6", "code": "mit"}, {"x": 0, "y": 95, "w": 100, "h": 228, "name": "links oben", "type": "bild", "id": "f7", "code": "lo"}, {"x": 700, "y": 95, "w": 100, "h": 228, "name": "rechts oben", "type": "bild", "id": "f8", "code": "ro"}, {"x": 0, "y": 323, "w": 198, "h": 100, "name": "links unten", "type": "bild", "id": "f9", "code": "lu"}, {"x": 602, "y": 323, "w": 198, "h": 100, "name": "rechts unten", "type": "bild", "id": "f10", "code": "ru"}, {"x": 200, "y": 323, "w": 400, "h": 20, "name": "mitte mitte", "type": "widget", "id": "f11", "code": "mm"}]}], "bmpDir": "bitmaps/BmpPro"}}]));
   }
+
 
   // ---------- project state ----------
   const P = { radios:[], models:{}, templates:[], sel:{view:'welcome'}, thumbs:new Map(), lay:{selField:null, grid:2}, field:{sel:null, allSizes:false} };
@@ -2794,7 +2778,10 @@
         <div class="row3" style="margin-top:10px"><button data-a="edit" class="active">${base?pt('edit'):pt('new_empty')}</button>${base?`<button data-a="unassign">${pt('unassign')}</button>`:''}</div>
         <hr><h3>${pt('templates_for',{w:f.w,h:f.h})}</h3>
         <div class="checkboxrow"><input type="checkbox" id="mfAll" ${P.field.allSizes?'checked':''}><label for="mfAll" style="margin:0">${pt('all_sizes')}</label></div><div class="pt-tgrid">`;
-      const list = P.templates.filter(tp=>P.field.allSizes || (tp.doc.width===f.w && tp.doc.height===f.h));
+      // exact size or nearly (±8 px, e.g. panel 100×231 on a 100×228 field): the design is placed at the top left
+      const near = tp=>Math.abs(tp.doc.width-f.w)<=8 && Math.abs(tp.doc.height-f.h)<=8;
+      const list = P.templates.filter(tp=>P.field.allSizes || near(tp))
+        .sort((a,b)=>(Math.abs(a.doc.width-f.w)+Math.abs(a.doc.height-f.h))-(Math.abs(b.doc.width-f.w)+Math.abs(b.doc.height-f.h)));
       if(!list.length) h += `<div class="small">${pt('no_templates')}</div>`;
       list.forEach(tp=>{
         const fits = tp.doc.width===f.w && tp.doc.height===f.h;
