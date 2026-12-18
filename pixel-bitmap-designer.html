@@ -162,18 +162,22 @@
     </div>
     </div>
 
+    <div id="oldProjBox">
     <hr>
     <h3 data-i18n="project_h3">Projekt</h3>
     <button id="btnSave" data-i18n="save_project_btn" style="width:100%;margin-bottom:6px;">Projekt speichern (.json)</button>
     <button id="btnLoad" data-i18n="load_project_btn" style="width:100%;">Projekt laden</button>
     <input id="fileLoad" type="file" accept=".json" style="display:none;">
+    </div>
 
     <hr>
     <h3 data-i18n="export_h3">Export</h3>
     <div class="checkboxrow"><input type="checkbox" id="smoothEdges" checked><label for="smoothEdges" style="margin:0" data-i18n="smooth_edges_checkbox">Kanten glätten (Zwischenfarben auf 565 gerundet)</label></div>
     <div class="small" data-i18n="smooth_edges_note" style="margin-bottom:6px;">An (Standard): weiche Kanten. Aus: harte Kanten, jedes Pixel hat genau eine Elementfarbe (sauberer für Transparenz per Schlüsselfarbe).</div>
+    <div id="oldExportBox">
     <button id="btnExport" data-i18n="export_btn" style="width:100%;">Bitmap exportieren (16-Bit RGB565 .bmp)</button>
     <div class="small" data-i18n-html="export_note" style="margin-top:6px;">Export exakt in Pixelgröße, als 16-Bit RGB565-BMP mit BITFIELDS-Header. <strong>Dieses exakte Format wird zwingend benötigt, damit FrSky Ethos die Bitmap korrekt einlesen kann</strong> — ein normales 24-Bit-BMP oder PNG wird dort nicht erkannt.</div>
+    </div>
   </div>
 
   <div id="center">
@@ -1868,7 +1872,7 @@
   const PT = {
     de: {
       open_btn: 'Funken & Modelle…', title: 'Funken & Modelle', back_editor: 'Zum Editor',
-      view_fit: 'Einpassen', ws_srv: 'Ordner {name}: wird direkt gespeichert (Mac-App)', srv_fail: 'Speichern fehlgeschlagen: {path}. Läuft die Mac-App noch?',
+      dl_bmp: 'Nur dieses Bild herunterladen ({name})', view_fit: 'Einpassen', ws_srv: 'Ordner {name}: wird direkt gespeichert (Mac-App)', srv_fail: 'Speichern fehlgeschlagen: {path}. Läuft die Mac-App noch?',
       ws_none: 'Kein Arbeitsordner gewählt', ws_mem: 'Im Browser (nicht auf der Platte, per ZIP sichern)',
       pick_folder: 'Arbeitsordner wählen…', reopen: 'Zuletzt: {name} öffnen', use_mem: 'Im Browser arbeiten',
       zip_save: 'Alles als ZIP sichern', zip_load: 'ZIP laden…', import_tpl: 'Vorlagen importieren…',
@@ -1920,7 +1924,7 @@
     },
     en: {
       open_btn: 'Radios & models…', title: 'Radios & models', back_editor: 'To the editor',
-      view_fit: 'Fit', ws_srv: 'Folder {name}: saved directly (Mac app)', srv_fail: 'Saving failed: {path}. Is the Mac app still running?',
+      dl_bmp: 'Download this image only ({name})', view_fit: 'Fit', ws_srv: 'Folder {name}: saved directly (Mac app)', srv_fail: 'Saving failed: {path}. Is the Mac app still running?',
       ws_none: 'No working folder', ws_mem: 'In the browser (not on disk, back up as ZIP)',
       pick_folder: 'Choose working folder…', reopen: 'Reopen: {name}', use_mem: 'Work in the browser',
       zip_save: 'Back up everything as ZIP', zip_load: 'Load ZIP…', import_tpl: 'Import templates…',
@@ -2839,6 +2843,7 @@
         <div class="small" style="margin-top:4px">${pt('on_radio')}: <b style="color:#ffb54d">/${esc(bmpDir(r))}/${esc(exportName(m,f))}.bmp</b></div>
         <label>${pt('field_code')}</label><input type="text" id="mfCode" maxlength="5" value="${esc(f.code||'')}" style="width:90px">
         <div class="row3" style="margin-top:10px"><button data-a="edit" class="active">${base?pt('edit'):pt('new_empty')}</button>${base?`<button data-a="unassign">${pt('unassign')}</button>`:''}</div>
+        ${base?`<button data-a="dlbmp" style="width:100%;margin-top:6px">${pt('dl_bmp',{name:exportName(m,f)+'.bmp'})}</button>`:''}
         <hr><h3>${pt('templates_for',{w:f.w,h:f.h})}</h3>
         <div class="checkboxrow"><input type="checkbox" id="mfAll" ${P.field.allSizes?'checked':''}><label for="mfAll" style="margin:0">${pt('all_sizes')}</label></div><div class="pt-tgrid">`;
       // exact size or nearly (±8 px, e.g. panel 100×231 on a 100×228 field): the design is placed at the top left
@@ -2869,6 +2874,7 @@
       }
       const b = e.target.closest('button[data-a]'); if(!b) return;
       if(b.dataset.a==='edit') openFieldInEditor(r, m, l, f);
+      if(b.dataset.a==='dlbmp'){ const bmp = await wsRead(`models/${r.id}/${m.id}/${base}.bmp`); if(bmp) downloadBlob(bmp, exportName(m,f)+'.bmp'); }
       if(b.dataset.a==='unassign'){
         if(!confirm(pt('confirm_unassign',{name:fieldLabel(f,i)}))) return;
         await wsDelete(`models/${r.id}/${m.id}/${base}.json`); await wsDelete(`models/${r.id}/${m.id}/${base}.bmp`);
@@ -3030,6 +3036,8 @@
   }
   function renderWsTemplates(){
     const box = document.getElementById('wsTplBox'), old = document.getElementById('oldTplBox');
+    // with a working folder, saving and exporting happen in "Radios & models": the editor only designs
+    ['oldProjBox','oldExportBox'].forEach(id=>document.getElementById(id).style.display = WS.kind ? 'none' : '');
     if(!WS.kind){ box.style.display='none'; old.style.display=''; return; }
     box.style.display=''; old.style.display='none';
     let h = `<div class="small" style="margin-bottom:6px">${esc(pt('tpl_ws_note',{n:P.templates.length}))}${fieldCtx?'<br>'+esc(pt('tpl_apply_hint')):''}</div>`;
