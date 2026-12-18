@@ -68,7 +68,7 @@ EthosBitmaps/
 ```
 
 - **Choose working folder** (Chrome/Edge): everything is written straight into the folder. The browser remembers it.
-- **Safari/Firefox** cannot write into folders. There, **Read folder…** copies the working folder into the browser. Everything stays saved in the browser (also after reloading). **Back up everything as ZIP** brings templates/, radios/ and models/ back to disk; **Load ZIP** reads such a backup again.
+- **Safari/Firefox** cannot write into folders. There, **Read folder…** copies the working folder into the browser. Everything stays saved in the browser (also after reloading). **Back up everything as ZIP** brings templates/, radios/ and models/ back to disk; **Load ZIP** reads such a backup again. Reading a folder or loading a ZIP again replaces the browser state completely. The editor shows how many changes are not on disk yet; **Save to disk (ZIP)** then downloads everything. Templates can be removed in the editor with **Delete**.
 - **Radios**: name, screens (e.g. main display 800×480 and top display 320×240) and any number of **layouts** per screen. **Add examples** creates Tandem XE (11Lay, Top) and X-Lite R2 (XLITE).
 - **Layout editor**: drag fields and resize them by their handles (grid 1/2/5/10 px), type x/y/w/h, set name and type (image or other widget), reorder, duplicate, mirror. System bar, footer, the original free area (0,95 · 800×316) and the overlaid area (0,58 · 800×365) are drawn in. The check reports overlaps and fields reaching into the header or footer.
 - **Lua**: paste `system.registerLayout` (commented-out lines are ignored, a comment after a field becomes its name) or export the layout as `.lua`.

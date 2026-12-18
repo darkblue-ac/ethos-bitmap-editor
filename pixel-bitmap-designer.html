@@ -172,7 +172,7 @@
   </div>
 
   <div id="center">
-    <div id="fieldBar"><span id="fieldBarText" style="font-weight:600"></span><span style="flex:1"></span><button data-a="save"></button><button data-a="tpl"></button><button data-a="rename"></button><button data-a="back"></button></div>
+    <div id="fieldBar"><span id="fieldBarText" style="font-weight:600"></span><span style="flex:1"></span><button data-a="save"></button><button data-a="tpl"></button><button data-a="rename"></button><button data-a="del"></button><span id="memState" class="small" style="color:#ffcf7a;display:none"></span><button data-a="zipsave" style="display:none"></button><button data-a="back"></button></div>
     <div id="toolbar">
       <button id="btnNewCanvas" data-i18n-title="reset_all_title" title="Alles zurücksetzen" style="background:#552;border-color:#753;">⨯ <span data-i18n="new_btn">Neu</span></button>
       <div class="toolgrp" style="margin-left:4px;">
@@ -1903,7 +1903,7 @@
       bmp_dir: 'Bildordner auf der SD-Karte (BmpPro: bitmaps/BmpPro)', zip_radio: 'Alle Modelle als ZIP für die SD-Karte', zip_radio_note: 'Ordner 1:1 auf die SD-Karte kopieren.',
       field_code: 'Kurzname für den Dateinamen (max. 5)', model_short: 'Kürzel', on_radio: 'Auf der Funke',
       name_clash: 'Diese Dateinamen kommen doppelt vor und wurden nur einmal exportiert: {names}. Bitte Kürzel oder Kurznamen ändern.',
-      tpl_bar: 'Vorlage „{name}“ {w}×{h}', tpl_save: 'Vorlage speichern', tpl_copy: 'Als Kopie speichern…', tpl_rename: 'Umbenennen…', tpl_rename_prompt: 'Neuer Name der Vorlage:',
+      tpl_bar: 'Vorlage „{name}“ {w}×{h}', tpl_save: 'Vorlage speichern', tpl_copy: 'Als Kopie speichern…', tpl_rename: 'Umbenennen…', tpl_rename_prompt: 'Neuer Name der Vorlage:', tpl_del: 'Löschen', tpl_del_confirm: 'Vorlage „{name}“ löschen? Bereits gestaltete Modellfelder bleiben erhalten.', tpl_deleted: 'Vorlage „{name}“ gelöscht', mem_unsaved: '⚠ {n} Änderung(en) nur im Browser, noch nicht auf der Platte', mem_saved_hint: 'Nur im Browser gespeichert', zip_short: 'Auf Platte sichern (ZIP)', replace_confirm: 'Der Browser hat {n} Änderung(en), die noch nicht als ZIP gesichert sind. Trotzdem durch den eingelesenen Stand ersetzen?', replaced: '{n} Dateien eingelesen, alter Browser-Stand ersetzt',
       tpl_renamed: 'Umbenannt in {name}', tpl_overwrite: 'Vorlage „{name}“ gibt es schon. Überschreiben?', tpl_ws_note: '{n} Vorlagen im Arbeitsordner. Anklicken zum Bearbeiten.',
       tpl_apply_hint: 'Beim Bearbeiten eines Feldes übernimmt ein Klick die Vorlage ins Feld.', tpl_apply_confirm: 'Vorlage „{tpl}“ in dieses Feld übernehmen? Der aktuelle Inhalt wird ersetzt.',
       tpl_new: '+ Neue Vorlage', tpl_from_canvas: 'Aktuelles Bild als Vorlage speichern…', prompt_size: 'Größe (Breite x Höhe):',
@@ -1954,7 +1954,7 @@
       bmp_dir: 'Image folder on the SD card (BmpPro: bitmaps/BmpPro)', zip_radio: 'All models as ZIP for the SD card', zip_radio_note: 'Copy the folders 1:1 onto the SD card.',
       field_code: 'Short name for the file name (max. 5)', model_short: 'Short', on_radio: 'On the radio',
       name_clash: 'These file names occur twice and were exported only once: {names}. Please change the short names.',
-      tpl_bar: 'Template “{name}” {w}×{h}', tpl_save: 'Save template', tpl_copy: 'Save as copy…', tpl_rename: 'Rename…', tpl_rename_prompt: 'New template name:',
+      tpl_bar: 'Template “{name}” {w}×{h}', tpl_save: 'Save template', tpl_copy: 'Save as copy…', tpl_rename: 'Rename…', tpl_rename_prompt: 'New template name:', tpl_del: 'Delete', tpl_del_confirm: 'Delete template “{name}”? Model fields designed with it are kept.', tpl_deleted: 'Template “{name}” deleted', mem_unsaved: '⚠ {n} change(s) only in the browser, not on disk yet', mem_saved_hint: 'Saved in the browser only', zip_short: 'Save to disk (ZIP)', replace_confirm: 'The browser has {n} change(s) not yet backed up as ZIP. Replace them with the folder you read anyway?', replaced: '{n} files read, old browser state replaced',
       tpl_renamed: 'Renamed to {name}', tpl_overwrite: 'Template “{name}” already exists. Overwrite?', tpl_ws_note: '{n} templates in the working folder. Click to edit.',
       tpl_apply_hint: 'While editing a field, a click copies the template into the field.', tpl_apply_confirm: 'Copy template “{tpl}” into this field? The current content is replaced.',
       tpl_new: '+ New template', tpl_from_canvas: 'Save current image as template…', prompt_size: 'Size (width x height):',
@@ -2009,7 +2009,7 @@
   }
   async function wsWrite(path, data){
     const blob = data instanceof Blob ? data : new Blob([data], {type: typeof data==='string' ? 'application/json' : 'application/octet-stream'});
-    if(WS.kind==='mem'){ WS.mem.set(path, blob); persistMem(); return; }
+    if(WS.kind==='mem'){ WS.mem.set(path, blob); memTouched(); persistMem(); return; }
     const {dir,name} = splitPath(path);
     const d = await fsaDir(dir, true);
     const w = await (await d.getFileHandle(name, {create:true})).createWritable();
@@ -2020,7 +2020,7 @@
     if(WS.kind==='mem'){
       if(recursive){ const pre = path.replace(/\/?$/,'/'); [...WS.mem.keys()].forEach(k=>{ if(k.startsWith(pre)) WS.mem.delete(k); }); }
       else WS.mem.delete(path);
-      persistMem(); return;
+      memTouched(); persistMem(); return;
     }
     try{ const {dir,name} = splitPath(path); const d = await fsaDir(dir,false); await d.removeEntry(name, {recursive:!!recursive}); }
     catch(e){ console.warn('Löschen fehlgeschlagen', path, e); }
@@ -2053,6 +2053,26 @@
       idbSet('mem', out);
     }, 300);
   }
+  // count changes in the browser workspace that are not on disk yet (Safari cannot write into the folder)
+  let memUnsaved = 0;
+  idbGet('unsaved').then(v=>{ memUnsaved = +v||0; showMemState(); });
+  function memTouched(){ memUnsaved++; idbSet('unsaved', memUnsaved); showMemState(); }
+  function memClean(){ memUnsaved = 0; idbSet('unsaved', 0); showMemState(); }
+  function showMemState(){
+    const st = document.getElementById('memState'), zb = document.querySelector('#fieldBar [data-a="zipsave"]');
+    if(!st) return;
+    const on = WS.kind==='mem';
+    st.style.display = on ? '' : 'none'; zb.style.display = on && memUnsaved ? '' : 'none';
+    st.textContent = memUnsaved ? pt('mem_unsaved',{n:memUnsaved}) : pt('mem_saved_hint');
+    zb.textContent = pt('zip_short');
+    const t = document.getElementById('projMemState'); if(t){ t.textContent = on && memUnsaved ? pt('mem_unsaved',{n:memUnsaved}) : ''; }
+  }
+  async function backupZip(){
+    const files = [];
+    for(const p of await wsAllFiles('')) if(/^(templates|radios|models)\//.test(p)) files.push({path:p, data: await wsRead(p)});
+    downloadBlob(await makeZip(files), 'EthosBitmaps-Sicherung.zip');
+    if(WS.kind==='mem') memClean();
+  }
   function memBlob(v){
     if(v instanceof Blob) return v;
     if(v && v.buf) return new Blob([v.buf], {type:v.type||''});
@@ -2069,6 +2089,8 @@
   // reading a whole folder works in every browser (read-only): copy it into the browser workspace
   async function importFolderFiles(files){
     if(WS.kind!=='mem') await useMem();
+    // reading a folder replaces the whole browser workspace (no stale files left over)
+    WS.mem = new Map();
     let n = 0;
     for(const f of files){
       const rel = f.webkitRelativePath || f.name;
@@ -2307,13 +2329,14 @@
   function renderProjTop(){
     const top = document.getElementById('projTop');
     const wsText = WS.kind==='fsa' ? '📁 '+esc(WS.name) : WS.kind==='mem' ? pt('ws_mem') : pt('ws_none');
-    top.innerHTML = `<b style="font-size:15px">${pt('title')}</b><span class="small" style="color:#bbb">${wsText}</span><span style="flex:1"></span>
+    top.innerHTML = `<b style="font-size:15px">${pt('title')}</b><span class="small" style="color:#bbb">${wsText}</span><span id="projMemState" class="small" style="color:#ffcf7a"></span><span style="flex:1"></span>
       ${supportsFSA?`<button data-a="pick">${pt('pick_folder')}</button><span id="projReopen"></span>`:''}
       <button data-a="readdir">${pt('read_folder')}</button>
       <button data-a="mem">${pt('use_mem')}</button>
       <button data-a="import">${pt('import_tpl')}</button>
       <button data-a="zipsave">${pt('zip_save')}</button><button data-a="zipload">${pt('zip_load')}</button>
       <button data-a="close" class="active">${pt('back_editor')}</button>`;
+    showMemState();
     idbGet('root').then(h=>{
       if(h && WS.kind!=='fsa'){
         const s = document.getElementById('projReopen'); if(!s) return;
@@ -2343,9 +2366,7 @@
     if(a==='import'){ if(needWs()) return; document.getElementById('projImport').click(); return; }
     if(a==='zipsave'){
       if(needWs()) return;
-      const files = [];
-      for(const p of await wsAllFiles('')) if(/^(templates|radios|models)\//.test(p)) files.push({path:p, data: await wsRead(p)});
-      downloadBlob(await makeZip(files), 'EthosBitmaps-Sicherung.zip');
+      await backupZip(); renderProjTop();
       return;
     }
     if(a==='zipload'){ document.getElementById('projZip').click(); return; }
@@ -2360,6 +2381,10 @@
     try{
       const entries = await readZip(f);
       if(!WS.kind) await useMem();
+      if(WS.kind==='mem'){
+        if(memUnsaved && !confirm(pt('replace_confirm',{n:memUnsaved}))) return;
+        WS.mem = new Map(); P.thumbs.clear();
+      }
       // accept both "templates/…" and "<Ordner>/templates/…"
       let n = 0;
       for(const en of entries){
@@ -2367,13 +2392,17 @@
         if(!m) continue;
         await wsWrite(m[1], new Blob([en.data])); n++;
       }
+      if(WS.kind==='mem') memClean();
       await loadAll(); renderProj(); toast(pt('zip_loaded',{n}));
     }catch(err){ alert(err.message); }
   });
   document.getElementById('projDir').addEventListener('change', async e=>{
     const files = Array.from(e.target.files); e.target.value='';
+    if(!files.length) return;
+    if(WS.kind==='mem' && memUnsaved && !confirm(pt('replace_confirm',{n:memUnsaved}))) return;
     const n = await importFolderFiles(files);
-    await loadAll(); P.sel={view:'welcome'}; renderProj(); toast(pt('imported',{n}));
+    memClean(); P.thumbs.clear();
+    await loadAll(); P.sel={view:'welcome'}; renderProj(); toast(pt('replaced',{n}));
   });
   document.getElementById('projImport').addEventListener('change', async e=>{
     const files = Array.from(e.target.files); e.target.value='';
@@ -2889,11 +2918,12 @@
     if(fieldCtx){
       const {r,m,l,f} = fieldCtx;
       bar.querySelector('#fieldBarText').textContent = pt('field_bar',{radio:r.data.name, model:m.data.name, field:fieldLabel(f, l.fields.indexOf(f)), w:f.w, h:f.h});
-      set('save', pt('save_model')); set('tpl', pt('save_tpl')); set('rename', ''); set('back', pt('back_proj'));
+      set('save', pt('save_model')); set('tpl', pt('save_tpl')); set('rename', ''); set('del', ''); set('back', pt('back_proj'));
     } else if(tplCtx){
       bar.querySelector('#fieldBarText').textContent = pt('tpl_bar',{name:tplCtx.name, w:state.width, h:state.height});
-      set('save', pt('tpl_save')); set('tpl', pt('tpl_copy')); set('rename', pt('tpl_rename')); set('back', pt('back_proj'));
+      set('save', pt('tpl_save')); set('tpl', pt('tpl_copy')); set('rename', pt('tpl_rename')); set('del', pt('tpl_del')); set('back', pt('back_proj'));
     }
+    showMemState();
     renderWsTemplates();
   }
   function isDirty(){ const c = fieldCtx || tplCtx; return c && JSON.stringify(editorDoc())!==c.saved; }
@@ -2917,6 +2947,13 @@
     await writeTemplate(name, JSON.parse(JSON.stringify(editorDoc())));
     toast(pt('tpl_saved',{name}));
     return name;
+  }
+  async function deleteTemplate(name){
+    for(const e of await wsList('templates')){
+      if(e.kind==='file' && baseNameOf(e.name)===name) await wsDelete(`templates/${e.name}`);
+    }
+    P.thumbs.delete('templates/'+name);
+    await loadTemplates();
   }
   async function renameTemplate(oldName, newName){
     if(P.templates.some(t=>t.name.toLowerCase()===newName.toLowerCase())){ alert(pt('exists')); return false; }
@@ -3005,6 +3042,15 @@
         const n = cleanTplName(prompt(pt('tpl_rename_prompt'), tplCtx.name));
         if(n && n!==tplCtx.name && await renameTemplate(tplCtx.name, n)){ tplCtx.name = n; updateBar(); toast(pt('tpl_renamed',{name:n})); }
       }
+    }
+    if(a==='zipsave'){ await backupZip(); return; }
+    if(a==='del' && tplCtx){
+      const name = tplCtx.name;
+      if(!confirm(pt('tpl_del_confirm',{name}))) return;
+      await deleteTemplate(name);
+      toast(pt('tpl_deleted',{name}));
+      tplCtx = null; updateBar(); openProj();
+      return;
     }
     if(a==='back'){
       if(isDirty() && !confirm(pt('confirm_discard'))) return;
