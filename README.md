@@ -60,11 +60,11 @@ Independent of templates, **"Save project (.json)"** dumps the entire current st
 
 As the in-app note states: "This exact format is required for FrSky Ethos to read the bitmap correctly — a regular 24-bit BMP or PNG will not be recognized." Colors are converted per-pixel from 8-bit RGB to 5-6-5 bits (32/64/32 levels), which is also why the editor's default color palette is restricted to a handful of colors already verified to round-trip cleanly through RGB565.
 
-### Hard edges vs. smoothing
+### Edge smoothing
 
-By default the editor draws with **hard edges**: browsers always anti-alias shapes and text, so every element is first drawn on its own layer and each pixel is then either dropped (less than half covered) or set to exactly one of the element's own colors. The bitmap therefore only contains the colors you actually used (background + element colors), which is the cleanest result for RGB565 and for transparency via a key color. Edges look slightly stair-stepped.
+By default the checkbox **"Smooth edges (in-between colors rounded to 565)"** above the export button is on: shapes and text are anti-aliased as usual in the browser, and the in-between edge colors are rounded to the nearest RGB565 value, in the preview as well, so what you see is what gets exported. This adds extra colors to the file, and in front of a key color you get a fringe because the edge is blended with the background.
 
-The checkbox **"Smooth edges (in-between colors rounded to 565)"** above the export button switches back to anti-aliasing. The in-between edge colors are rounded to the nearest RGB565 value, in the preview as well, so what you see is what gets exported. This adds extra colors to the file, and in front of a key color you still get a fringe because the edge is blended with the background. The setting is saved with the project.
+With it off, the editor draws with **hard edges**: every element is first drawn on its own layer and each pixel is then either dropped (less than half covered) or set to exactly one of the element's own colors. The bitmap then only contains the colors you actually used (background + element colors). This is the cleanest option for transparency via a key color, but edges look stair-stepped. The setting is saved with the project.
 
 ## Status
 
