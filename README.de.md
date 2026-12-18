@@ -79,11 +79,10 @@ EthosBitmaps/
 
 ```
 bitmaps/BmpPro/<kürzel>_<kurzname>.bmp   z. B. actros_lu.bmp, vom BmpPro-Widget direkt auswählbar
-scripts/Lay800x480/main.lua              alle Layouts dieser Displaygröße
-scripts/Lay320x240/main.lua              (Top-Display der Tandem XE)
+scripts/Lay<Key>/main.lua                je Layout ein Ordner, z. B. Key XLITE -> scripts/LayXLITE/main.lua
 ```
 
-  Der Lua-Ordner hängt nur von der Displaygröße ab und ist damit bei allen Funken gleich. Der Bildordner lässt sich pro Funke ändern (Standard `bitmaps/BmpPro`). Kurze Namen sparen Platz im Speicher des BmpPro-Widgets.
+  Der Lua-Ordner heißt wie der Layout-Key mit „Lay“ davor und ist damit bei allen Funken mit gleichem Key gleich. Der Bildordner lässt sich pro Funke ändern (Standard `bitmaps/BmpPro`). Kurze Namen sparen Platz im Speicher des BmpPro-Widgets.
 
 ## Projekt speichern/laden
 

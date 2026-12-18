@@ -79,11 +79,10 @@ EthosBitmaps/
 
 ```
 bitmaps/BmpPro/<code>_<short>.bmp   e.g. actros_lu.bmp, selectable in the BmpPro widget
-scripts/Lay800x480/main.lua         all layouts of this display size
-scripts/Lay320x240/main.lua         (Tandem XE top display)
+scripts/Lay<key>/main.lua           one folder per layout, e.g. key XLITE -> scripts/LayXLITE/main.lua
 ```
 
-  The Lua folder depends only on the display size, so it is the same on every radio. The image folder can be changed per radio (default `bitmaps/BmpPro`). Short names save space in the BmpPro widget's storage.
+  The Lua folder is the layout key with “Lay” in front, so it is the same on every radio using that key. The image folder can be changed per radio (default `bitmaps/BmpPro`). Short names save space in the BmpPro widget's storage.
 
 ## Save / Load project
 

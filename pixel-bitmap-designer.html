@@ -2241,7 +2241,8 @@
   function modelShort(m){ return (m.data.short || slugify(m.data.name).replace(/_/g,'').slice(0,6) || 'm').toLowerCase(); }
   function exportName(m, f){ return modelShort(m)+'_'+(f.code||'f'); }
   function bmpDir(r){ return (r.data.bmpDir || 'bitmaps/BmpPro').replace(/^\/+|\/+$/g,''); }
-  function luaDirFor(sc){ return `scripts/Lay${sc.w}x${sc.h}`; }
+  // one folder per layout, named after its key: key "XE" -> scripts/LayXE/main.lua (Stefan, 2026-12-18)
+  function luaDirFor(l){ return `scripts/Lay${String(l.key||l.id||'').replace(/[^A-Za-z0-9_-]/g,'')}`; }
   function newFieldId(layout){ let n = 1; const used = new Set(layout.fields.map(f=>f.id)); while(used.has('f'+n)) n++; return 'f'+n; }
   function radioById(id){ return P.radios.find(r=>r.id===id); }
   function modelById(rid, mid){ return (P.models[rid]||[]).find(m=>m.id===mid); }
@@ -2864,7 +2865,7 @@
   }
   // The ZIP mirrors the SD card: copy its folders 1:1 onto the radio.
   //   bitmaps/BmpPro/<model>_<field>.bmp   (flat, where BmpPro looks for images)
-  //   scripts/Lay<w>x<h>/main.lua          (one fixed folder per screen format, all layouts of that format)
+  //   scripts/Lay<key>/main.lua           (one folder per layout key, e.g. LayXLITE)
   function layoutsLua(layouts){
     const body = layouts.map(l=>{
       const lines = l.fields.map((f,i)=>`      {x=${f.x}, y=${f.y}, w=${f.w}, h=${f.h}}${i<l.fields.length-1?',':''}`+(f.name?' --'+f.name.replace(/[\r\n]/g,' '):''));
@@ -2889,11 +2890,9 @@
       }
     }
     const formats = new Map();
-    r.data.screens.forEach(sc=>{
-      const lays = r.data.layouts.filter(l=>l.screen===sc.id && l.fields.length);
-      if(!lays.length) return;
-      const dir = luaDirFor(sc);
-      formats.set(dir, (formats.get(dir)||[]).concat(lays));
+    r.data.layouts.filter(l=>l.fields.length).forEach(l=>{
+      const dir = luaDirFor(l);
+      formats.set(dir, (formats.get(dir)||[]).concat([l]));
     });
     formats.forEach((lays, dir)=>files.push({path:`${dir}/main.lua`, data:layoutsLua(lays)}));
     if(clashes.length) alert(pt('name_clash',{names:clashes.join(', ')}));
