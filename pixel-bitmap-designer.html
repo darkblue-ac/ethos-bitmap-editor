@@ -180,6 +180,10 @@
         <button id="langEN" class="tool" style="width:34px;">EN</button>
       </div>
       <div class="toolgrp">
+        <button id="btnUndo" class="tool" data-i18n-title="undo_title" title="Rückgängig (Cmd/Strg+Z)" disabled>↶<span class="small" data-i18n="undo_label">Zurück</span></button>
+        <button id="btnRedo" class="tool" data-i18n-title="redo_title" title="Wiederholen (Cmd/Strg+Shift+Z)" disabled>↷<span class="small" data-i18n="redo_label">Vor</span></button>
+      </div>
+      <div class="toolgrp">
         <button class="tool active" data-tool="select" data-i18n-title="tool_select_title" title="Auswählen">↖<span class="small" data-i18n="tool_select_label">Wähl.</span></button>
         <button class="tool" data-tool="line" data-i18n-title="tool_line_title" title="Linie">╱<span class="small" data-i18n="tool_line_label">Linie</span></button>
         <button class="tool" data-tool="arrow" data-i18n-title="tool_arrow_title" title="Pfeil">➔<span class="small" data-i18n="tool_arrow_label">Pfeil</span></button>
@@ -254,6 +258,7 @@
   // ---------- i18n ----------
   const I18N = {
     de: {
+      undo_title: 'Rückgängig (Cmd/Strg+Z)', undo_label: 'Zurück', redo_title: 'Wiederholen (Cmd/Strg+Shift+Z)', redo_label: 'Vor',
       canvas_h3: 'Leinwand', width_label: 'Breite (px)', height_label: 'Höhe (px)',
       bgcolor_label: 'Hintergrundfarbe', apply_size_btn: 'Größe anwenden',
       templates_h3: 'Vorlagen (Templates)', choose_template_folder_btn: 'Vorlagen-Ordner wählen…',
@@ -309,6 +314,7 @@
       thumb_saved_suffix: ' (Textfelder gespeichert)',
     },
     en: {
+      undo_title: 'Undo (Cmd/Ctrl+Z)', undo_label: 'Undo', redo_title: 'Redo (Cmd/Ctrl+Shift+Z)', redo_label: 'Redo',
       canvas_h3: 'Canvas', width_label: 'Width (px)', height_label: 'Height (px)',
       bgcolor_label: 'Background color', apply_size_btn: 'Apply size',
       templates_h3: 'Templates', choose_template_folder_btn: 'Choose templates folder…',
@@ -1727,12 +1733,78 @@
     render(); refreshList();
   }
 
+  // ---------- Undo / Redo (Cmd/Ctrl+Z, Cmd/Ctrl+Shift+Z or Ctrl+Y) ----------
+  // Snapshot based: after every finished user action (pointer up, key up, input change) the
+  // document is compared with the last snapshot and pushed if it changed.
+  const HIST_MAX = 100;
+  let hist = [], histIdx = -1, histTimer = null;
+  function histSnap(){
+    const bi = state.bgImage;
+    return {
+      key: JSON.stringify({w:state.width, h:state.height, bg:state.bg, s:state.smoothEdges, el:state.elements,
+        bi: bi ? [bi.src.length, bi.src.slice(-64), bi.opacity, bi.show, bi.inExport, bi.fit] : null}),
+      bgImage: bi ? Object.assign({}, bi) : null,
+    };
+  }
+  function histCommit(){
+    clearTimeout(histTimer); histTimer = null;
+    const snap = histSnap();
+    if(histIdx >= 0 && hist[histIdx].key === snap.key) return;
+    hist = hist.slice(0, histIdx + 1); hist.push(snap);
+    if(hist.length > HIST_MAX) hist.shift();
+    histIdx = hist.length - 1; updateUndoButtons();
+  }
+  function histSoon(){ clearTimeout(histTimer); histTimer = setTimeout(histCommit, 250); }
+  function histReset(){ hist = []; histIdx = -1; histCommit(); }
+  function histRestore(snap){
+    const d = JSON.parse(snap.key);
+    state.width = d.w; state.height = d.h; state.bg = d.bg; state.smoothEdges = d.s; state.elements = d.el;
+    state.bgImage = snap.bgImage ? Object.assign({}, snap.bgImage) : null;
+    state.nextId = Math.max(state.nextId, ...state.elements.map(e=>(e.id||0)+1));
+    const gids = state.elements.map(e=>e.groupId).filter(g=>typeof g==='number');
+    if(gids.length) state.nextGroupId = Math.max(state.nextGroupId, Math.max(...gids)+1);
+    state.selectedIds = state.selectedIds.filter(id=>state.elements.some(e=>e.id===id));
+    document.getElementById('cWidth').value = state.width; document.getElementById('cHeight').value = state.height;
+    document.getElementById('cBg').value = state.bg; document.getElementById('smoothEdges').checked = state.smoothEdges;
+    render(); refreshList(); refreshProps(); updateUndoButtons();
+  }
+  function undo(){
+    histCommit(); // keep a change that has not been recorded yet
+    if(histIdx <= 0) return;
+    histIdx--; histRestore(hist[histIdx]);
+  }
+  function redo(){
+    histCommit();
+    if(histIdx >= hist.length - 1) return;
+    histIdx++; histRestore(hist[histIdx]);
+  }
+  function updateUndoButtons(){
+    const u = document.getElementById('btnUndo'), r = document.getElementById('btnRedo');
+    if(u) u.disabled = histIdx <= 0;
+    if(r) r.disabled = histIdx >= hist.length - 1;
+  }
+  window.addEventListener('pointerup', histSoon, true);
+  window.addEventListener('keyup', histSoon, true);
+  document.addEventListener('change', histSoon, true);
+  document.addEventListener('input', histSoon, true);
+  document.getElementById('btnUndo').addEventListener('click', undo);
+  document.getElementById('btnRedo').addEventListener('click', redo);
+
   window.addEventListener('keydown', (e)=>{
     const tag = document.activeElement.tagName;
     if(tag==='INPUT' || tag==='SELECT' || tag==='TEXTAREA') return;
     if(document.getElementById('proj').style.display==='flex') return;
 
     const isMod = e.ctrlKey || e.metaKey;
+
+    if(isMod && (e.key==='z'||e.key==='Z')){
+      if(e.shiftKey) redo(); else undo();
+      e.preventDefault();
+      return;
+    }
+    if(isMod && (e.key==='y'||e.key==='Y')){
+      redo(); e.preventDefault(); return;
+    }
 
     if((e.key==='Delete'||e.key==='Backspace') && state.selectedIds.length>0){
       state.elements = state.elements.filter(x=>!isSelected(x.id));
@@ -2762,6 +2834,7 @@
     document.getElementById('cBg').value = state.bg; document.getElementById('smoothEdges').checked = state.smoothEdges;
     document.getElementById('templateSaveBox').style.display = 'none';
     selectOnly(null); refreshList(); refreshProps(); render();
+    histReset(); // undo does not jump back into another field or template
   }
   async function openFieldInEditor(r, m, l, f){
     const base = m.data.files[fieldKey(l.id, f.id)];
@@ -2921,6 +2994,7 @@
 
   applyI18n();
   render();
+  histReset();
 })();
 </script>
 </body>

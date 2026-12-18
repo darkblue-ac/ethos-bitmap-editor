@@ -35,6 +35,8 @@ With two or more elements selected, the panel switches to multi-selection mode, 
 
 Standard shortcuts also work: Ctrl/Cmd+C/X/V to copy/cut/paste, Delete/Backspace to remove, arrow keys to nudge.
 
+**Undo/redo**: Cmd/Ctrl+Z undoes the last step, Cmd/Ctrl+Shift+Z (or Ctrl+Y) redoes it; the ↶ and ↷ buttons at the top do the same. Opening a template or a model field starts a fresh history.
+
 ## Templates
 
 The idea behind templates is to draw once on top of a reference image (e.g. a screenshot of the widget or a specific control cluster) and reuse that layout for similar images later.

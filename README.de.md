@@ -35,6 +35,8 @@ Bei Mehrfachauswahl (zwei oder mehr Elemente) wechselt das Panel in den Mehrfach
 
 Die üblichen Tastenkürzel funktionieren ebenfalls: Strg/Cmd+C/X/V zum Kopieren/Ausschneiden/Einfügen, Entf/Rücktaste zum Löschen, Pfeiltasten zum Verschieben.
 
+**Rückgängig/Wiederholen**: Cmd/Strg+Z macht den letzten Schritt rückgängig, Cmd/Strg+Shift+Z (oder Strg+Y) stellt ihn wieder her; dazu gibt es die Buttons ↶ und ↷ oben. Beim Öffnen einer Vorlage oder eines Modellfelds beginnt der Verlauf neu.
+
 ## Vorlagen (Templates)
 
 Die Idee hinter Templates: einmal über einem Referenzbild zeichnen (z. B. ein Screenshot des Widgets oder eines bestimmten Bedienelement-Clusters) und dieses Layout später für ähnliche Bilder wiederverwenden.
