@@ -66,7 +66,7 @@ EthosBitmaps/
 ```
 
 - **Arbeitsordner wählen** (Chrome/Edge): Alles wird direkt in den Ordner geschrieben. Der Browser merkt sich den Ordner.
-- **Im Browser arbeiten** (Safari/Firefox): Der Stand liegt nur im Browser. Mit **Alles als ZIP sichern** und **ZIP laden** nimmst du ihn mit.
+- **Safari/Firefox** können nicht in Ordner schreiben. Dort liest **Ordner einlesen…** den Arbeitsordner in den Browser ein. Der Stand bleibt im Browser gespeichert (auch nach Neuladen). Mit **Alles als ZIP sichern** kommen templates/, radios/ und models/ zurück auf die Platte; **ZIP laden** liest so eine Sicherung wieder ein.
 - **Funken**: Name, Bildschirme (z. B. Hauptdisplay 800×480 und Top-Display 320×240) und beliebig viele **Layouts** pro Bildschirm. **Beispiele anlegen** legt Tandem XE (11Lay, Top) und X-Lite R2 (XLITE) an.
 - **Layout-Editor**: Felder ziehen und an den Griffen in der Größe ändern (Raster 1/2/5/10 px), x/y/w/h eintippen, Name und Typ (Bild oder anderes Widget) setzen, Reihenfolge ändern, duplizieren, spiegeln. Systemleiste, Fußleiste, der original freie Bereich (0,95 · 800×316) und der überlagerte Bereich (0,58 · 800×365) sind eingezeichnet. Die Prüfung meldet Überlappungen und Felder, die in Kopf- oder Fußleiste ragen.
 - **Lua**: `system.registerLayout` einfügen (auskommentierte Zeilen werden ignoriert, ein Kommentar hinter dem Feld wird zum Namen) oder das Layout als `.lua` ausgeben.
