@@ -81,6 +81,11 @@
   .pt-toolbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:12px;}
   .pt-toolbar input,.pt-toolbar select{width:auto;}
   .pt-stagewrap{width:100%;}
+  #lStage{margin:0 auto;}
+  .pt-viewtgl{display:inline-flex;margin-right:6px;}
+  .pt-viewtgl button{border-radius:0;}
+  .pt-viewtgl button:first-child{border-radius:6px 0 0 6px;}
+  .pt-viewtgl button:last-child{border-radius:0 6px 6px 0;}
   .pt-stage{position:relative;background:#0b0b0c;border:1px solid var(--border);user-select:none;
     background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:10px 10px;}
   .pt-bar{position:absolute;background:#17181c;color:#666;font-size:10px;display:flex;align-items:center;padding-left:6px;}
@@ -1863,7 +1868,7 @@
   const PT = {
     de: {
       open_btn: 'Funken & Modelle…', title: 'Funken & Modelle', back_editor: 'Zum Editor',
-      ws_srv: 'Ordner {name}: wird direkt gespeichert (Mac-App)', srv_fail: 'Speichern fehlgeschlagen: {path}. Läuft die Mac-App noch?',
+      view_fit: 'Einpassen', ws_srv: 'Ordner {name}: wird direkt gespeichert (Mac-App)', srv_fail: 'Speichern fehlgeschlagen: {path}. Läuft die Mac-App noch?',
       ws_none: 'Kein Arbeitsordner gewählt', ws_mem: 'Im Browser (nicht auf der Platte, per ZIP sichern)',
       pick_folder: 'Arbeitsordner wählen…', reopen: 'Zuletzt: {name} öffnen', use_mem: 'Im Browser arbeiten',
       zip_save: 'Alles als ZIP sichern', zip_load: 'ZIP laden…', import_tpl: 'Vorlagen importieren…',
@@ -1915,7 +1920,7 @@
     },
     en: {
       open_btn: 'Radios & models…', title: 'Radios & models', back_editor: 'To the editor',
-      ws_srv: 'Folder {name}: saved directly (Mac app)', srv_fail: 'Saving failed: {path}. Is the Mac app still running?',
+      view_fit: 'Fit', ws_srv: 'Folder {name}: saved directly (Mac app)', srv_fail: 'Saving failed: {path}. Is the Mac app still running?',
       ws_none: 'No working folder', ws_mem: 'In the browser (not on disk, back up as ZIP)',
       pick_folder: 'Choose working folder…', reopen: 'Reopen: {name}', use_mem: 'Work in the browser',
       zip_save: 'Back up everything as ZIP', zip_load: 'Load ZIP…', import_tpl: 'Import templates…',
@@ -2552,6 +2557,22 @@
   // ---------- screen drawing shared by layout + model view ----------
   function screenZones(sc){ return sc.w===800 && sc.h===480; }
   function screenScale(sc, availW, availH){ return Math.min(availW/sc.w, availH/sc.h, 1.25); }
+  // display view: "fit" = scaled to the window and centered, "1:1" = real pixel size
+  let viewMode = localStorage.getItem('ebView') || 'fit';
+  function viewScale(sc, availW, availH){ return viewMode==='1:1' ? 1 : Math.max(0.2, Math.min(availW/sc.w, availH/sc.h, 4)); }
+  function viewToggleHtml(){
+    return `<span class="pt-viewtgl"><button data-view="fit" class="${viewMode==='fit'?'active':''}">${pt('view_fit')}</button><button data-view="1:1" class="${viewMode==='1:1'?'active':''}">1:1</button></span>`;
+  }
+  document.getElementById('projMain').addEventListener('click', e=>{
+    const b = e.target.closest('button[data-view]'); if(!b) return;
+    viewMode = b.dataset.view; localStorage.setItem('ebView', viewMode); renderProjMain();
+  });
+  let _resizeT = null;
+  window.addEventListener('resize', ()=>{
+    if(viewMode!=='fit' || projEl.style.display!=='flex' || !P.sel || !['model','layout'].includes(P.sel.view)) return;
+    const a = document.activeElement; if(a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return;
+    clearTimeout(_resizeT); _resizeT = setTimeout(renderProjMain, 150);
+  });
   function zonesHtml(sc, s, barsOnly){
     if(!screenZones(sc)) return '';
     return `<div class="pt-bar" style="left:0;top:0;width:${800*s}px;height:${58*s}px">${pt('sysbar')}</div>
@@ -2588,12 +2609,12 @@
         <select id="lScreen" style="width:auto">${scrOpts}</select>
         <label style="margin:0">${pt('grid')}</label><select id="lGrid" style="width:auto">${[1,2,5,10].map(g=>`<option ${g===P.lay.grid?'selected':''}>${g}</option>`).join('')}</select>
         <button data-a="addfield">${pt('add_field')}</button><button data-a="luain">${pt('lua_import')}</button><button data-a="luaout">${pt('lua_export')}</button>
-        <span style="flex:1"></span><button data-a="dellayout" style="background:#552">${pt('del_layout')}</button></div>
+        <span style="flex:1"></span>${viewToggleHtml()}<button data-a="dellayout" style="background:#552">${pt('del_layout')}</button></div>
       <div id="lStageWrap" class="pt-stagewrap"><div id="lStage" class="pt-stage"></div></div>
       <div id="lLegend" class="small pt-legend"></div><div id="lChecks" class="pt-checks"></div>`;
     right.style.display = 'block';
     const wrap = main.querySelector('#lStageWrap');
-    const s = screenScale(sc, Math.max(300, wrap.clientWidth-20), Math.max(200, window.innerHeight-260));
+    const s = viewScale(sc, Math.max(300, wrap.clientWidth-4), Math.max(200, window.innerHeight - wrap.getBoundingClientRect().top - 90));
     const stage = main.querySelector('#lStage');
     stage.style.width = sc.w*s+'px'; stage.style.height = sc.h*s+'px';
     const draw = ()=>{
@@ -2757,8 +2778,11 @@
     let bild = 0, filled = 0;
     let h = `<div class="pt-toolbar"><b style="font-size:16px">${esc(m.data.name)}</b><span class="small">${esc(r.data.name)}</span><span class="small" id="mCount"></span><span style="flex:1"></span>
       <label style="margin:0">${pt('model_short')}</label><input type="text" id="mShort" maxlength="8" value="${esc(modelShort(m))}" style="width:80px">
-      <button data-a="rename">${pt('rename')}</button><button data-a="zip" class="active">${pt('zip_model')}</button><button data-a="delmodel" style="background:#552">${pt('del_model')}</button></div>`;
-    const avail = Math.max(320, main.clientWidth-40);
+      ${viewToggleHtml()}<button data-a="rename">${pt('rename')}</button><button data-a="zip" class="active">${pt('zip_model')}</button><button data-a="delmodel" style="background:#552">${pt('del_model')}</button></div>`;
+    right.style.display = 'block'; // before measuring: the field panel takes width from the display area
+    const avail = Math.max(320, main.clientWidth-44);
+    // in "fit" mode the main screen fills the visible height; further screens (e.g. top display) follow below
+    const availH = Math.max(200, window.innerHeight - main.getBoundingClientRect().top - 130);
     for(const sc of r.data.screens){
       const lays = r.data.layouts.filter(l=>l.screen===sc.id);
       const lid = m.data.layouts[sc.id] && lays.some(l=>l.id===m.data.layouts[sc.id]) ? m.data.layouts[sc.id] : (lays[0] && lays[0].id);
@@ -2767,8 +2791,8 @@
         <label style="margin:0 0 0 12px;display:inline">${pt('layout_for',{screen:''})}</label>
         <select data-scr="${sc.id}" style="width:auto">${lays.map(x=>`<option value="${x.id}" ${x.id===lid?'selected':''}>${esc(x.key)}</option>`).join('')}</select></div>`;
       if(!l){ h += `<div class="small">${pt('no_layout')}</div>`; continue; }
-      const s = screenScale(sc, Math.min(avail, sc.w*1.0), sc.h);
-      h += `<div class="pt-stage" style="width:${sc.w*s}px;height:${sc.h*s}px;margin-bottom:18px">${zonesHtml(sc, s, true)}`;
+      const s = viewScale(sc, avail, sc===r.data.screens[0] ? availH : Math.min(availH, sc.h*2));
+      h += `<div class="pt-stage" style="width:${sc.w*s}px;height:${sc.h*s}px;margin:0 auto 18px">${zonesHtml(sc, s, true)}`;
       l.fields.forEach((f,i)=>{
         const key = fieldKey(l.id, f.id), base = m.data.files[key];
         const sel = P.field.sel && P.field.sel.lid===l.id && P.field.sel.fid===f.id;
