@@ -245,6 +245,8 @@
 
 <script>
 (function(){
+  // desktop app (Electron, desktop/): it has no window.prompt, the app provides one
+  if(window.ebNative && window.ebNative.promptSync) window.prompt = (m, d)=>window.ebNative.promptSync(m, d);
   const canvas = document.getElementById('drawCanvas');
   const ctx = canvas.getContext('2d', {willReadFrequently:true});
   const stage = document.getElementById('stage');
@@ -1872,6 +1874,7 @@
   const PT = {
     de: {
       open_btn: 'Funken & Modelle…', title: 'Funken & Modelle', back_editor: 'Zum Editor',
+      native_1: 'Wähle deinen Arbeitsordner (mit templates, radios, models) oder lege einen neuen an. Alles wird direkt dort gespeichert.', native_2: 'Ein neuer, leerer Ordner bekommt automatisch die Standard-Vorlagen und die Beispiel-Funken.', native_create: 'Neuen Ordner „EthosBitmaps“ in Dokumente anlegen', native_change: 'Ordner wechseln…', native_reveal: 'Ordner öffnen', native_ok: 'Arbeitsordner <b>{name}</b> ist offen. Alles wird direkt dort gespeichert.', native_fail: 'Speichern fehlgeschlagen: {path}',
       dl_bmp: 'Nur dieses Bild herunterladen ({name})', view_fit: 'Einpassen', ws_srv: 'Ordner {name}: wird direkt gespeichert (Mac-App)', srv_fail: 'Speichern fehlgeschlagen: {path}. Läuft die Mac-App noch?',
       ws_none: 'Kein Arbeitsordner gewählt', ws_mem: 'Im Browser (nicht auf der Platte, per ZIP sichern)',
       pick_folder: 'Arbeitsordner wählen…', reopen: 'Zuletzt: {name} öffnen', use_mem: 'Im Browser arbeiten',
@@ -1924,6 +1927,7 @@
     },
     en: {
       open_btn: 'Radios & models…', title: 'Radios & models', back_editor: 'To the editor',
+      native_1: 'Choose your working folder (with templates, radios, models) or create a new one. Everything is saved straight into it.', native_2: 'A new, empty folder gets the standard templates and example radios.', native_create: 'Create folder “EthosBitmaps” in Documents', native_change: 'Change folder…', native_reveal: 'Open folder', native_ok: 'Working folder <b>{name}</b> is open. Everything is saved straight into it.', native_fail: 'Saving failed: {path}',
       dl_bmp: 'Download this image only ({name})', view_fit: 'Fit', ws_srv: 'Folder {name}: saved directly (Mac app)', srv_fail: 'Saving failed: {path}. Is the Mac app still running?',
       ws_none: 'No working folder', ws_mem: 'In the browser (not on disk, back up as ZIP)',
       pick_folder: 'Choose working folder…', reopen: 'Reopen: {name}', use_mem: 'Work in the browser',
@@ -2011,6 +2015,7 @@
       }
       return [...out].map(([name,kind])=>({name,kind}));
     }
+    if(WS.kind==='native'){ try{ return await window.ebNative.list(dir||''); }catch(e){ return []; } }
     if(WS.kind==='srv'){
       try{ const r = await fetch(`${SRV}/api/list?dir=${encodeURIComponent(dir||'')}`, {cache:'no-store'}); return r.ok ? await r.json() : []; }
       catch(e){ return []; }
@@ -2024,6 +2029,9 @@
   }
   async function wsRead(path){
     if(WS.kind==='mem') return WS.mem.get(path) || null;
+    if(WS.kind==='native'){
+      try{ const d = await window.ebNative.read(path); return d ? new Blob([d]) : null; }catch(e){ return null; }
+    }
     if(WS.kind==='srv'){
       try{ const r = await fetch(srvUrl(path), {cache:'no-store'}); return r.ok ? await r.blob() : null; }catch(e){ return null; }
     }
@@ -2037,6 +2045,11 @@
   async function wsWrite(path, data){
     const blob = data instanceof Blob ? data : new Blob([data], {type: typeof data==='string' ? 'application/json' : 'application/octet-stream'});
     if(WS.kind==='mem'){ WS.mem.set(path, blob); memTouched(); persistMem(); return; }
+    if(WS.kind==='native'){
+      try{ await window.ebNative.write(path, new Uint8Array(await blob.arrayBuffer())); }
+      catch(e){ const msg = pt('native_fail',{path}); toast(msg); throw e; }
+      return;
+    }
     if(WS.kind==='srv'){
       const r = await fetch(srvUrl(path), {method:'PUT', body:blob});
       if(!r.ok){ const msg = pt('srv_fail',{path}); toast(msg); throw new Error(msg); }
@@ -2053,6 +2066,10 @@
       if(recursive){ const pre = path.replace(/\/?$/,'/'); [...WS.mem.keys()].forEach(k=>{ if(k.startsWith(pre)) WS.mem.delete(k); }); }
       else WS.mem.delete(path);
       memTouched(); persistMem(); return;
+    }
+    if(WS.kind==='native'){
+      try{ await window.ebNative.del(path, recursive); }catch(e){ console.warn('Löschen fehlgeschlagen', path, e); }
+      return;
     }
     if(WS.kind==='srv'){
       try{ await fetch(srvUrl(path, recursive?'&recursive=1':''), {method:'DELETE'}); }catch(e){ console.warn('Löschen fehlgeschlagen', path, e); }
@@ -2335,6 +2352,11 @@
 
   async function openProj(){
     projEl.style.display = 'flex';
+    if(!WS.kind && window.ebNative){
+      const info = await window.ebNative.info();
+      if(info && info.folder) await useNative(info);
+      renderProj(); return;
+    }
     if(!WS.kind){
       const info = await srvCheck();
       if(info){
@@ -2351,6 +2373,24 @@
     }
     renderProj();
   }
+  async function useNative(info){
+    WS.kind = 'native'; WS.name = info.name || ''; WS.root = null; WS.mem = null;
+    await loadAll(); P.sel = {view:'welcome'};
+  }
+  async function nativePick(){
+    if(isDirty() && !confirm(pt('confirm_discard'))) return;
+    const info = await window.ebNative.pick(); if(!info) return;
+    fieldCtx = null; tplCtx = null; updateBar();
+    await useNative(info); projEl.style.display = 'flex'; renderProj();
+  }
+  window.__ebPickFolder = ()=>{ if(window.ebNative) nativePick(); };
+  // menu commands of the desktop app (undo, copy, ...) when no text field has the focus
+  window.__ebEdit = (cmd)=>{
+    if(projEl.style.display==='flex') return;
+    const keys = {undo:['z',false], redo:['z',true], copy:['c',false], cut:['x',false], paste:['v',false]};
+    const k = keys[cmd]; if(!k) return;
+    window.dispatchEvent(new KeyboardEvent('keydown', {key:k[0], metaKey:true, ctrlKey:true, shiftKey:k[1], bubbles:true, cancelable:true}));
+  };
   function closeProj(){ projEl.style.display = 'none'; }
   document.getElementById('btnProj').addEventListener('click', openProj);
 
@@ -2359,12 +2399,13 @@
   }
   function renderProjTop(){
     const top = document.getElementById('projTop');
-    const wsText = WS.kind==='srv' ? '💻 '+esc(pt('ws_srv',{name:WS.name})) : WS.kind==='fsa' ? '📁 '+esc(WS.name) : WS.kind==='mem' ? pt('ws_mem') : pt('ws_none');
-    const srv = WS.kind==='srv';
+    const wsText = WS.kind==='native' ? '📁 '+esc(WS.name) : WS.kind==='srv' ? '💻 '+esc(pt('ws_srv',{name:WS.name})) : WS.kind==='fsa' ? '📁 '+esc(WS.name) : WS.kind==='mem' ? pt('ws_mem') : pt('ws_none');
+    const srv = WS.kind==='srv' || !!window.ebNative;
     top.innerHTML = `<b style="font-size:15px">${pt('title')}</b><span class="small" style="color:#bbb">${wsText}</span><span id="projMemState" class="small" style="color:#ffcf7a"></span><span style="flex:1"></span>
       ${supportsFSA&&!srv?`<button data-a="pick">${pt('pick_folder')}</button><span id="projReopen"></span>`:''}
       ${srv?'':`<button data-a="readdir">${pt('read_folder')}</button>
       <button data-a="mem">${pt('use_mem')}</button>`}
+      ${window.ebNative?`<button data-a="npick">${pt(WS.kind?'native_change':'pick_folder')}</button>${WS.kind?`<button data-a="nreveal">${pt('native_reveal')}</button>`:''}`:''}
       <button data-a="import">${pt('import_tpl')}</button>
       <button data-a="zipsave">${pt('zip_save')}</button><button data-a="zipload">${pt('zip_load')}</button>
       <button data-a="close" class="active">${pt('back_editor')}</button>`;
@@ -2379,6 +2420,8 @@
   document.getElementById('projTop').addEventListener('click', async e=>{
     const a = e.target.closest('button') && e.target.closest('button').dataset.a; if(!a) return;
     if(a==='close'){ closeProj(); return; }
+    if(a==='npick'){ await nativePick(); return; }
+    if(a==='nreveal'){ window.ebNative.reveal(); return; }
     if(a==='pick'){
       if(typeof window.showDirectoryPicker!=='function'){ alert(pt('no_fsa')); return; }
       try{ const h = await window.showDirectoryPicker({mode:'readwrite'}); await useFolder(h); }catch(err){ if(err.name!=='AbortError') console.warn(err); }
@@ -2511,8 +2554,18 @@
     const main = document.getElementById('projMain'), right = document.getElementById('projRight');
     right.style.display = 'none'; right.innerHTML = '';
     const s = P.sel;
+    if(window.ebNative && !WS.kind){
+      main.innerHTML = `<div style="max-width:640px"><h3>${pt('welcome_h')}</h3><p>${pt('native_1')}</p>
+        <p><button data-a="ncreate" class="active">${pt('native_create')}</button> <button data-a="npick">${pt('pick_folder')}</button></p>
+        <p class="small">${pt('native_2')}</p><p>${pt('welcome_3')}</p></div>`;
+      main.querySelector('[data-a="npick"]').onclick = nativePick;
+      main.querySelector('[data-a="ncreate"]').onclick = async ()=>{ const info = await window.ebNative.createDefault(); await useNative(info); renderProj(); };
+      return;
+    }
     if(!WS.kind || s.view==='welcome'){
-      main.innerHTML = supportsFSA
+      main.innerHTML = window.ebNative
+        ? `<div style="max-width:640px"><h3>${pt('welcome_h')}</h3><p>${pt('native_ok',{name:esc(WS.name)})}</p><p>${pt('welcome_3')}</p></div>`
+        : supportsFSA
         ? `<div style="max-width:640px"><h3>${pt('welcome_h')}</h3><p>${pt('welcome_1')}</p><p>${pt('welcome_2')}</p><p>${pt('welcome_3')}</p></div>`
         : `<div style="max-width:640px"><h3>${pt('welcome_h')}</h3><p>${pt('safari_1')}</p><ol><li>${pt('safari_2')}</li><li>${pt('safari_3')}</li><li>${pt('safari_4')}</li></ol><p>${pt('welcome_3')}</p></div>`;
       return;

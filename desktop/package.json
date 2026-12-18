@@ -1,0 +1,78 @@
+{
+  "name": "ethos-bitmap-editor",
+  "productName": "Ethos Bitmap Editor",
+  "version": "1.0.0",
+  "description": "Ethos Bitmap Editor als Desktop-App (Mac und Windows)",
+  "main": "main.js",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "prepare-app": "node prepare.js",
+    "start": "node prepare.js && electron .",
+    "dist:mac": "node prepare.js && electron-builder --mac --publish never",
+    "dist:win": "node prepare.js && electron-builder --win --publish never"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "de.darkblue.ethosbitmapeditor",
+    "productName": "Ethos Bitmap Editor",
+    "files": [
+      "main.js",
+      "preload.js",
+      "prompt.html",
+      "app/**"
+    ],
+    "extraResources": [
+      {
+        "from": "defaults",
+        "to": "defaults"
+      }
+    ],
+    "directories": {
+      "buildResources": "build",
+      "output": "dist"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "category": "public.app-category.graphics-design",
+      "icon": "build/icon.icns",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false
+    },
+    "dmg": {
+      "title": "Ethos Bitmap Editor"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false
+    },
+    "artifactName": "Ethos-Bitmap-Editor-${version}-${os}-${arch}.${ext}"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/darkblue-ac/ethos-bitmap-editor.git"
+  }
+}
