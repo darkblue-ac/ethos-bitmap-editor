@@ -60,6 +60,12 @@ Unabhängig von Templates schreibt **"Projekt speichern (.json)"** den komplette
 
 Der Hinweistext in der App sagt es klar: "Dieses exakte Format wird zwingend benötigt, damit FrSky Ethos die Bitmap korrekt einlesen kann — ein normales 24-Bit-BMP oder PNG wird dort nicht erkannt." Farben werden pro Pixel von 8-Bit RGB auf 5-6-5 Bit (32/64/32 Stufen) umgerechnet — deshalb ist auch die Standardfarbpalette des Editors auf einige wenige Farben beschränkt, die bereits als sauber RGB565-tauglich verifiziert wurden.
 
+### Harte Kanten vs. Glättung
+
+Standardmäßig zeichnet der Editor mit **harten Kanten**: Browser glätten Formen und Text immer, deshalb wird jedes Element zuerst auf einer eigenen Ebene gezeichnet und jedes Pixel danach entweder verworfen (weniger als zur Hälfte bedeckt) oder auf genau eine der Farben des Elements gesetzt. Die Bitmap enthält damit nur die Farben, die tatsächlich verwendet wurden (Hintergrund + Elementfarben). Das ist am saubersten für RGB565 und für Transparenz per Schlüsselfarbe. Die Ränder sehen dafür etwas treppig aus.
+
+Der Schalter **"Kanten glätten (Zwischenfarben auf 565 gerundet)"** über dem Export-Button schaltet die Kantenglättung wieder ein. Die Zwischenfarben an den Kanten werden auf die nächste RGB565-Farbe gerundet, auch in der Vorschau, sodass man sieht, was exportiert wird. Dadurch kommen zusätzliche Farben in die Datei, und vor einer Schlüsselfarbe entsteht trotzdem ein Saum, weil die Kante mit dem Hintergrund gemischt wird. Die Einstellung wird mit dem Projekt gespeichert.
+
 ## Status
 
 🚧 In Arbeit.

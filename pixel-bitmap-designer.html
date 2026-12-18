@@ -100,6 +100,8 @@
 
     <hr>
     <h3 data-i18n="export_h3">Export</h3>
+    <div class="checkboxrow"><input type="checkbox" id="smoothEdges"><label for="smoothEdges" style="margin:0" data-i18n="smooth_edges_checkbox">Kanten glätten (Zwischenfarben auf 565 gerundet)</label></div>
+    <div class="small" data-i18n="smooth_edges_note" style="margin-bottom:6px;">Aus (Standard): harte Kanten, jedes Pixel hat genau eine Elementfarbe. Am saubersten für 565 und Transparenz per Schlüsselfarbe.</div>
     <button id="btnExport" data-i18n="export_btn" style="width:100%;">Bitmap exportieren (16-Bit RGB565 .bmp)</button>
     <div class="small" data-i18n-html="export_note" style="margin-top:6px;">Export exakt in Pixelgröße, als 16-Bit RGB565-BMP mit BITFIELDS-Header. <strong>Dieses exakte Format wird zwingend benötigt, damit FrSky Ethos die Bitmap korrekt einlesen kann</strong> — ein normales 24-Bit-BMP oder PNG wird dort nicht erkannt.</div>
   </div>
@@ -151,7 +153,7 @@
 <script>
 (function(){
   const canvas = document.getElementById('drawCanvas');
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas.getContext('2d', {willReadFrequently:true});
   const stage = document.getElementById('stage');
 
   let state = {
@@ -162,6 +164,7 @@
     templateDirHandle: null, currentTemplateBaseName: '',
     nextGroupId: 1,
     lang: 'de',
+    smoothEdges: false, // false = hard edges (no anti-aliasing), true = AA rounded to 565
   };
 
   // Standardfarben: nur Schwarz, Weiß und die 3 exakten Farben aus deinen RGB565-Referenz-BMPs
@@ -179,6 +182,8 @@
       save_template_note: 'Speichert Position/Farbe/Schrift aller aktuellen Elemente als <code>&lt;Name&gt;.json</code> neben dem Bild.',
       project_h3: 'Projekt', save_project_btn: 'Projekt speichern (.json)', load_project_btn: 'Projekt laden',
       export_h3: 'Export', export_btn: 'Bitmap exportieren (16-Bit RGB565 .bmp)',
+      smooth_edges_checkbox: 'Kanten glätten (Zwischenfarben auf 565 gerundet)',
+      smooth_edges_note: 'Aus (Standard): harte Kanten, jedes Pixel hat genau eine Elementfarbe. Am saubersten für 565 und Transparenz per Schlüsselfarbe.',
       export_note: 'Export exakt in Pixelgröße, als 16-Bit RGB565-BMP mit BITFIELDS-Header. <strong>Dieses exakte Format wird zwingend benötigt, damit FrSky Ethos die Bitmap korrekt einlesen kann</strong> — ein normales 24-Bit-BMP oder PNG wird dort nicht erkannt.',
       reset_all_title: 'Alles zurücksetzen', new_btn: 'Neu',
       tool_select_title: 'Auswählen', tool_select_label: 'Wähl.',
@@ -232,6 +237,8 @@
       save_template_note: 'Saves position/color/font of all current elements as <code>&lt;name&gt;.json</code> next to the image.',
       project_h3: 'Project', save_project_btn: 'Save project (.json)', load_project_btn: 'Load project',
       export_h3: 'Export', export_btn: 'Export bitmap (16-bit RGB565 .bmp)',
+      smooth_edges_checkbox: 'Smooth edges (in-between colors rounded to 565)',
+      smooth_edges_note: 'Off (default): hard edges, every pixel gets exactly one element color. Cleanest for 565 and for transparency via a key color.',
       export_note: 'Exported at exact pixel size, as a 16-bit RGB565 BMP with a BITFIELDS header. <strong>This exact format is required for FrSky Ethos to read the bitmap correctly</strong> — a regular 24-bit BMP or PNG will not be recognized.',
       reset_all_title: 'Reset everything', new_btn: 'New',
       tool_select_title: 'Select', tool_select_label: 'Select',
@@ -516,13 +523,84 @@
     c.restore();
   }
 
-  function renderElement(c, el){
+  // ---------- edge handling (hard edges vs. 565-rounded smoothing) ----------
+  // Canvas 2D always anti-aliases. For hard edges each element is drawn on its own
+  // transparent layer, then every pixel is either dropped (coverage < 50%) or set to
+  // exactly one of the element's own colors. So the bitmap only contains real palette colors.
+  function to565(v){ return Math.round(Math.round(v/255*31)*255/31); }
+  function to565g(v){ return Math.round(Math.round(v/255*63)*255/63); }
+  function hexToRgb565(hex){
+    const c = parseColor(hex);
+    return [to565(c[0]), to565g(c[1]), to565(c[2])];
+  }
+  const _colorProbe = document.createElement('canvas').getContext('2d');
+  function parseColor(col){
+    _colorProbe.fillStyle = '#000000';
+    _colorProbe.fillStyle = col || '#ffffff';
+    const v = _colorProbe.fillStyle; // normalised to #rrggbb or rgba(...)
+    if(v[0]==='#') return [parseInt(v.slice(1,3),16), parseInt(v.slice(3,5),16), parseInt(v.slice(5,7),16)];
+    const m = v.match(/[\d.]+/g) || [0,0,0];
+    return [+m[0], +m[1], +m[2]];
+  }
+  function elementColors(el){
+    const cols = [el.color || '#ffffff'];
+    if((el.type==='circle' || el.type==='rect') && el.filled) cols.push(el.fillColor || el.color || '#ffffff');
+    return cols.map(hexToRgb565);
+  }
+  let _layer = null;
+  function renderElementHard(c, el){
+    const w = c.canvas.width, h = c.canvas.height;
+    if(!_layer) _layer = document.createElement('canvas');
+    if(_layer.width!==w || _layer.height!==h){ _layer.width = w; _layer.height = h; }
+    const lc = _layer.getContext('2d', {willReadFrequently:true});
+    lc.setTransform(1,0,0,1,0,0);
+    lc.clearRect(0,0,w,h);
+    renderElement(lc, el, true);
+    const img = lc.getImageData(0,0,w,h), d = img.data;
+    const pal = elementColors(el);
+    for(let i=0; i<d.length; i+=4){
+      if(d[i+3] < 128){ d[i+3] = 0; continue; }
+      let best = pal[0];
+      if(pal.length>1){
+        let bd = Infinity;
+        for(const p of pal){
+          const dr=d[i]-p[0], dg=d[i+1]-p[1], db=d[i+2]-p[2], dd=dr*dr+dg*dg+db*db;
+          if(dd<bd){ bd=dd; best=p; }
+        }
+      }
+      d[i]=best[0]; d[i+1]=best[1]; d[i+2]=best[2]; d[i+3]=255;
+    }
+    lc.putImageData(img,0,0);
+    c.drawImage(_layer,0,0);
+  }
+  // Rounds every pixel of the canvas to the nearest RGB565 color (same rounding as the export).
+  function quantizeCanvas565(c){
+    const w = c.canvas.width, h = c.canvas.height;
+    const img = c.getImageData(0,0,w,h), d = img.data;
+    for(let i=0; i<d.length; i+=4){ d[i]=to565(d[i]); d[i+1]=to565g(d[i+1]); d[i+2]=to565(d[i+2]); }
+    c.putImageData(img,0,0);
+  }
+  // Draws all elements in the current edge mode. Background/background image are drawn by the caller.
+  function renderElementsTo(c){
+    if(state.smoothEdges){
+      state.elements.forEach(el=>renderElement(c, el));
+      quantizeCanvas565(c);
+    } else {
+      state.elements.forEach(el=>renderElementHard(c, el));
+    }
+  }
+
+  function renderElement(c, el, hard){
+    // In hard mode odd stroke widths are shifted by half a pixel so the stroke lies
+    // exactly on pixel centers instead of being smeared over two pixel rows.
+    const so = (hard && Math.round(el.strokeWidth||1)%2===1) ? 0.5 : 0;
+    const strokePath = (fn)=>{ c.save(); c.translate(so,so); c.beginPath(); fn(); c.stroke(); c.restore(); };
     c.lineCap = 'round';
     c.strokeStyle = el.color || '#ffffff';
     c.fillStyle = el.fillColor || el.color || '#ffffff';
     c.lineWidth = el.strokeWidth || 1;
     if(el.type==='line'){
-      c.beginPath(); c.moveTo(el.x1,el.y1); c.lineTo(el.x2,el.y2); c.stroke();
+      strokePath(()=>{ c.moveTo(el.x1,el.y1); c.lineTo(el.x2,el.y2); });
     } else if(el.type==='arrow' && !el.curved){
       const headSize = 6 + (el.strokeWidth||1)*3;
       const geomEnd = arrowHeadGeom(el.x1,el.y1,el.x2,el.y2,headSize);
@@ -532,7 +610,7 @@
         geomStart = arrowHeadGeom(el.x2,el.y2,el.x1,el.y1,headSize);
         shaftX1 = geomStart.backX; shaftY1 = geomStart.backY;
       }
-      c.beginPath(); c.moveTo(shaftX1,shaftY1); c.lineTo(geomEnd.backX,geomEnd.backY); c.stroke();
+      strokePath(()=>{ c.moveTo(shaftX1,shaftY1); c.lineTo(geomEnd.backX,geomEnd.backY); });
       fillArrowHead(c, geomEnd, el.color);
       if(geomStart) fillArrowHead(c, geomStart, el.color);
     } else if(el.type==='arrow' && el.curved){
@@ -555,20 +633,17 @@
       const eTip = ptAt(endRad), eFrom = ptAt(endRad - dirSign*0.06);
       const geomEnd2 = arrowHeadGeom(eFrom.x, eFrom.y, eTip.x, eTip.y, headSize2);
 
-      c.beginPath();
-      c.arc(el.cx, el.cy, r, trimStart2, trimEnd2, dirSign<0);
-      c.stroke();
+      strokePath(()=>{ c.arc(el.cx, el.cy, r, trimStart2, trimEnd2, dirSign<0); });
       fillArrowHead(c, geomEnd2, el.color);
       if(geomStart2) fillArrowHead(c, geomStart2, el.color);
     } else if(el.type==='circle'){
-      c.beginPath(); c.arc(el.cx, el.cy, Math.abs(el.r), 0, Math.PI*2);
-      if(el.filled) c.fill();
-      c.stroke();
+      if(el.filled){ c.beginPath(); c.arc(el.cx, el.cy, Math.abs(el.r), 0, Math.PI*2); c.fill(); }
+      strokePath(()=>{ c.arc(el.cx, el.cy, Math.abs(el.r), 0, Math.PI*2); });
     } else if(el.type==='rect'){
       const x = Math.min(el.x1,el.x2), y = Math.min(el.y1,el.y2);
       const w = Math.abs(el.x2-el.x1), h = Math.abs(el.y2-el.y1);
       if(el.filled) c.fillRect(x,y,w,h);
-      c.strokeRect(x,y,w,h);
+      strokePath(()=>{ c.rect(x,y,w,h); });
     } else if(el.type==='text'){
       c.save();
       c.translate(el.x, el.y);
@@ -615,7 +690,7 @@
     c.fillStyle = state.bg;
     c.fillRect(0,0,state.width,state.height);
     drawBgImage(c);
-    state.elements.forEach(el=>renderElement(c, el));
+    renderElementsTo(c);
   }
 
   let rubberBand = null; // {x1,y1,x2,y2} in canvas coords, active while dragging empty select
@@ -914,6 +989,7 @@
     render();
   });
   document.getElementById('cBg').addEventListener('input', e=>{ state.bg = e.target.value; render(); });
+  document.getElementById('smoothEdges').addEventListener('change', e=>{ state.smoothEdges = e.target.checked; render(); });
 
   // ---------- templates folder (with saved element/text-field companion JSON) ----------
   const supportsFSA = typeof window.showDirectoryPicker === 'function';
@@ -1190,11 +1266,11 @@
   document.getElementById('btnExport').addEventListener('click', async ()=>{
     const off = document.createElement('canvas');
     off.width = state.width; off.height = state.height;
-    const octx = off.getContext('2d');
+    const octx = off.getContext('2d', {willReadFrequently:true});
     octx.fillStyle = state.bg;
     octx.fillRect(0,0,state.width,state.height);
     drawBgImage(octx);
-    state.elements.forEach(el=>renderElement(octx, el));
+    renderElementsTo(octx);
     const blob = canvasToBMP565Blob(off);
     await saveBlobToFile(blob, `bitmap_${state.width}x${state.height}.bmp`, 'Bitmap (RGB565)', {'image/bmp':['.bmp']});
   });
@@ -1202,7 +1278,7 @@
   // ---------- save/load project ----------
   document.getElementById('btnSave').addEventListener('click', async ()=>{
     const data = {
-      width:state.width, height:state.height, bg:state.bg, elements:state.elements
+      width:state.width, height:state.height, bg:state.bg, smoothEdges:state.smoothEdges, elements:state.elements
     };
     if(state.bgImage){
       data.bgImage = {src:state.bgImage.src, opacity:state.bgImage.opacity, show:state.bgImage.show,
@@ -1221,6 +1297,8 @@
         const data = JSON.parse(reader.result);
         state.width = data.width; state.height = data.height;
         state.bg = data.bg||'#000000';
+        state.smoothEdges = !!data.smoothEdges;
+        document.getElementById('smoothEdges').checked = state.smoothEdges;
         state.elements = (data.elements||[]).map(roundElementCoords);
         state.nextId = Math.max(1, ...state.elements.map(el=>el.id||0)) + 1;
         const gids = state.elements.map(e=>e.groupId).filter(g=>typeof g==='number');
