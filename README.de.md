@@ -50,6 +50,29 @@ Zwei Speicherwege, je nach Browser-Unterstützung:
 
 Templates speichern nur die Vektor-Elemente (Formen/Texte), nicht das Referenzbild selbst — das Bild bleibt eine separate Datei, sodass sich dieselbe Layout-Logik über verschiedene Referenzbilder hinweg wiederverwenden lässt.
 
+## Funken & Modelle
+
+Über **Funken & Modelle…** (oben links) verwaltest du alle Bilder pro Funke und Modell in einem Arbeitsordner:
+
+```
+EthosBitmaps/
+├─ pixel-bitmap-designer.html
+├─ templates/        Vorlagen (<Name>.json + Grundbild)
+├─ radios/           eine JSON pro Funke: Bildschirme und Layouts
+└─ models/<Funke>/<Modell>/
+     model.json      welches Layout, welches Feld welche Datei hat
+     <feld>.json     bearbeitbares Projekt
+     <feld>.bmp      fertige RGB565-Bitmap für die Funke
+```
+
+- **Arbeitsordner wählen** (Chrome/Edge): Alles wird direkt in den Ordner geschrieben. Der Browser merkt sich den Ordner.
+- **Im Browser arbeiten** (Safari/Firefox): Der Stand liegt nur im Browser. Mit **Alles als ZIP sichern** und **ZIP laden** nimmst du ihn mit.
+- **Funken**: Name, Bildschirme (z. B. Hauptdisplay 800×480 und Top-Display 320×240) und beliebig viele **Layouts** pro Bildschirm. **Beispiele anlegen** legt Tandem XE (11Lay, Top) und X-Lite R2 (XLITE) an.
+- **Layout-Editor**: Felder ziehen und an den Griffen in der Größe ändern (Raster 1/2/5/10 px), x/y/w/h eintippen, Name und Typ (Bild oder anderes Widget) setzen, Reihenfolge ändern, duplizieren, spiegeln. Systemleiste, Fußleiste, der original freie Bereich (0,95 · 800×316) und der überlagerte Bereich (0,58 · 800×365) sind eingezeichnet. Die Prüfung meldet Überlappungen und Felder, die in Kopf- oder Fußleiste ragen.
+- **Lua**: `system.registerLayout` einfügen (auskommentierte Zeilen werden ignoriert, ein Kommentar hinter dem Feld wird zum Namen) oder das Layout als `.lua` ausgeben.
+- **Modelle**: pro Bildschirm ein Layout wählen. Ein Bildfeld anklicken, rechts eine passende Vorlage wählen (gleiche Größe) oder leer anlegen, dann **Bearbeiten**. Im Editor speichert **Im Modell speichern** JSON und BMP, **Als Vorlage speichern…** legt die Gestaltung unter `templates/` ab. Feldnamen lassen sich auch hier überschreiben.
+- **Modell als ZIP**: BMPs im eingestellten SD-Pfad (Standard `bitmaps/user/{model}/`), die JSON-Projekte und die Lua-Layouts.
+
 ## Projekt speichern/laden
 
 Unabhängig von Templates schreibt **"Projekt speichern (.json)"** den kompletten aktuellen Zustand (Leinwandgröße, Hintergrundfarbe, alle Elemente sowie das Hintergrundbild, falls geladen) in eine einzelne `.json`-Datei; **"Projekt laden"** stellt diesen wieder her. Das ist die allgemeine "meine Arbeit sichern"-Option — unabhängig davon, ob sie an ein Template gebunden ist.

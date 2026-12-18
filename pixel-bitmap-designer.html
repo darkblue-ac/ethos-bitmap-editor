@@ -37,6 +37,7 @@
   }
   button:hover{background:#383b43;}
   button.active{background:var(--accent);color:#001;border-color:var(--accent);}
+  button:disabled,input:disabled{opacity:.45;cursor:not-allowed;}
   button.tool{display:flex;flex-direction:column;align-items:center;gap:2px;width:56px;padding:6px 2px;}
   .toolgrp{display:flex;gap:4px;}
   hr{border:none;border-top:1px solid var(--border);margin:10px 0;}
@@ -63,12 +64,69 @@
   }
   .alignGrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;margin-top:6px;}
   .alignGrid button{padding:8px 2px;font-size:11px;}
+  /* ---------- Funken & Modelle ---------- */
+  #proj{position:fixed;inset:0;z-index:50;background:var(--bg);display:none;flex-direction:column;}
+  #projTop{display:flex;gap:8px;align-items:center;padding:8px 12px;background:var(--panel2);border-bottom:1px solid var(--border);flex-wrap:wrap;}
+  #projBody{flex:1;display:flex;min-height:0;}
+  #projSide{width:240px;flex:none;}
+  #projMain{flex:1;min-width:0;overflow:auto;padding:16px 20px;}
+  #projRight{width:290px;flex:none;border-right:none;border-left:1px solid var(--border);}
+  .pt-item{padding:5px 8px;border-radius:4px;cursor:pointer;}
+  .pt-item:hover{background:#30333a;}
+  .pt-item.sel{background:#3a5570;}
+  .pt-radio{font-weight:700;margin-top:8px;}
+  .pt-l2{padding-left:20px;}
+  .pt-add{color:#8ab4d8;}
+  .pt-sub{font-size:10px;color:#888;text-transform:uppercase;letter-spacing:.5px;margin:6px 0 2px 12px;}
+  .pt-toolbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:12px;}
+  .pt-toolbar input,.pt-toolbar select{width:auto;}
+  .pt-stagewrap{width:100%;}
+  .pt-stage{position:relative;background:#0b0b0c;border:1px solid var(--border);user-select:none;
+    background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:10px 10px;}
+  .pt-bar{position:absolute;background:#17181c;color:#666;font-size:10px;display:flex;align-items:center;padding-left:6px;}
+  .pt-zone{position:absolute;border:1px dashed;pointer-events:none;z-index:3;}
+  .pt-f{position:absolute;border:1px solid #5b606b;background:rgba(255,255,255,.03);overflow:visible;cursor:move;z-index:2;}
+  .pt-f.bild{border-color:#6aa0ff;background:rgba(106,160,255,.08);}
+  .pt-f.widget{background:repeating-linear-gradient(45deg,#1d1f24 0 6px,#22252b 6px 12px);}
+  .pt-f.sel{border:2px solid #ff9300;z-index:4;}
+  .pt-f.has{background:#000;}
+  .pt-f img{position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none;}
+  .pt-f.has .pt-flab{display:none;}
+  .pt-f.has:hover .pt-flab{display:block;background:rgba(0,0,0,.75);}
+  .pt-flab{position:absolute;left:3px;top:2px;font-size:10px;color:#aaa;line-height:1.25;pointer-events:none;white-space:nowrap;overflow:hidden;max-width:calc(100% - 4px);}
+  .pt-f.sel .pt-flab{color:#fff;}
+  .pt-h{position:absolute;width:8px;height:8px;background:#ff9300;border:1px solid #111;z-index:5;}
+  .pt-h-nw{left:-5px;top:-5px;cursor:nwse-resize}.pt-h-n{left:calc(50% - 4px);top:-5px;cursor:ns-resize}.pt-h-ne{right:-5px;top:-5px;cursor:nesw-resize}
+  .pt-h-e{right:-5px;top:calc(50% - 4px);cursor:ew-resize}.pt-h-se{right:-5px;bottom:-5px;cursor:nwse-resize}.pt-h-s{left:calc(50% - 4px);bottom:-5px;cursor:ns-resize}
+  .pt-h-sw{left:-5px;bottom:-5px;cursor:nesw-resize}.pt-h-w{left:-5px;top:calc(50% - 4px);cursor:ew-resize}
+  .pt-legend{margin-top:8px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
+  .pt-key{display:inline-block;width:14px;height:10px;border:1px solid #5b606b;margin-left:8px;}
+  .pt-key.bild{border-color:#6aa0ff;}
+  .pt-checks{margin-top:8px;font-size:12px;}
+  .pt-checks .warn{color:#ff8a8a;} .pt-checks .ok{color:#4cd964;}
+  .pt-frow{display:flex;gap:6px;align-items:center;padding:4px 6px;border-radius:4px;cursor:pointer;font-size:12px;}
+  .pt-frow.sel{background:#3a5570;}
+  .pt-frow button.mini{padding:0 5px;font-size:11px;}
+  .pt-dot{width:8px;height:8px;border-radius:2px;background:#5b606b;flex:none;}
+  .pt-dot.bild{background:#6aa0ff;}
+  .pt-table td,.pt-table th{padding:3px 4px;text-align:left;font-weight:normal;color:#aaa;}
+  .pt-screenhead{margin:6px 0 8px;display:flex;align-items:center;gap:6px;}
+  .pt-tgrid{display:flex;flex-direction:column;gap:6px;}
+  .pt-tpl{display:flex;gap:8px;align-items:center;padding:6px;border:1px solid var(--border);border-radius:6px;cursor:pointer;font-size:12px;}
+  .pt-tpl:hover{border-color:#ff9300;}
+  .pt-tpl img{width:110px;max-height:70px;object-fit:contain;background:#000;image-rendering:pixelated;flex:none;}
+  #projModal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;}
+  .pt-modal{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:16px;width:min(720px,92vw);}
+  #projToast{position:fixed;right:16px;bottom:16px;z-index:70;background:#2d6a3e;color:#fff;padding:8px 14px;border-radius:6px;display:none;}
+  #fieldBar{display:none;gap:8px;align-items:center;padding:6px 10px;background:#3a2a12;border-bottom:1px solid #6b4a1a;}
+  #fieldBar button[data-a="save"]{background:#ff9300;color:#111;border-color:#ff9300;font-weight:600;}
 </style>
 </head>
 <body>
 <div id="app">
 
   <div id="left" class="panel">
+    <button id="btnProj" class="active" style="width:100%;margin-bottom:10px;">Funken &amp; Modelle…</button>
     <h3 data-i18n="canvas_h3">Leinwand</h3>
     <div class="row2">
       <div><label data-i18n="width_label">Breite (px)</label><input id="cWidth" type="number" value="320" min="1"></div>
@@ -107,6 +165,7 @@
   </div>
 
   <div id="center">
+    <div id="fieldBar"><span id="fieldBarText" style="font-weight:600"></span><span style="flex:1"></span><button data-a="save"></button><button data-a="tpl"></button><button data-a="back"></button></div>
     <div id="toolbar">
       <button id="btnNewCanvas" data-i18n-title="reset_all_title" title="Alles zurücksetzen" style="background:#552;border-color:#753;">⨯ <span data-i18n="new_btn">Neu</span></button>
       <div class="toolgrp" style="margin-left:4px;">
@@ -149,6 +208,19 @@
   </div>
 
 </div>
+
+<div id="proj">
+  <div id="projTop"></div>
+  <div id="projBody">
+    <div id="projSide" class="panel"></div>
+    <div id="projMain"></div>
+    <div id="projRight" class="panel" style="display:none"></div>
+  </div>
+  <input id="projZip" type="file" accept=".zip" style="display:none;">
+  <input id="projImport" type="file" multiple accept=".json,image/*" style="display:none;">
+</div>
+<div id="projModal"></div>
+<div id="projToast"></div>
 
 <script>
 (function(){
@@ -1646,6 +1718,7 @@
   window.addEventListener('keydown', (e)=>{
     const tag = document.activeElement.tagName;
     if(tag==='INPUT' || tag==='SELECT' || tag==='TEXTAREA') return;
+    if(document.getElementById('proj').style.display==='flex') return;
 
     const isMod = e.ctrlKey || e.metaKey;
 
@@ -1695,6 +1768,938 @@
 
   document.getElementById('langDE').addEventListener('click', ()=> setLang('de'));
   document.getElementById('langEN').addEventListener('click', ()=> setLang('en'));
+
+  // =====================================================================
+  // ---------- Funken & Modelle (workspace with radios, layouts, models) ----------
+  // =====================================================================
+  // Workspace folder layout:
+  //   templates/<name>.json (+ .png/.bmp base image)
+  //   radios/<radioId>.json            name, screens, layouts (fields), sdPath
+  //   models/<radioId>/<modelId>/model.json + <field>.json + <field>.bmp
+  const PT = {
+    de: {
+      open_btn: 'Funken & Modelle…', title: 'Funken & Modelle', back_editor: 'Zum Editor',
+      ws_none: 'Kein Arbeitsordner gewählt', ws_mem: 'Im Browser (nicht auf der Platte, per ZIP sichern)',
+      pick_folder: 'Arbeitsordner wählen…', reopen: 'Zuletzt: {name} öffnen', use_mem: 'Im Browser arbeiten',
+      zip_save: 'Alles als ZIP sichern', zip_load: 'ZIP laden…', import_tpl: 'Vorlagen importieren…',
+      welcome_h: 'So geht’s', welcome_1: 'Wähle einen Arbeitsordner. Am besten den Ordner, in dem diese HTML-Datei liegt. Darin entstehen die Unterordner templates/, radios/ und models/.',
+      welcome_2: 'Ohne Ordnerzugriff (Safari, Firefox) arbeitest du im Browser und sicherst den Stand als ZIP.',
+      welcome_3: 'Lege eine Funke an (oder die Beispiele), definiere ihre Layouts und lege Modelle an. Jedes Bildfeld bekommt eine Vorlage und wird im Editor bearbeitet.',
+      radios: 'Funken', add_radio: '+ Funke', seed: 'Beispiele anlegen (Tandem XE, X-Lite R2)',
+      layouts: 'Layouts', add_layout: '+ Layout', models: 'Modelle', add_model: '+ Modell',
+      prompt_radio: 'Name der Funke:', prompt_model: 'Name des Modells:', prompt_layout_key: 'Layout-Key (max. 7 Zeichen):',
+      radio_settings: 'Funke', name: 'Name', screens: 'Bildschirme', add_screen: '+ Bildschirm', sd_path: 'Pfad auf der SD-Karte für BMPs ({model} = Modellname)',
+      del_radio: 'Funke löschen', confirm_del_radio: 'Funke „{name}“ mit allen Modellen löschen?',
+      screen: 'Bildschirm', width: 'Breite', height: 'Höhe', remove: 'Entfernen',
+      layout_key: 'Layout-Key', grid: 'Raster', add_field: '+ Feld', dup: 'Duplizieren', mirror: 'Spiegeln ↔', del: 'Löschen',
+      lua_import: 'Lua einfügen…', lua_export: 'Lua anzeigen / speichern', del_layout: 'Layout löschen', confirm_del_layout: 'Layout „{name}“ löschen?',
+      fields: 'Felder (Lua-Reihenfolge)', field: 'Feld', type: 'Typ', type_bild: 'Bild', type_widget: 'Anderes Widget',
+      no_field: 'Feld anklicken oder ziehen.', check_ok: 'Keine Überlappungen, alles im freien Bereich.',
+      chk_overlap: '„{a}“ und „{b}“ überlappen sich.', chk_out: '„{a}“ liegt außerhalb des Bildschirms.',
+      chk_header: '„{a}“ ragt in die Ethos-Systemleiste (y < 58).', chk_footer: '„{a}“ ragt {n} px in die Ethos-Fußleiste (ab y = 423).',
+      zone_orig: 'original frei (0,95 · 800×316)', zone_ext: 'überlagert, nichts verdeckt (0,58 · 800×365)',
+      sysbar: 'Ethos-Systemleiste', footer: 'Ethos-Fußleiste',
+      lua_paste: 'Lua mit system.registerLayout einfügen. Auskommentierte Zeilen werden ignoriert, Kommentare hinter einem Feld werden zum Namen.',
+      lua_apply_new: 'Als neues Layout anlegen', lua_apply_replace: 'Felder dieses Layouts ersetzen', cancel: 'Abbrechen', close: 'Schließen',
+      lua_none: 'Keine Felder im Lua gefunden.', download: 'Speichern (.lua)', copy: 'Kopieren', copied: 'Kopiert',
+      model: 'Modell', layout_for: 'Layout für {screen}', no_layout: 'Für diesen Bildschirm gibt es noch kein Layout.',
+      img_fields: '{n} von {m} Bildfeldern belegt', zip_model: 'Modell als ZIP', del_model: 'Modell löschen', confirm_del_model: 'Modell „{name}“ löschen?',
+      rename: 'Umbenennen', field_name: 'Feldname (gilt für alle Modelle mit diesem Layout)',
+      edit: 'Bearbeiten', new_empty: 'Leer anlegen', unassign: 'Bild entfernen', confirm_unassign: 'Bild für „{name}“ aus dem Modell entfernen?',
+      file: 'Datei', none: 'noch kein Bild', templates_for: 'Vorlagen {w}×{h}', all_sizes: 'alle Größen zeigen',
+      no_templates: 'Keine passende Vorlage. Lege eins leer an und speichere es im Editor als Vorlage.',
+      confirm_replace: 'Bild für „{name}“ durch die Vorlage „{tpl}“ ersetzen?', size_mismatch: 'andere Größe',
+      make_bild: 'Zu Bildfeld machen', make_widget: 'Zu anderem Widget machen',
+      field_bar: '{radio} › {model} › Feld „{field}“ {w}×{h}', save_model: 'Im Modell speichern', save_tpl: 'Als Vorlage speichern…',
+      back_proj: 'Zurück zu Funken & Modelle', saved: 'Gespeichert: {name}', confirm_discard: 'Ungespeicherte Änderungen verwerfen?',
+      prompt_tpl: 'Name der Vorlage:', tpl_saved: 'Vorlage gespeichert: {name}', need_ws: 'Bitte zuerst einen Arbeitsordner wählen oder im Browser arbeiten.',
+      zip_loaded: 'ZIP geladen: {n} Dateien', imported: '{n} Dateien importiert', no_fsa: 'Dieser Browser kann keine Ordner öffnen. Nutze „Im Browser arbeiten“.',
+      perm_denied: 'Kein Schreibzugriff auf den Ordner.', exists: 'Gibt es schon.', tpl_count: '{n} Vorlagen in templates/'
+    },
+    en: {
+      open_btn: 'Radios & models…', title: 'Radios & models', back_editor: 'To the editor',
+      ws_none: 'No working folder', ws_mem: 'In the browser (not on disk, back up as ZIP)',
+      pick_folder: 'Choose working folder…', reopen: 'Reopen: {name}', use_mem: 'Work in the browser',
+      zip_save: 'Back up everything as ZIP', zip_load: 'Load ZIP…', import_tpl: 'Import templates…',
+      welcome_h: 'How it works', welcome_1: 'Choose a working folder, ideally the one this HTML file is in. It gets the subfolders templates/, radios/ and models/.',
+      welcome_2: 'Without folder access (Safari, Firefox) you work in the browser and back up as ZIP.',
+      welcome_3: 'Add a radio (or the examples), define its layouts and add models. Every image field gets a template and is edited in the editor.',
+      radios: 'Radios', add_radio: '+ Radio', seed: 'Add examples (Tandem XE, X-Lite R2)',
+      layouts: 'Layouts', add_layout: '+ Layout', models: 'Models', add_model: '+ Model',
+      prompt_radio: 'Radio name:', prompt_model: 'Model name:', prompt_layout_key: 'Layout key (max. 7 characters):',
+      radio_settings: 'Radio', name: 'Name', screens: 'Screens', add_screen: '+ Screen', sd_path: 'Path on the SD card for BMPs ({model} = model name)',
+      del_radio: 'Delete radio', confirm_del_radio: 'Delete radio “{name}” with all models?',
+      screen: 'Screen', width: 'Width', height: 'Height', remove: 'Remove',
+      layout_key: 'Layout key', grid: 'Grid', add_field: '+ Field', dup: 'Duplicate', mirror: 'Mirror ↔', del: 'Delete',
+      lua_import: 'Paste Lua…', lua_export: 'Show / save Lua', del_layout: 'Delete layout', confirm_del_layout: 'Delete layout “{name}”?',
+      fields: 'Fields (Lua order)', field: 'Field', type: 'Type', type_bild: 'Image', type_widget: 'Other widget',
+      no_field: 'Click or drag a field.', check_ok: 'No overlaps, everything in the free area.',
+      chk_overlap: '“{a}” and “{b}” overlap.', chk_out: '“{a}” is outside the screen.',
+      chk_header: '“{a}” reaches into the Ethos system bar (y < 58).', chk_footer: '“{a}” reaches {n} px into the Ethos footer (from y = 423).',
+      zone_orig: 'original free (0,95 · 800×316)', zone_ext: 'overlaid, nothing hidden (0,58 · 800×365)',
+      sysbar: 'Ethos system bar', footer: 'Ethos footer',
+      lua_paste: 'Paste Lua with system.registerLayout. Commented-out lines are ignored, a comment after a field becomes its name.',
+      lua_apply_new: 'Add as new layout', lua_apply_replace: 'Replace fields of this layout', cancel: 'Cancel', close: 'Close',
+      lua_none: 'No fields found in the Lua.', download: 'Save (.lua)', copy: 'Copy', copied: 'Copied',
+      model: 'Model', layout_for: 'Layout for {screen}', no_layout: 'This screen has no layout yet.',
+      img_fields: '{n} of {m} image fields filled', zip_model: 'Model as ZIP', del_model: 'Delete model', confirm_del_model: 'Delete model “{name}”?',
+      rename: 'Rename', field_name: 'Field name (applies to all models using this layout)',
+      edit: 'Edit', new_empty: 'Create empty', unassign: 'Remove image', confirm_unassign: 'Remove the image for “{name}” from the model?',
+      file: 'File', none: 'no image yet', templates_for: 'Templates {w}×{h}', all_sizes: 'show all sizes',
+      no_templates: 'No matching template. Create an empty one and save it as a template in the editor.',
+      confirm_replace: 'Replace the image for “{name}” with template “{tpl}”?', size_mismatch: 'other size',
+      make_bild: 'Make image field', make_widget: 'Make other widget',
+      field_bar: '{radio} › {model} › field “{field}” {w}×{h}', save_model: 'Save to model', save_tpl: 'Save as template…',
+      back_proj: 'Back to radios & models', saved: 'Saved: {name}', confirm_discard: 'Discard unsaved changes?',
+      prompt_tpl: 'Template name:', tpl_saved: 'Template saved: {name}', need_ws: 'Please choose a working folder or work in the browser first.',
+      zip_loaded: 'ZIP loaded: {n} files', imported: '{n} files imported', no_fsa: 'This browser cannot open folders. Use “Work in the browser”.',
+      perm_denied: 'No write access to the folder.', exists: 'Already exists.', tpl_count: '{n} templates in templates/'
+    }
+  };
+  function pt(key, vars){
+    let s = (PT[state.lang] && PT[state.lang][key]) || PT.de[key] || key;
+    if(vars) Object.keys(vars).forEach(k=>{ s = s.split('{'+k+'}').join(vars[k]); });
+    return s;
+  }
+  const esc = escapeHtml;
+  function slugify(name){
+    return (name||'').toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss')
+      .replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'').slice(0,24) || 'x';
+  }
+  function uniqueId(base, taken){ let id = base, n = 2; while(taken.includes(id)) id = base+'_'+(n++); return id; }
+
+  // ---------- storage: File System Access folder or in-memory ----------
+  const WS = { kind:null, root:null, mem:null, name:'' };
+  function splitPath(p){ const parts = p.split('/').filter(Boolean); return {dir:parts.slice(0,-1), name:parts[parts.length-1]}; }
+  async function fsaDir(segs, create){ let d = WS.root; for(const s of segs) d = await d.getDirectoryHandle(s, {create}); return d; }
+  async function wsList(dir){
+    const pre = dir.replace(/\/?$/,'/');
+    if(WS.kind==='mem'){
+      const out = new Map();
+      for(const k of WS.mem.keys()){
+        if(!k.startsWith(pre)) continue;
+        const rest = k.slice(pre.length), i = rest.indexOf('/');
+        if(i<0) out.set(rest,'file'); else out.set(rest.slice(0,i),'directory');
+      }
+      return [...out].map(([name,kind])=>({name,kind}));
+    }
+    try{
+      const d = await fsaDir(dir.split('/').filter(Boolean), false);
+      const out = [];
+      for await (const [name,h] of d.entries()) out.push({name, kind:h.kind});
+      return out;
+    }catch(e){ return []; }
+  }
+  async function wsRead(path){
+    if(WS.kind==='mem') return WS.mem.get(path) || null;
+    try{ const {dir,name} = splitPath(path); const d = await fsaDir(dir,false); return await (await d.getFileHandle(name)).getFile(); }
+    catch(e){ return null; }
+  }
+  async function wsReadJSON(path){
+    const b = await wsRead(path); if(!b) return null;
+    try{ return JSON.parse(await b.text()); }catch(e){ console.warn('JSON kaputt', path, e); return null; }
+  }
+  async function wsWrite(path, data){
+    const blob = data instanceof Blob ? data : new Blob([data], {type: typeof data==='string' ? 'application/json' : 'application/octet-stream'});
+    if(WS.kind==='mem'){ WS.mem.set(path, blob); return; }
+    const {dir,name} = splitPath(path);
+    const d = await fsaDir(dir, true);
+    const w = await (await d.getFileHandle(name, {create:true})).createWritable();
+    await w.write(blob); await w.close();
+  }
+  async function wsWriteJSON(path, obj){ await wsWrite(path, JSON.stringify(obj, null, 2)); }
+  async function wsDelete(path, recursive){
+    if(WS.kind==='mem'){
+      if(recursive){ const pre = path.replace(/\/?$/,'/'); [...WS.mem.keys()].forEach(k=>{ if(k.startsWith(pre)) WS.mem.delete(k); }); }
+      else WS.mem.delete(path);
+      return;
+    }
+    try{ const {dir,name} = splitPath(path); const d = await fsaDir(dir,false); await d.removeEntry(name, {recursive:!!recursive}); }
+    catch(e){ console.warn('Löschen fehlgeschlagen', path, e); }
+  }
+  async function wsAllFiles(dir, out){
+    out = out || [];
+    for(const e of await wsList(dir)){
+      const p = (dir ? dir+'/' : '') + e.name;
+      if(e.kind==='directory') await wsAllFiles(p, out); else out.push(p);
+    }
+    return out;
+  }
+
+  // remember the chosen folder handle between visits (IndexedDB)
+  function idb(){ return new Promise((res,rej)=>{ const r = indexedDB.open('ethosBitmapEditor',1); r.onupgradeneeded=()=>r.result.createObjectStore('kv'); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); }
+  async function idbSet(k,v){ try{ const db = await idb(); await new Promise((res,rej)=>{ const tx = db.transaction('kv','readwrite'); tx.objectStore('kv').put(v,k); tx.oncomplete=res; tx.onerror=()=>rej(tx.error); }); }catch(e){} }
+  async function idbGet(k){ try{ const db = await idb(); return await new Promise((res)=>{ const r = db.transaction('kv').objectStore('kv').get(k); r.onsuccess=()=>res(r.result); r.onerror=()=>res(null); }); }catch(e){ return null; } }
+
+  // ---------- ZIP (store on write; store + deflate on read) ----------
+  const CRC_T = (()=>{ const t = new Uint32Array(256); for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c = c&1 ? 0xEDB88320^(c>>>1) : c>>>1; t[n]=c>>>0; } return t; })();
+  function crc32(u8){ let c = 0xFFFFFFFF; for(let i=0;i<u8.length;i++) c = CRC_T[(c^u8[i])&0xFF]^(c>>>8); return (c^0xFFFFFFFF)>>>0; }
+  async function makeZip(files){ // [{path, data: Blob|string|Uint8Array}]
+    const enc = new TextEncoder(), parts = [], central = [];
+    let off = 0;
+    for(const f of files){
+      const data = f.data instanceof Uint8Array ? f.data : (f.data instanceof Blob ? new Uint8Array(await f.data.arrayBuffer()) : enc.encode(f.data));
+      const name = enc.encode(f.path), crc = crc32(data);
+      const lh = new DataView(new ArrayBuffer(30));
+      lh.setUint32(0,0x04034b50,true); lh.setUint16(4,20,true); lh.setUint16(6,0x0800,true); lh.setUint16(8,0,true);
+      lh.setUint16(10,0,true); lh.setUint16(12,0x21,true); lh.setUint32(14,crc,true); lh.setUint32(18,data.length,true); lh.setUint32(22,data.length,true);
+      lh.setUint16(26,name.length,true); lh.setUint16(28,0,true);
+      parts.push(new Uint8Array(lh.buffer), name, data);
+      const ch = new DataView(new ArrayBuffer(46));
+      ch.setUint32(0,0x02014b50,true); ch.setUint16(4,20,true); ch.setUint16(6,20,true); ch.setUint16(8,0x0800,true); ch.setUint16(10,0,true);
+      ch.setUint16(12,0,true); ch.setUint16(14,0x21,true); ch.setUint32(16,crc,true); ch.setUint32(20,data.length,true); ch.setUint32(24,data.length,true);
+      ch.setUint16(28,name.length,true); ch.setUint32(42,off,true);
+      central.push(new Uint8Array(ch.buffer), name);
+      off += 30+name.length+data.length;
+    }
+    const csize = central.reduce((a,b)=>a+b.length,0);
+    const end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0,0x06054b50,true); end.setUint16(8,files.length,true); end.setUint16(10,files.length,true);
+    end.setUint32(12,csize,true); end.setUint32(16,off,true);
+    return new Blob([...parts, ...central, new Uint8Array(end.buffer)], {type:'application/zip'});
+  }
+  async function readZip(blob){
+    const u8 = new Uint8Array(await blob.arrayBuffer()), dv = new DataView(u8.buffer), dec = new TextDecoder();
+    let e = u8.length-22; while(e>=0 && dv.getUint32(e,true)!==0x06054b50) e--;
+    if(e<0) throw new Error('kein ZIP');
+    const count = dv.getUint16(e+10,true); let p = dv.getUint32(e+16,true);
+    const out = [];
+    for(let i=0;i<count;i++){
+      const method = dv.getUint16(p+10,true), csize = dv.getUint32(p+20,true);
+      const nlen = dv.getUint16(p+28,true), xlen = dv.getUint16(p+30,true), clen = dv.getUint16(p+32,true), loff = dv.getUint32(p+42,true);
+      const name = dec.decode(u8.subarray(p+46, p+46+nlen));
+      p += 46+nlen+xlen+clen;
+      if(name.endsWith('/') || name.startsWith('__MACOSX/') || /(^|\/)\.DS_Store$/.test(name)) continue;
+      const ds = loff+30+dv.getUint16(loff+26,true)+dv.getUint16(loff+28,true);
+      let data = u8.slice(ds, ds+csize);
+      if(method===8) data = new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+      else if(method!==0) continue;
+      out.push({path:name, data});
+    }
+    return out;
+  }
+  function downloadBlob(blob, name){
+    const url = URL.createObjectURL(blob); const a = document.createElement('a');
+    a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 2000);
+  }
+
+  // ---------- Lua layouts ----------
+  function guessType(w,h){
+    if(P.templates.some(tp=>tp.doc.width===w && tp.doc.height===h)) return 'bild';
+    return ((w>=150 && h>=90) || h>=200) ? 'bild' : 'widget';
+  }
+  function parseLua(text){
+    const keyM = text.match(/key\s*=\s*["']([^"']*)["']/);
+    const fields = [];
+    text.split(/\r?\n/).forEach(line=>{
+      if(line.trim().startsWith('--')) return;
+      const ci = line.indexOf('--');
+      const code = ci>=0 ? line.slice(0,ci) : line, comment = ci>=0 ? line.slice(ci+2).trim() : '';
+      const re = /\{([^{}]*)\}/g; let m;
+      while((m = re.exec(code))){
+        const v = {}; let km; const kre = /(\w+)\s*=\s*(-?\d+)/g;
+        while((km = kre.exec(m[1]))) v[km[1]] = parseInt(km[2]);
+        if(['x','y','w','h'].every(k=>k in v)) fields.push({x:v.x, y:v.y, w:v.w, h:v.h, name:comment});
+      }
+    });
+    return {key: keyM ? keyM[1] : '', fields};
+  }
+  function layoutToLua(layout){
+    const lines = layout.fields.map((f,i)=>{
+      const sep = i<layout.fields.length-1 ? ',' : '';
+      return `    {x=${f.x}, y=${f.y}, w=${f.w}, h=${f.h}}${sep}` + (f.name ? ' --'+f.name.replace(/[\r\n]/g,' ') : '');
+    });
+    return `-- Lua Layout (Ethos Bitmap Editor)\n\nlocal function init()\n  system.registerLayout({key="${(layout.key||'').slice(0,7)}", widgets={ --key max 7 zeichen\n${lines.join('\n')}\n  }})\nend\n\nreturn {init=init}\n`;
+  }
+
+  // ---------- example radios (Stefan's layouts) ----------
+  function F(x,y,w,h,name,type){ return {x,y,w,h,name,type}; }
+  function exampleRadios(){
+    return [
+      { id:'tandem_xe', data:{ name:'Tandem XE', sdPath:'bitmaps/user/{model}/',
+        screens:[{id:'main',name:'Hauptdisplay',w:800,h:480},{id:'top',name:'Top-Display',w:320,h:240}],
+        layouts:[
+          {id:'l_11lay', key:'11Lay', screen:'main', fields:[
+            F(0,58,800,37,'Header','widget'),F(0,95,100,60,'Links 1','widget'),F(0,165,100,80,'Links 2','widget'),F(0,255,100,80,'Links 3','widget'),F(0,345,100,80,'Links 4','widget'),
+            F(104,95,592,228,'Mitte','bild'),F(104,323,592,100,'Unten','bild'),
+            F(700,95,100,60,'Rechts 1','widget'),F(700,165,100,80,'Rechts 2','widget'),F(700,255,100,80,'Rechts 3','widget'),F(700,345,100,80,'Rechts 4','widget')]},
+          {id:'l_top', key:'Top', screen:'top', fields:[F(0,0,320,240,'Top','bild')]}
+        ]}},
+      { id:'xlite_r2', data:{ name:'X-Lite R2', sdPath:'bitmaps/user/{model}/',
+        screens:[{id:'main',name:'Hauptdisplay',w:800,h:480}],
+        layouts:[
+          {id:'l_xlite', key:'XLITE', screen:'main', fields:[
+            F(200,348,100,80,'unten mitte 1','widget'),F(300,348,100,80,'unten mitte 2','widget'),F(400,348,100,80,'unten mitte 3','widget'),F(500,348,100,80,'unten mitte 4','widget'),
+            F(0,58,800,37,'Header','widget'),F(102,95,596,231,'Mitte','bild'),F(0,95,100,231,'Links oben','bild'),F(700,95,100,231,'rechts oben','bild'),
+            F(0,328,198,100,'links unten','bild'),F(602,328,198,100,'rechts unten','bild'),F(200,328,400,18,'mitte mitte','widget')]}
+        ]}}
+    ];
+  }
+
+  // ---------- project state ----------
+  const P = { radios:[], models:{}, templates:[], sel:{view:'welcome'}, thumbs:new Map(), lay:{selField:null, grid:2}, field:{sel:null, allSizes:false} };
+  let fieldCtx = null; // set while a model field is open in the editor
+  function ensureFieldIds(layout){
+    let n = 1; const used = new Set(layout.fields.map(f=>f.id).filter(Boolean));
+    layout.fields.forEach(f=>{ if(!f.id){ while(used.has('f'+n)) n++; f.id = 'f'+n; used.add(f.id); } if(!f.type) f.type = guessType(f.w,f.h); if(f.name==null) f.name=''; });
+  }
+  function newFieldId(layout){ let n = 1; const used = new Set(layout.fields.map(f=>f.id)); while(used.has('f'+n)) n++; return 'f'+n; }
+  function radioById(id){ return P.radios.find(r=>r.id===id); }
+  function modelById(rid, mid){ return (P.models[rid]||[]).find(m=>m.id===mid); }
+  function layoutById(radio, lid){ return radio && radio.data.layouts.find(l=>l.id===lid); }
+  function fieldLabel(f, i){ return f.name || (pt('field')+' '+(i+1)); }
+  async function saveRadio(r){ await wsWriteJSON(`radios/${r.id}.json`, r.data); }
+  async function saveModel(rid, m){ await wsWriteJSON(`models/${rid}/${m.id}/model.json`, m.data); }
+
+  async function loadAll(){
+    P.radios = []; P.models = {}; P.templates = []; P.thumbs.clear();
+    for(const e of await wsList('radios')){
+      if(e.kind!=='file' || !/\.json$/i.test(e.name)) continue;
+      const data = await wsReadJSON('radios/'+e.name);
+      if(!data || !Array.isArray(data.layouts)) continue;
+      data.screens = data.screens || [{id:'main',name:'Hauptdisplay',w:800,h:480}];
+      data.layouts.forEach(ensureFieldIds);
+      P.radios.push({id:e.name.replace(/\.json$/i,''), data});
+    }
+    P.radios.sort((a,b)=>a.data.name.localeCompare(b.data.name));
+    for(const r of P.radios){
+      P.models[r.id] = [];
+      for(const e of await wsList('models/'+r.id)){
+        if(e.kind!=='directory') continue;
+        const data = await wsReadJSON(`models/${r.id}/${e.name}/model.json`);
+        if(data){ data.layouts = data.layouts||{}; data.files = data.files||{}; P.models[r.id].push({id:e.name, data}); }
+      }
+      P.models[r.id].sort((a,b)=>a.data.name.localeCompare(b.data.name));
+    }
+    await loadTemplates();
+  }
+  async function loadTemplates(){
+    P.templates = [];
+    for(const e of await wsList('templates')){
+      if(e.kind!=='file' || !/\.json$/i.test(e.name)) continue;
+      const doc = await wsReadJSON('templates/'+e.name);
+      if(doc && doc.width && doc.height && Array.isArray(doc.elements)) P.templates.push({name:e.name.replace(/\.json$/i,''), doc});
+    }
+    P.templates.sort((a,b)=>a.name.localeCompare(b.name));
+  }
+
+  // ---------- rendering a saved doc (thumbnails, BMP export) ----------
+  function renderDocCanvas(doc){
+    const c = document.createElement('canvas');
+    c.width = doc.width; c.height = doc.height;
+    const cx = c.getContext('2d', {willReadFrequently:true});
+    cx.fillStyle = doc.bg || '#000000'; cx.fillRect(0,0,c.width,c.height);
+    const se = state.elements, ss = state.smoothEdges;
+    state.elements = (doc.elements||[]); state.smoothEdges = doc.smoothEdges !== false;
+    try{ renderElementsTo(cx); } finally { state.elements = se; state.smoothEdges = ss; }
+    return c;
+  }
+  function docThumb(key, doc){
+    if(!P.thumbs.has(key)) P.thumbs.set(key, renderDocCanvas(doc).toDataURL());
+    return P.thumbs.get(key);
+  }
+  async function fieldThumb(rid, mid, base){
+    const key = `models/${rid}/${mid}/${base}.json`;
+    if(P.thumbs.has(key)) return P.thumbs.get(key);
+    const doc = await wsReadJSON(key);
+    return doc ? docThumb(key, doc) : null;
+  }
+
+  // ---------- DOM ----------
+  const projEl = document.getElementById('proj');
+  function toast(msg){
+    const el = document.getElementById('projToast');
+    el.textContent = msg; el.style.display = 'block';
+    clearTimeout(toast._t); toast._t = setTimeout(()=>{ el.style.display='none'; }, 2200);
+  }
+  function needWs(){ if(!WS.kind){ alert(pt('need_ws')); return true; } return false; }
+
+  function openProj(){ projEl.style.display = 'flex'; renderProj(); }
+  function closeProj(){ projEl.style.display = 'none'; }
+  document.getElementById('btnProj').addEventListener('click', openProj);
+
+  function renderProj(){
+    renderProjTop(); renderProjSide(); renderProjMain();
+  }
+  function renderProjTop(){
+    const top = document.getElementById('projTop');
+    const wsText = WS.kind==='fsa' ? '📁 '+esc(WS.name) : WS.kind==='mem' ? pt('ws_mem') : pt('ws_none');
+    top.innerHTML = `<b style="font-size:15px">${pt('title')}</b><span class="small" style="color:#bbb">${wsText}</span><span style="flex:1"></span>
+      <button data-a="pick">${pt('pick_folder')}</button><span id="projReopen"></span>
+      <button data-a="mem">${pt('use_mem')}</button>
+      <button data-a="import">${pt('import_tpl')}</button>
+      <button data-a="zipsave">${pt('zip_save')}</button><button data-a="zipload">${pt('zip_load')}</button>
+      <button data-a="close" class="active">${pt('back_editor')}</button>`;
+    idbGet('root').then(h=>{
+      if(h && WS.kind!=='fsa'){
+        const s = document.getElementById('projReopen'); if(!s) return;
+        s.innerHTML = `<button data-a="reopen">${esc(pt('reopen',{name:h.name||'…'}))}</button>`;
+      }
+    });
+  }
+  document.getElementById('projTop').addEventListener('click', async e=>{
+    const a = e.target.closest('button') && e.target.closest('button').dataset.a; if(!a) return;
+    if(a==='close'){ closeProj(); return; }
+    if(a==='pick'){
+      if(typeof window.showDirectoryPicker!=='function'){ alert(pt('no_fsa')); return; }
+      try{ const h = await window.showDirectoryPicker({mode:'readwrite'}); await useFolder(h); }catch(err){ if(err.name!=='AbortError') console.warn(err); }
+      return;
+    }
+    if(a==='reopen'){
+      const h = await idbGet('root'); if(!h) return;
+      try{
+        const perm = await h.requestPermission({mode:'readwrite'});
+        if(perm!=='granted'){ alert(pt('perm_denied')); return; }
+        await useFolder(h);
+      }catch(err){ console.warn(err); }
+      return;
+    }
+    if(a==='mem'){ WS.kind='mem'; WS.mem = WS.mem || new Map(); WS.root=null; WS.name=''; await loadAll(); P.sel={view:'welcome'}; renderProj(); return; }
+    if(a==='import'){ if(needWs()) return; document.getElementById('projImport').click(); return; }
+    if(a==='zipsave'){
+      if(needWs()) return;
+      const files = [];
+      for(const p of await wsAllFiles('')) if(/^(templates|radios|models)\//.test(p)) files.push({path:p, data: await wsRead(p)});
+      downloadBlob(await makeZip(files), 'EthosBitmaps_Sicherung.zip');
+      return;
+    }
+    if(a==='zipload'){ document.getElementById('projZip').click(); return; }
+  });
+  async function useFolder(h){
+    WS.kind='fsa'; WS.root=h; WS.name=h.name; WS.mem=null;
+    await idbSet('root', h);
+    await loadAll(); P.sel = {view:'welcome'}; renderProj();
+  }
+  document.getElementById('projZip').addEventListener('change', async e=>{
+    const f = e.target.files[0]; e.target.value=''; if(!f) return;
+    try{
+      const entries = await readZip(f);
+      if(!WS.kind){ WS.kind='mem'; WS.mem=new Map(); }
+      // accept both "templates/…" and "<Ordner>/templates/…"
+      let n = 0;
+      for(const en of entries){
+        const m = en.path.match(/(?:^|\/)((?:templates|radios|models)\/.+)$/);
+        if(!m) continue;
+        await wsWrite(m[1], new Blob([en.data])); n++;
+      }
+      await loadAll(); renderProj(); toast(pt('zip_loaded',{n}));
+    }catch(err){ alert(err.message); }
+  });
+  document.getElementById('projImport').addEventListener('change', async e=>{
+    const files = Array.from(e.target.files); e.target.value='';
+    let n = 0;
+    for(const f of files){ if(isJsonName(f.name) || isImageName(f.name)){ await wsWrite('templates/'+f.name, f); n++; } }
+    await loadTemplates(); P.thumbs.clear(); renderProj(); toast(pt('imported',{n}));
+  });
+
+  function renderProjSide(){
+    const side = document.getElementById('projSide');
+    if(!WS.kind){ side.innerHTML = ''; return; }
+    const s = P.sel;
+    let h = `<h3>${pt('radios')}</h3>`;
+    for(const r of P.radios){
+      h += `<div class="pt-item pt-radio ${s.view==='radio'&&s.rid===r.id?'sel':''}" data-a="radio" data-rid="${r.id}">${esc(r.data.name)}</div>`;
+      h += `<div class="pt-sub">${pt('layouts')}</div>`;
+      for(const l of r.data.layouts){
+        const scr = r.data.screens.find(x=>x.id===l.screen);
+        h += `<div class="pt-item pt-l2 ${s.view==='layout'&&s.rid===r.id&&s.lid===l.id?'sel':''}" data-a="layout" data-rid="${r.id}" data-lid="${l.id}">${esc(l.key||'?')} <span class="small">${scr?esc(scr.name):''}</span></div>`;
+      }
+      h += `<div class="pt-item pt-l2 pt-add" data-a="addlayout" data-rid="${r.id}">${pt('add_layout')}</div>`;
+      h += `<div class="pt-sub">${pt('models')}</div>`;
+      for(const m of (P.models[r.id]||[])){
+        h += `<div class="pt-item pt-l2 ${s.view==='model'&&s.rid===r.id&&s.mid===m.id?'sel':''}" data-a="model" data-rid="${r.id}" data-mid="${m.id}">${esc(m.data.name)}</div>`;
+      }
+      h += `<div class="pt-item pt-l2 pt-add" data-a="addmodel" data-rid="${r.id}">${pt('add_model')}</div>`;
+    }
+    h += `<hr><button data-a="addradio" style="width:100%">${pt('add_radio')}</button>`;
+    h += `<button data-a="seed" style="width:100%;margin-top:6px">${pt('seed')}</button>`;
+    h += `<div class="small" style="margin-top:10px">${pt('tpl_count',{n:P.templates.length})}</div>`;
+    side.innerHTML = h;
+  }
+  document.getElementById('projSide').addEventListener('click', async e=>{
+    const el = e.target.closest('[data-a]'); if(!el) return;
+    const a = el.dataset.a, rid = el.dataset.rid;
+    if(a==='radio'){ P.sel = {view:'radio', rid}; }
+    else if(a==='layout'){ P.sel = {view:'layout', rid, lid:el.dataset.lid}; P.lay.selField = null; }
+    else if(a==='model'){ P.sel = {view:'model', rid, mid:el.dataset.mid}; P.field.sel = null; }
+    else if(a==='addradio'){
+      const name = prompt(pt('prompt_radio')); if(!name) return;
+      const id = uniqueId(slugify(name), P.radios.map(r=>r.id));
+      const r = {id, data:{name, sdPath:'bitmaps/user/{model}/', screens:[{id:'main',name:'Hauptdisplay',w:800,h:480}], layouts:[]}};
+      P.radios.push(r); P.models[id] = []; await saveRadio(r); P.sel = {view:'radio', rid:id};
+    }
+    else if(a==='seed'){
+      for(const ex of exampleRadios()){
+        if(radioById(ex.id)) continue;
+        ex.data.layouts.forEach(ensureFieldIds);
+        P.radios.push(ex); P.models[ex.id] = []; await saveRadio(ex);
+      }
+      P.sel = {view:'layout', rid:'xlite_r2', lid:'l_xlite'};
+    }
+    else if(a==='addlayout'){
+      const r = radioById(rid);
+      const key = (prompt(pt('prompt_layout_key'), 'Lay'+(r.data.layouts.length+1))||'').slice(0,7); if(!key) return;
+      const lid = uniqueId('l_'+slugify(key), r.data.layouts.map(l=>l.id));
+      r.data.layouts.push({id:lid, key, screen:r.data.screens[0].id, fields:[]});
+      await saveRadio(r); P.sel = {view:'layout', rid, lid}; P.lay.selField=null;
+    }
+    else if(a==='addmodel'){
+      const name = prompt(pt('prompt_model')); if(!name) return;
+      const r = radioById(rid);
+      const mid = uniqueId(slugify(name), (P.models[rid]||[]).map(m=>m.id));
+      const layouts = {};
+      r.data.screens.forEach(sc=>{ const l = r.data.layouts.find(l=>l.screen===sc.id); if(l) layouts[sc.id] = l.id; });
+      const m = {id:mid, data:{name, layouts, files:{}}};
+      (P.models[rid] = P.models[rid]||[]).push(m); await saveModel(rid, m);
+      P.sel = {view:'model', rid, mid}; P.field.sel = null;
+    }
+    renderProj();
+  });
+
+  function renderProjMain(){
+    const main = document.getElementById('projMain'), right = document.getElementById('projRight');
+    right.style.display = 'none'; right.innerHTML = '';
+    const s = P.sel;
+    if(!WS.kind || s.view==='welcome'){
+      main.innerHTML = `<div style="max-width:640px"><h3>${pt('welcome_h')}</h3><p>${pt('welcome_1')}</p><p>${pt('welcome_2')}</p><p>${pt('welcome_3')}</p></div>`;
+      return;
+    }
+    if(s.view==='radio') return renderRadioView(main);
+    if(s.view==='layout') return renderLayoutView(main, right);
+    if(s.view==='model') return renderModelView(main, right);
+  }
+
+  // ---------- radio settings ----------
+  function renderRadioView(main){
+    const r = radioById(P.sel.rid); if(!r){ P.sel={view:'welcome'}; return renderProjMain(); }
+    let h = `<h3>${pt('radio_settings')}</h3>
+      <label>${pt('name')}</label><input type="text" id="rName" value="${esc(r.data.name)}" style="max-width:360px">
+      <label>${pt('sd_path')}</label><input type="text" id="rSd" value="${esc(r.data.sdPath||'')}" style="max-width:360px">
+      <h3 style="margin-top:18px">${pt('screens')}</h3><table class="pt-table"><tr><th>${pt('name')}</th><th>${pt('width')}</th><th>${pt('height')}</th><th></th></tr>`;
+    r.data.screens.forEach((sc,i)=>{
+      h += `<tr><td><input type="text" data-sc="${i}" data-k="name" value="${esc(sc.name)}"></td>
+        <td><input type="number" data-sc="${i}" data-k="w" value="${sc.w}"></td><td><input type="number" data-sc="${i}" data-k="h" value="${sc.h}"></td>
+        <td>${r.data.screens.length>1?`<button data-a="rmscreen" data-i="${i}">${pt('remove')}</button>`:''}</td></tr>`;
+    });
+    h += `</table><button data-a="addscreen" style="margin-top:6px">${pt('add_screen')}</button>
+      <hr><button data-a="delradio" style="background:#552">${pt('del_radio')}</button>`;
+    main.innerHTML = h;
+    const save = async ()=>{ await saveRadio(r); renderProjSide(); };
+    main.querySelector('#rName').addEventListener('change', e=>{ r.data.name = e.target.value.trim()||r.data.name; save(); });
+    main.querySelector('#rSd').addEventListener('change', e=>{ r.data.sdPath = e.target.value.trim(); save(); });
+    main.querySelectorAll('[data-sc]').forEach(inp=>inp.addEventListener('change', e=>{
+      const sc = r.data.screens[+e.target.dataset.sc], k = e.target.dataset.k;
+      sc[k] = k==='name' ? e.target.value : Math.max(1, parseInt(e.target.value)||1); save();
+    }));
+    main.onclick = async e=>{
+      const b = e.target.closest('button'); if(!b) return;
+      if(b.dataset.a==='addscreen'){ r.data.screens.push({id:uniqueId('s'+(r.data.screens.length+1), r.data.screens.map(s=>s.id)), name:'Display '+(r.data.screens.length+1), w:320, h:240}); await save(); renderRadioView(main); }
+      if(b.dataset.a==='rmscreen'){ const sc = r.data.screens[+b.dataset.i]; r.data.screens.splice(+b.dataset.i,1); r.data.layouts.filter(l=>l.screen===sc.id).forEach(l=>l.screen=r.data.screens[0].id); await save(); renderRadioView(main); }
+      if(b.dataset.a==='delradio'){
+        if(!confirm(pt('confirm_del_radio',{name:r.data.name}))) return;
+        await wsDelete(`radios/${r.id}.json`); await wsDelete(`models/${r.id}`, true);
+        P.radios = P.radios.filter(x=>x!==r); delete P.models[r.id]; P.sel={view:'welcome'}; renderProj();
+      }
+    };
+  }
+
+  // ---------- screen drawing shared by layout + model view ----------
+  function screenZones(sc){ return sc.w===800 && sc.h===480; }
+  function screenScale(sc, availW, availH){ return Math.min(availW/sc.w, availH/sc.h, 1.25); }
+  function zonesHtml(sc, s, barsOnly){
+    if(!screenZones(sc)) return '';
+    return `<div class="pt-bar" style="left:0;top:0;width:${800*s}px;height:${58*s}px">${pt('sysbar')}</div>
+      <div class="pt-bar" style="left:0;top:${423*s}px;width:${800*s}px;height:${57*s}px">${pt('footer')}</div>`+(barsOnly?'':`
+      <div class="pt-zone" style="left:0;top:${95*s}px;width:${800*s}px;height:${316*s}px;border-color:#3fbf7f"></div>
+      <div class="pt-zone" style="left:0;top:${58*s}px;width:${800*s}px;height:${365*s}px;border-color:#d9b84a"></div>`);
+  }
+  function layoutChecks(layout, sc){
+    const out = [], fs = layout.fields;
+    fs.forEach((f,i)=>{
+      const n = fieldLabel(f,i);
+      if(f.x<0 || f.y<0 || f.x+f.w>sc.w || f.y+f.h>sc.h) out.push(pt('chk_out',{a:n}));
+      if(screenZones(sc)){
+        if(f.y<58) out.push(pt('chk_header',{a:n}));
+        if(f.y+f.h>423) out.push(pt('chk_footer',{a:n, n:f.y+f.h-423}));
+      }
+      for(let j=i+1;j<fs.length;j++){
+        const g = fs[j];
+        if(f.x < g.x+g.w && g.x < f.x+f.w && f.y < g.y+g.h && g.y < f.y+f.h) out.push(pt('chk_overlap',{a:n, b:fieldLabel(g,j)}));
+      }
+    });
+    return out;
+  }
+
+  // ---------- layout editor ----------
+  let layDrag = null;
+  function renderLayoutView(main, right){
+    const r = radioById(P.sel.rid), l = layoutById(r, P.sel.lid);
+    if(!l){ P.sel={view:'welcome'}; return renderProjMain(); }
+    const sc = r.data.screens.find(x=>x.id===l.screen) || r.data.screens[0];
+    const scrOpts = r.data.screens.map(x=>`<option value="${x.id}" ${x.id===sc.id?'selected':''}>${esc(x.name)} ${x.w}×${x.h}</option>`).join('');
+    main.innerHTML = `<div class="pt-toolbar">
+        <label style="margin:0">${pt('layout_key')}</label><input type="text" id="lKey" maxlength="7" value="${esc(l.key)}" style="width:90px"><span class="small" id="lKeyCount">${(l.key||'').length}/7</span>
+        <select id="lScreen" style="width:auto">${scrOpts}</select>
+        <label style="margin:0">${pt('grid')}</label><select id="lGrid" style="width:auto">${[1,2,5,10].map(g=>`<option ${g===P.lay.grid?'selected':''}>${g}</option>`).join('')}</select>
+        <button data-a="addfield">${pt('add_field')}</button><button data-a="luain">${pt('lua_import')}</button><button data-a="luaout">${pt('lua_export')}</button>
+        <span style="flex:1"></span><button data-a="dellayout" style="background:#552">${pt('del_layout')}</button></div>
+      <div id="lStageWrap" class="pt-stagewrap"><div id="lStage" class="pt-stage"></div></div>
+      <div id="lLegend" class="small pt-legend"></div><div id="lChecks" class="pt-checks"></div>`;
+    right.style.display = 'block';
+    const wrap = main.querySelector('#lStageWrap');
+    const s = screenScale(sc, Math.max(300, wrap.clientWidth-20), Math.max(200, window.innerHeight-260));
+    const stage = main.querySelector('#lStage');
+    stage.style.width = sc.w*s+'px'; stage.style.height = sc.h*s+'px';
+    const draw = ()=>{
+      let h = zonesHtml(sc, s);
+      l.fields.forEach((f,i)=>{
+        const sel = P.lay.selField===f.id;
+        h += `<div class="pt-f ${f.type==='bild'?'bild':'widget'} ${sel?'sel':''}" data-fid="${f.id}" style="left:${f.x*s}px;top:${f.y*s}px;width:${f.w*s}px;height:${f.h*s}px">
+          <span class="pt-flab">${esc(fieldLabel(f,i))}${f.h*s>26?`<br>${f.w}×${f.h}`:''}</span>
+          ${sel?['nw','n','ne','e','se','s','sw','w'].map(d=>`<i class="pt-h pt-h-${d}" data-h="${d}"></i>`).join(''):''}</div>`;
+      });
+      stage.innerHTML = h;
+      main.querySelector('#lLegend').innerHTML = `<span class="pt-key bild"></span>${pt('type_bild')} <span class="pt-key widget"></span>${pt('type_widget')}`+
+        (screenZones(sc)?` <span class="pt-key" style="border:1px dashed #3fbf7f"></span>${pt('zone_orig')} <span class="pt-key" style="border:1px dashed #d9b84a"></span>${pt('zone_ext')}`:'');
+      const ch = layoutChecks(l, sc);
+      main.querySelector('#lChecks').innerHTML = ch.length ? ch.map(c=>`<div class="warn">${esc(c)}</div>`).join('') : `<div class="ok">${pt('check_ok')}</div>`;
+    };
+    const persist = async ()=>{ await saveRadio(r); };
+    const drawRight = ()=>{
+      const f = l.fields.find(x=>x.id===P.lay.selField);
+      let h = `<h3>${pt('fields')}</h3><div class="pt-flist">`;
+      l.fields.forEach((x,i)=>{
+        h += `<div class="pt-frow ${x.id===P.lay.selField?'sel':''}" data-fid="${x.id}"><span class="pt-dot ${x.type}"></span><span style="flex:1">${esc(fieldLabel(x,i))}</span><span class="small">${x.w}×${x.h}</span>
+          <button class="mini" data-mv="-1" data-fid="${x.id}">↑</button><button class="mini" data-mv="1" data-fid="${x.id}">↓</button></div>`;
+      });
+      h += `</div><hr>`;
+      if(!f){ h += `<div class="small">${pt('no_field')}</div>`; }
+      else {
+        h += `<h3>${pt('field')}</h3><label>${pt('name')}</label><input type="text" id="fName" value="${esc(f.name)}">
+          <div class="row2"><div><label>x</label><input type="number" id="fx" value="${f.x}"></div><div><label>y</label><input type="number" id="fy" value="${f.y}"></div></div>
+          <div class="row2"><div><label>w</label><input type="number" id="fw" value="${f.w}"></div><div><label>h</label><input type="number" id="fh" value="${f.h}"></div></div>
+          <label>${pt('type')}</label><select id="fType"><option value="bild" ${f.type==='bild'?'selected':''}>${pt('type_bild')}</option><option value="widget" ${f.type!=='bild'?'selected':''}>${pt('type_widget')}</option></select>
+          <div class="row3" style="margin-top:10px"><button data-a="dup">${pt('dup')}</button><button data-a="mirror">${pt('mirror')}</button><button data-a="delf" style="background:#552">${pt('del')}</button></div>`;
+      }
+      right.innerHTML = h;
+      right.querySelectorAll('.pt-frow').forEach(row=>row.addEventListener('click', e=>{
+        if(e.target.dataset.mv){
+          const i = l.fields.findIndex(x=>x.id===e.target.dataset.fid), j = i+parseInt(e.target.dataset.mv);
+          if(j>=0 && j<l.fields.length){ const t = l.fields[i]; l.fields[i] = l.fields[j]; l.fields[j] = t; persist(); }
+        } else P.lay.selField = row.dataset.fid;
+        draw(); drawRight();
+      }));
+      if(f){
+        const num = (id,k)=> right.querySelector(id).addEventListener('change', e=>{ f[k] = parseInt(e.target.value)||0; if(k==='w'||k==='h') f[k]=Math.max(1,f[k]); persist(); draw(); drawRight(); });
+        num('#fx','x'); num('#fy','y'); num('#fw','w'); num('#fh','h');
+        right.querySelector('#fName').addEventListener('change', e=>{ f.name = e.target.value.trim(); persist(); draw(); drawRight(); });
+        right.querySelector('#fType').addEventListener('change', e=>{ f.type = e.target.value; persist(); draw(); drawRight(); });
+      }
+    };
+    right.onclick = async e=>{
+      const b = e.target.closest('button[data-a]'); if(!b) return;
+      const f = l.fields.find(x=>x.id===P.lay.selField); if(!f) return;
+      if(b.dataset.a==='dup'){ const g = {...f, id:newFieldId(l), x:Math.min(sc.w-f.w, f.x+10), y:Math.min(sc.h-f.h, f.y+10)}; l.fields.push(g); P.lay.selField = g.id; }
+      if(b.dataset.a==='mirror'){ f.x = sc.w - f.x - f.w; }
+      if(b.dataset.a==='delf'){ l.fields = l.fields.filter(x=>x!==f); P.lay.selField = null; }
+      await persist(); draw(); drawRight();
+    };
+    main.querySelector('#lKey').addEventListener('input', e=>{ main.querySelector('#lKeyCount').textContent = e.target.value.length+'/7'; });
+    main.querySelector('#lKey').addEventListener('change', async e=>{ l.key = e.target.value.slice(0,7); await persist(); renderProjSide(); });
+    main.querySelector('#lScreen').addEventListener('change', async e=>{ l.screen = e.target.value; await persist(); renderProj(); });
+    main.querySelector('#lGrid').addEventListener('change', e=>{ P.lay.grid = parseInt(e.target.value)||1; });
+    main.querySelector('.pt-toolbar').addEventListener('click', async e=>{
+      const b = e.target.closest('button[data-a]'); if(!b) return;
+      if(b.dataset.a==='addfield'){
+        const f = {id:newFieldId(l), x:Math.round(sc.w/2-50), y:Math.round(sc.h/2-40), w:100, h:80, name:'', type:'widget'};
+        l.fields.push(f); P.lay.selField = f.id; await persist(); draw(); drawRight();
+      }
+      if(b.dataset.a==='luain') luaImportDialog(r, l);
+      if(b.dataset.a==='luaout') luaExportDialog(l);
+      if(b.dataset.a==='dellayout'){
+        if(!confirm(pt('confirm_del_layout',{name:l.key}))) return;
+        r.data.layouts = r.data.layouts.filter(x=>x!==l); await persist(); P.sel = {view:'radio', rid:r.id}; renderProj();
+      }
+    });
+    // dragging: move or resize, snapped to the grid
+    stage.onmousedown = e=>{
+      const fEl = e.target.closest('.pt-f'); if(!fEl) return;
+      const f = l.fields.find(x=>x.id===fEl.dataset.fid);
+      if(P.lay.selField!==f.id){ P.lay.selField = f.id; draw(); drawRight(); }
+      layDrag = {f, h:e.target.dataset.h||null, sx:e.clientX, sy:e.clientY, o:{x:f.x,y:f.y,w:f.w,h:f.h}, s, moved:false, draw, drawRight, persist};
+      e.preventDefault();
+    };
+    draw(); drawRight();
+  }
+  window.addEventListener('mousemove', e=>{
+    if(!layDrag) return;
+    const d = layDrag, g = P.lay.grid, sn = v=>Math.round(v/g)*g;
+    const dx = (e.clientX-d.sx)/d.s, dy = (e.clientY-d.sy)/d.s, o = d.o, f = d.f;
+    if(Math.abs(dx)+Math.abs(dy) > 0.5) d.moved = true;
+    // the grid applies to the movement, so odd positions like y=95 stay intact
+    const mx = sn(dx), my = sn(dy);
+    if(!d.h){ f.x = o.x+mx; f.y = o.y+my; }
+    else {
+      if(d.h.includes('e')) f.w = Math.max(1, o.w+mx);
+      if(d.h.includes('s')) f.h = Math.max(1, o.h+my);
+      if(d.h.includes('w')){ const nx = Math.min(o.x+mx, o.x+o.w-1); f.w = o.x+o.w-nx; f.x = nx; }
+      if(d.h.includes('n')){ const ny = Math.min(o.y+my, o.y+o.h-1); f.h = o.y+o.h-ny; f.y = ny; }
+    }
+    d.draw();
+  });
+  window.addEventListener('mouseup', async ()=>{
+    if(!layDrag) return;
+    const d = layDrag; layDrag = null;
+    if(d.moved){ await d.persist(); d.drawRight(); }
+  });
+
+  function modal(html){
+    const m = document.getElementById('projModal');
+    m.innerHTML = `<div class="pt-modal">${html}</div>`; m.style.display = 'flex';
+    return m;
+  }
+  function closeModal(){ const m = document.getElementById('projModal'); m.style.display='none'; m.innerHTML=''; }
+  function luaImportDialog(r, l){
+    const m = modal(`<h3>${pt('lua_import')}</h3><div class="small">${pt('lua_paste')}</div>
+      <textarea id="luaIn" spellcheck="false" style="width:100%;height:260px;margin-top:8px;background:#0f1013;color:#cfe3ff;border:1px solid var(--border);font-family:ui-monospace,Menlo,monospace;font-size:12px"></textarea>
+      <div id="luaPrev" class="small" style="margin:6px 0"></div>
+      <div style="display:flex;gap:6px;justify-content:flex-end"><button data-a="cancel">${pt('cancel')}</button>
+      ${l?`<button data-a="replace">${pt('lua_apply_replace')}</button>`:''}<button data-a="new" class="active">${pt('lua_apply_new')}</button></div>`);
+    const ta = m.querySelector('#luaIn');
+    ta.addEventListener('input', ()=>{ const p = parseLua(ta.value); m.querySelector('#luaPrev').textContent = p.fields.length ? `key="${p.key}", ${p.fields.length} Felder` : ''; });
+    m.onclick = async e=>{
+      const a = e.target.dataset && e.target.dataset.a; if(!a) return;
+      if(a==='cancel'){ closeModal(); return; }
+      const p = parseLua(ta.value);
+      if(!p.fields.length){ alert(pt('lua_none')); return; }
+      p.fields.forEach(f=>f.type = guessType(f.w,f.h));
+      let target = l;
+      if(a==='new' || !l){
+        const lid = uniqueId('l_'+slugify(p.key||'layout'), r.data.layouts.map(x=>x.id));
+        target = {id:lid, key:(p.key||'Lay').slice(0,7), screen:(l?l.screen:r.data.screens[0].id), fields:[]};
+        r.data.layouts.push(target);
+      } else if(p.key) target.key = p.key.slice(0,7);
+      target.fields = p.fields; ensureFieldIds(target);
+      await saveRadio(r); closeModal();
+      P.sel = {view:'layout', rid:r.id, lid:target.id}; P.lay.selField = null; renderProj();
+    };
+    ta.focus();
+  }
+  function luaExportDialog(l){
+    const lua = layoutToLua(l);
+    const m = modal(`<h3>${pt('lua_export')}</h3><textarea readonly spellcheck="false" style="width:100%;height:320px;background:#0f1013;color:#cfe3ff;border:1px solid var(--border);font-family:ui-monospace,Menlo,monospace;font-size:12px">${esc(lua)}</textarea>
+      <div style="display:flex;gap:6px;justify-content:flex-end;margin-top:8px"><button data-a="copy">${pt('copy')}</button><button data-a="dl">${pt('download')}</button><button data-a="close" class="active">${pt('close')}</button></div>`);
+    m.onclick = async e=>{
+      const a = e.target.dataset && e.target.dataset.a; if(!a) return;
+      if(a==='close') closeModal();
+      if(a==='dl') downloadBlob(new Blob([lua],{type:'text/plain'}), (l.key||'layout')+'.lua');
+      if(a==='copy'){ try{ await navigator.clipboard.writeText(lua); e.target.textContent = pt('copied'); }catch(err){} }
+    };
+  }
+
+  // ---------- model view ----------
+  function fieldKey(lid, fid){ return lid+':'+fid; }
+  function newFileBase(m, f, i){
+    const taken = Object.values(m.data.files);
+    return uniqueId(slugify(f.name || ('feld'+(i+1))), taken);
+  }
+  async function renderModelView(main, right){
+    const r = radioById(P.sel.rid), m = modelById(P.sel.rid, P.sel.mid);
+    if(!m){ P.sel={view:'welcome'}; return renderProjMain(); }
+    let bild = 0, filled = 0;
+    let h = `<div class="pt-toolbar"><b style="font-size:16px">${esc(m.data.name)}</b><span class="small">${esc(r.data.name)}</span><span class="small" id="mCount"></span><span style="flex:1"></span>
+      <button data-a="rename">${pt('rename')}</button><button data-a="zip" class="active">${pt('zip_model')}</button><button data-a="delmodel" style="background:#552">${pt('del_model')}</button></div>`;
+    const avail = Math.max(320, main.clientWidth-40);
+    for(const sc of r.data.screens){
+      const lays = r.data.layouts.filter(l=>l.screen===sc.id);
+      const lid = m.data.layouts[sc.id] && lays.some(l=>l.id===m.data.layouts[sc.id]) ? m.data.layouts[sc.id] : (lays[0] && lays[0].id);
+      const l = lays.find(x=>x.id===lid);
+      h += `<div class="pt-screenhead"><b>${esc(sc.name)}</b> <span class="small">${sc.w}×${sc.h}</span>
+        <label style="margin:0 0 0 12px;display:inline">${pt('layout_for',{screen:''})}</label>
+        <select data-scr="${sc.id}" style="width:auto">${lays.map(x=>`<option value="${x.id}" ${x.id===lid?'selected':''}>${esc(x.key)}</option>`).join('')}</select></div>`;
+      if(!l){ h += `<div class="small">${pt('no_layout')}</div>`; continue; }
+      const s = screenScale(sc, Math.min(avail, sc.w*1.0), sc.h);
+      h += `<div class="pt-stage" style="width:${sc.w*s}px;height:${sc.h*s}px;margin-bottom:18px">${zonesHtml(sc, s, true)}`;
+      l.fields.forEach((f,i)=>{
+        const key = fieldKey(l.id, f.id), base = m.data.files[key];
+        const sel = P.field.sel && P.field.sel.lid===l.id && P.field.sel.fid===f.id;
+        if(f.type==='bild'){ bild++; if(base) filled++; }
+        h += `<div class="pt-f ${f.type==='bild'?'bild':'widget'} ${sel?'sel':''} ${base?'has':''}" data-lid="${l.id}" data-fid="${f.id}" style="left:${f.x*s}px;top:${f.y*s}px;width:${f.w*s}px;height:${f.h*s}px">
+          ${base?`<img data-thumb="${esc(base)}" alt="">`:''}<span class="pt-flab">${esc(fieldLabel(f,i))}${!base&&f.h*s>26?`<br>${f.w}×${f.h}`:''}</span></div>`;
+      });
+      h += `</div>`;
+    }
+    main.innerHTML = h;
+    main.querySelector('#mCount').textContent = pt('img_fields',{n:filled, m:bild});
+    // thumbnails
+    main.querySelectorAll('img[data-thumb]').forEach(async img=>{ const u = await fieldThumb(r.id, m.id, img.dataset.thumb); if(u) img.src = u; });
+    main.querySelectorAll('select[data-scr]').forEach(sel=>sel.addEventListener('change', async e=>{ m.data.layouts[e.target.dataset.scr] = e.target.value; await saveModel(r.id, m); P.field.sel=null; renderProjMain(); }));
+    main.querySelectorAll('.pt-f').forEach(el=>el.addEventListener('click', ()=>{ P.field.sel = {lid:el.dataset.lid, fid:el.dataset.fid}; renderProjMain(); }));
+    main.querySelectorAll('.pt-f').forEach(el=>el.addEventListener('dblclick', ()=>{
+      const l = layoutById(r, el.dataset.lid), f = l.fields.find(x=>x.id===el.dataset.fid);
+      if(f.type==='bild') openFieldInEditor(r, m, l, f);
+    }));
+    main.querySelector('.pt-toolbar').onclick = async e=>{
+      const b = e.target.closest('button[data-a]'); if(!b) return;
+      if(b.dataset.a==='rename'){ const n = prompt(pt('prompt_model'), m.data.name); if(n){ m.data.name = n; await saveModel(r.id, m); renderProj(); } }
+      if(b.dataset.a==='zip') await exportModelZip(r, m);
+      if(b.dataset.a==='delmodel'){
+        if(!confirm(pt('confirm_del_model',{name:m.data.name}))) return;
+        await wsDelete(`models/${r.id}/${m.id}`, true); P.models[r.id] = P.models[r.id].filter(x=>x!==m); P.sel = {view:'radio', rid:r.id}; renderProj();
+      }
+    };
+    if(P.field.sel) renderFieldPanel(right, r, m);
+  }
+  function renderFieldPanel(right, r, m){
+    const l = layoutById(r, P.field.sel.lid), f = l && l.fields.find(x=>x.id===P.field.sel.fid);
+    if(!f) return;
+    right.style.display = 'block';
+    const i = l.fields.indexOf(f), key = fieldKey(l.id, f.id), base = m.data.files[key];
+    let h = `<h3>${pt('field')}</h3><label>${pt('field_name')}</label><input type="text" id="mfName" value="${esc(f.name)}">
+      <div class="small" style="margin-top:6px">${f.w}×${f.h} · x=${f.x}, y=${f.y} · ${f.type==='bild'?pt('type_bild'):pt('type_widget')}</div>`;
+    if(f.type!=='bild'){
+      h += `<button data-a="mkbild" style="width:100%;margin-top:10px">${pt('make_bild')}</button>`;
+      right.innerHTML = h;
+    } else {
+      h += `<div class="small" style="margin-top:4px">${pt('file')}: ${base?esc(`models/${r.id}/${m.id}/${base}.bmp`):pt('none')}</div>
+        <div class="row3" style="margin-top:10px"><button data-a="edit" class="active">${base?pt('edit'):pt('new_empty')}</button>${base?`<button data-a="unassign">${pt('unassign')}</button>`:''}</div>
+        <hr><h3>${pt('templates_for',{w:f.w,h:f.h})}</h3>
+        <div class="checkboxrow"><input type="checkbox" id="mfAll" ${P.field.allSizes?'checked':''}><label for="mfAll" style="margin:0">${pt('all_sizes')}</label></div><div class="pt-tgrid">`;
+      const list = P.templates.filter(tp=>P.field.allSizes || (tp.doc.width===f.w && tp.doc.height===f.h));
+      if(!list.length) h += `<div class="small">${pt('no_templates')}</div>`;
+      list.forEach(tp=>{
+        const fits = tp.doc.width===f.w && tp.doc.height===f.h;
+        h += `<div class="pt-tpl" data-tpl="${esc(tp.name)}" title="${esc(tp.name)}"><img src="${docThumb('templates/'+tp.name, tp.doc)}" alt=""><div>${esc(tp.name)}${fits?'':`<br><span class="small">${tp.doc.width}×${tp.doc.height} · ${pt('size_mismatch')}</span>`}</div></div>`;
+      });
+      h += `</div><hr><button data-a="mkwidget" style="width:100%">${pt('make_widget')}</button>`;
+      right.innerHTML = h;
+      right.querySelector('#mfAll').addEventListener('change', e=>{ P.field.allSizes = e.target.checked; renderFieldPanel(right, r, m); });
+    }
+    right.querySelector('#mfName').addEventListener('change', async e=>{ f.name = e.target.value.trim(); await saveRadio(r); renderProjMain(); });
+    right.onclick = async e=>{
+      const tplEl = e.target.closest('.pt-tpl');
+      if(tplEl){
+        const tp = P.templates.find(x=>x.name===tplEl.dataset.tpl); if(!tp) return;
+        if(base && !confirm(pt('confirm_replace',{name:fieldLabel(f,i), tpl:tp.name}))) return;
+        const doc = {width:f.w, height:f.h, bg:tp.doc.bg||'#000000', smoothEdges:tp.doc.smoothEdges!==false, template:tp.name,
+          elements: JSON.parse(JSON.stringify(tp.doc.elements||[]))};
+        await writeFieldFiles(r, m, l, f, doc);
+        renderProjMain(); toast(pt('saved',{name:tp.name}));
+        return;
+      }
+      const b = e.target.closest('button[data-a]'); if(!b) return;
+      if(b.dataset.a==='edit') openFieldInEditor(r, m, l, f);
+      if(b.dataset.a==='unassign'){
+        if(!confirm(pt('confirm_unassign',{name:fieldLabel(f,i)}))) return;
+        await wsDelete(`models/${r.id}/${m.id}/${base}.json`); await wsDelete(`models/${r.id}/${m.id}/${base}.bmp`);
+        delete m.data.files[key]; await saveModel(r.id, m); renderProjMain();
+      }
+      if(b.dataset.a==='mkbild' || b.dataset.a==='mkwidget'){ f.type = b.dataset.a==='mkbild' ? 'bild' : 'widget'; await saveRadio(r); renderProjMain(); }
+    };
+  }
+  async function writeFieldFiles(r, m, l, f, doc){
+    const key = fieldKey(l.id, f.id);
+    let base = m.data.files[key];
+    if(!base){ base = newFileBase(m, f, l.fields.indexOf(f)); m.data.files[key] = base; await saveModel(r.id, m); }
+    const dir = `models/${r.id}/${m.id}/`;
+    await wsWriteJSON(dir+base+'.json', doc);
+    await wsWrite(dir+base+'.bmp', canvasToBMP565Blob(renderDocCanvas(doc)));
+    P.thumbs.delete(dir+base+'.json');
+    return base;
+  }
+  async function exportModelZip(r, m){
+    const files = [], sd = (r.data.sdPath||'').replace(/\{model\}/g, slugify(m.data.name)).replace(/^\/+/,'').replace(/\/?$/,'/');
+    const usedLayouts = new Set();
+    for(const sc of r.data.screens){
+      const l = layoutById(r, m.data.layouts[sc.id]) || r.data.layouts.find(x=>x.screen===sc.id);
+      if(!l) continue; usedLayouts.add(l);
+      for(const f of l.fields){
+        const base = m.data.files[fieldKey(l.id, f.id)]; if(!base || f.type!=='bild') continue;
+        const dir = `models/${r.id}/${m.id}/`;
+        const bmp = await wsRead(dir+base+'.bmp'), json = await wsRead(dir+base+'.json');
+        if(bmp) files.push({path:(sd==='/'?'':sd)+base+'.bmp', data:bmp});
+        if(json) files.push({path:'projekt/'+base+'.json', data:json});
+      }
+    }
+    usedLayouts.forEach(l=>files.push({path:`lua/${l.key||l.id}.lua`, data:layoutToLua(l)}));
+    files.push({path:'projekt/model.json', data:JSON.stringify(m.data,null,2)});
+    downloadBlob(await makeZip(files), `${slugify(r.data.name)}_${slugify(m.data.name)}.zip`);
+  }
+
+  // ---------- editing a model field in the main editor ----------
+  function editorDoc(){ return {width:state.width, height:state.height, bg:state.bg, smoothEdges:state.smoothEdges, elements:state.elements}; }
+  function loadDocIntoEditor(doc){
+    state.width = doc.width; state.height = doc.height; state.bg = doc.bg || '#000000';
+    state.smoothEdges = doc.smoothEdges !== false;
+    state.elements = (doc.elements||[]).map(roundElementCoords);
+    state.nextId = state.elements.length ? Math.max(...state.elements.map(e=>e.id||0))+1 : 1;
+    const gids = state.elements.map(e=>e.groupId).filter(g=>typeof g==='number');
+    state.nextGroupId = gids.length ? Math.max(...gids)+1 : 1;
+    state.bgImage = null; state.currentTemplateBaseName = '';
+    document.getElementById('cWidth').value = state.width; document.getElementById('cHeight').value = state.height;
+    document.getElementById('cBg').value = state.bg; document.getElementById('smoothEdges').checked = state.smoothEdges;
+    document.getElementById('templateSaveBox').style.display = 'none';
+    selectOnly(null); refreshList(); refreshProps(); render();
+  }
+  async function openFieldInEditor(r, m, l, f){
+    const base = m.data.files[fieldKey(l.id, f.id)];
+    let doc = base ? await wsReadJSON(`models/${r.id}/${m.id}/${base}.json`) : null;
+    if(!doc) doc = {width:f.w, height:f.h, bg:'#000000', smoothEdges:true, elements:[]};
+    doc.width = f.w; doc.height = f.h; // the layout field decides the size
+    fieldCtx = {r, m, l, f};
+    loadDocIntoEditor(doc);
+    fieldCtx.saved = JSON.stringify(editorDoc());
+    setFieldMode(true);
+    closeProj();
+    fitToWindow();
+  }
+  function setFieldMode(on){
+    const bar = document.getElementById('fieldBar');
+    bar.style.display = on ? 'flex' : 'none';
+    ['cWidth','cHeight','applyCanvas','btnNewCanvas','btnLoad'].forEach(id=>document.getElementById(id).disabled = on);
+    if(on){
+      const {r,m,l,f} = fieldCtx;
+      bar.querySelector('#fieldBarText').textContent = pt('field_bar',{radio:r.data.name, model:m.data.name, field:fieldLabel(f, l.fields.indexOf(f)), w:f.w, h:f.h});
+      bar.querySelector('[data-a="save"]').textContent = pt('save_model');
+      bar.querySelector('[data-a="tpl"]').textContent = pt('save_tpl');
+      bar.querySelector('[data-a="back"]').textContent = pt('back_proj');
+    }
+  }
+  document.getElementById('fieldBar').addEventListener('click', async e=>{
+    const a = e.target.dataset && e.target.dataset.a; if(!a || !fieldCtx) return;
+    const {r,m,l,f} = fieldCtx;
+    if(a==='save'){
+      const doc = JSON.parse(JSON.stringify(editorDoc()));
+      doc.width = f.w; doc.height = f.h;
+      const prev = await wsReadJSON(`models/${r.id}/${m.id}/${m.data.files[fieldKey(l.id,f.id)]}.json`);
+      if(prev && prev.template) doc.template = prev.template;
+      const base = await writeFieldFiles(r, m, l, f, doc);
+      fieldCtx.saved = JSON.stringify(editorDoc());
+      toast(pt('saved',{name:base+'.bmp'}));
+    }
+    if(a==='tpl'){
+      const name = prompt(pt('prompt_tpl'), slugify(f.name||'vorlage').replace(/_/g,'')+state.width+'x'+state.height);
+      if(!name) return;
+      const clean = name.replace(/[\\/:*?"<>|]/g,'_');
+      await wsWriteJSON(`templates/${clean}.json`, {width:state.width, height:state.height, bg:state.bg, smoothEdges:state.smoothEdges, elements:state.elements});
+      const base = document.createElement('canvas'); base.width = state.width; base.height = state.height;
+      const bc = base.getContext('2d'); bc.fillStyle = state.bg; bc.fillRect(0,0,base.width,base.height);
+      await wsWrite(`templates/${clean}.png`, await new Promise(res=>base.toBlob(res,'image/png')));
+      await loadTemplates(); P.thumbs.delete('templates/'+clean);
+      toast(pt('tpl_saved',{name:clean}));
+    }
+    if(a==='back'){
+      if(JSON.stringify(editorDoc())!==fieldCtx.saved && !confirm(pt('confirm_discard'))) return;
+      fieldCtx = null; setFieldMode(false); openProj();
+    }
+  });
+
+  // keep the new UI in the chosen language
+  const _setLang = setLang;
+  setLang = function(lang){ _setLang(lang); document.getElementById('btnProj').textContent = pt('open_btn'); if(fieldCtx) setFieldMode(true); if(projEl.style.display==='flex') renderProj(); };
+  document.getElementById('btnProj').textContent = pt('open_btn');
+  window.__proj = { WS, P, loadAll, parseLua, layoutToLua, readZip, makeZip, crc32 };
 
   applyI18n();
   render();
