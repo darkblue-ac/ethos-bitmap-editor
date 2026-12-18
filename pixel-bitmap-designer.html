@@ -2043,11 +2043,27 @@
   let _memTimer = null;
   function persistMem(){
     clearTimeout(_memTimer);
-    _memTimer = setTimeout(()=>{ if(WS.kind==='mem') idbSet('mem', [...WS.mem.entries()]); }, 300);
+    _memTimer = setTimeout(async ()=>{
+      if(WS.kind!=='mem') return;
+      // stored as plain bytes: Safari does not reliably keep Blobs in IndexedDB
+      const out = [];
+      for(const [k,b] of WS.mem.entries()){
+        try{ out.push([k, {type:b.type||'', buf: await b.arrayBuffer()}]); }catch(e){ console.warn('Datei nicht lesbar', k, e); }
+      }
+      idbSet('mem', out);
+    }, 300);
+  }
+  function memBlob(v){
+    if(v instanceof Blob) return v;
+    if(v && v.buf) return new Blob([v.buf], {type:v.type||''});
+    return null;
   }
   async function useMem(){
     WS.kind = 'mem'; WS.root = null; WS.name = '';
-    if(!WS.mem){ const saved = await idbGet('mem'); WS.mem = new Map(Array.isArray(saved) ? saved : []); }
+    if(!WS.mem){
+      const saved = await idbGet('mem');
+      WS.mem = new Map((Array.isArray(saved) ? saved : []).map(([k,v])=>[k, memBlob(v)]).filter(([k,v])=>v));
+    }
     idbSet('mode', 'mem');
   }
   // reading a whole folder works in every browser (read-only): copy it into the browser workspace
@@ -2058,7 +2074,9 @@
       const rel = f.webkitRelativePath || f.name;
       const m = rel.match(/(?:^|\/)((?:templates|radios|models)\/.+)$/);
       if(!m || /(^|\/)\./.test(m[1])) continue;
-      WS.mem.set(m[1], f.slice(0, f.size, f.type)); n++;
+      // copy the bytes now: Safari's File objects from a folder input may not be readable later
+      try{ WS.mem.set(m[1], new Blob([await f.arrayBuffer()], {type:f.type||''})); n++; }
+      catch(e){ console.warn('Datei nicht lesbar', rel, e); }
     }
     persistMem();
     return n;
@@ -2222,13 +2240,22 @@
     await loadTemplates();
   }
   async function loadTemplates(){
-    P.templates = [];
-    for(const e of await wsList('templates')){
-      if(e.kind!=='file' || !/\.json$/i.test(e.name)) continue;
-      const doc = await wsReadJSON('templates/'+e.name);
-      if(doc && doc.width && doc.height && Array.isArray(doc.elements)) P.templates.push({name:e.name.replace(/\.json$/i,''), doc});
-    }
-    P.templates.sort((a,b)=>a.name.localeCompare(b.name));
+    // build the new list first and keep a template whose file cannot be read right now,
+    // so the list never ends up empty halfway through
+    const prev = new Map((P.templates||[]).map(t=>[t.name, t]));
+    const list = [];
+    try{
+      for(const e of await wsList('templates')){
+        if(e.kind!=='file' || !/\.json$/i.test(e.name)) continue;
+        const name = e.name.replace(/\.json$/i,'');
+        let doc = null;
+        try{ doc = await wsReadJSON('templates/'+e.name); }catch(err){ console.warn('Vorlage nicht lesbar', e.name, err); }
+        if(doc && doc.width && doc.height && Array.isArray(doc.elements)) list.push({name, doc});
+        else if(prev.has(name)) list.push(prev.get(name));
+      }
+    }catch(err){ console.warn('Vorlagen nicht lesbar', err); if(!list.length) list.push(...prev.values()); }
+    list.sort((a,b)=>a.name.localeCompare(b.name));
+    P.templates = list;
     renderWsTemplates();
   }
 
