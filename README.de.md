@@ -35,6 +35,8 @@ Bei Mehrfachauswahl (zwei oder mehr Elemente) wechselt das Panel in den Mehrfach
 
 Die üblichen Tastenkürzel funktionieren ebenfalls: Strg/Cmd+C/X/V zum Kopieren/Ausschneiden/Einfügen, Entf/Rücktaste zum Löschen, Pfeiltasten zum Verschieben.
 
+**Rückgängig/Wiederholen**: Cmd/Strg+Z macht den letzten Schritt rückgängig, Cmd/Strg+Shift+Z (oder Strg+Y) stellt ihn wieder her; dazu gibt es die Buttons ↶ und ↷ oben. Beim Öffnen einer Vorlage oder eines Modellfelds beginnt der Verlauf neu.
+
 ## Vorlagen (Templates)
 
 Die Idee hinter Templates: einmal über einem Referenzbild zeichnen (z. B. ein Screenshot des Widgets oder eines bestimmten Bedienelement-Clusters) und dieses Layout später für ähnliche Bilder wiederverwenden.
@@ -49,6 +51,40 @@ Zwei Speicherwege, je nach Browser-Unterstützung:
 - Andere Browser erhalten nur Lesezugriff über eine Ordnerauswahl; hier löst Speichern einen normalen Datei-Download aus, den man die `.json` manuell in den Vorlagenordner legen muss ("Dein Browser erlaubt nur Lesezugriff auf Ordner…").
 
 Templates speichern nur die Vektor-Elemente (Formen/Texte), nicht das Referenzbild selbst — das Bild bleibt eine separate Datei, sodass sich dieselbe Layout-Logik über verschiedene Referenzbilder hinweg wiederverwenden lässt.
+
+## Funken & Modelle
+
+Die App startet mit **Funken & Modelle** (zurück dorthin über den Button oben links). Dort verwaltest du alle Bilder pro Funke und Modell in einem Arbeitsordner:
+
+```
+EthosBitmaps/
+├─ pixel-bitmap-designer.html
+├─ templates/        Vorlagen (<Name>.json + Grundbild)
+├─ radios/           eine JSON pro Funke: Bildschirme und Layouts
+└─ models/<Funke>/<Modell>/
+     model.json      welches Layout, welches Feld welche Datei hat
+     <feld>.json     bearbeitbares Projekt
+     <feld>.bmp      fertige RGB565-Bitmap für die Funke
+```
+
+- **Arbeitsordner wählen** (Chrome/Edge): Alles wird direkt in den Ordner geschrieben. Der Browser merkt sich den Ordner.
+- **Desktop-App (Mac und Windows, empfohlen)**: `desktop/` verpackt dieselbe HTML mit Electron. Beim ersten Start wählst du den Arbeitsordner oder legst „EthosBitmaps“ in Dokumente an (mit Standard-Vorlagen und Beispiel-Funken). Alles wird direkt gespeichert, die App merkt sich den Ordner. GitHub baut bei jeder Änderung eine `.dmg` (Mac) und eine `.exe` (Windows) unter *Actions › Desktop-Apps*. Die Apps sind nicht signiert: beim ersten Start „Dennoch öffnen“ (Mac, Systemeinstellungen › Datenschutz & Sicherheit) bzw. „Weitere Informationen › Trotzdem ausführen“ (Windows). Lokal: `cd desktop && npm install && npm start`.
+- **Mac-App (empfohlen für Safari)**: `mac/Ethos Bitmap Editor.app` neben die HTML in den Arbeitsordner legen und doppelklicken. Die App startet einen kleinen Server nur auf diesem Mac (127.0.0.1, mit dem vorinstallierten Perl) und öffnet den Editor im Standardbrowser. Jede Änderung wird sofort im Ordner gespeichert, ohne ZIP. Etwa 15 Minuten nach dem Schließen des Tabs beendet sich die App von selbst. Beim ersten Start blockt macOS die nicht signierte App: Systemeinstellungen › Datenschutz & Sicherheit › „Dennoch öffnen“.
+- **Safari/Firefox** können nicht in Ordner schreiben. Dort liest **Ordner einlesen…** den Arbeitsordner in den Browser ein. Der Stand bleibt im Browser gespeichert (auch nach Neuladen). Mit **Alles als ZIP sichern** kommen templates/, radios/ und models/ zurück auf die Platte; **ZIP laden** liest so eine Sicherung wieder ein. Erneutes Einlesen oder ZIP laden ersetzt den Browser-Stand komplett. Oben im Editor steht, wie viele Änderungen noch nicht auf der Platte sind; **Auf Platte sichern (ZIP)** lädt dann den ganzen Stand herunter. Vorlagen lassen sich im Editor über **Löschen** entfernen.
+- **Funken**: Name, Bildschirme (z. B. Hauptdisplay 800×480 und Top-Display 320×240) und beliebig viele **Layouts** pro Bildschirm. **Beispiele anlegen** legt Tandem XE (11Lay, Top) und X-Lite R2 (XLITE) an.
+- **Layout-Editor**: Felder ziehen und an den Griffen in der Größe ändern (Raster 1/2/5/10 px), x/y/w/h eintippen, Name und Typ (Bild oder anderes Widget) setzen, Reihenfolge ändern, duplizieren, spiegeln. Systemleiste, Fußleiste, der original freie Bereich (0,95 · 800×316) und der überlagerte Bereich (0,58 · 800×365) sind eingezeichnet. Die Prüfung meldet Überlappungen und Felder, die in Kopf- oder Fußleiste ragen.
+- **Lua**: `system.registerLayout` einfügen (auskommentierte Zeilen werden ignoriert, ein Kommentar hinter dem Feld wird zum Namen) oder das Layout als `.lua` ausgeben.
+- **Modelle**: pro Bildschirm ein Layout wählen und ein **Kürzel** vergeben (z. B. `actros`). Jedes Feld hat einen **Kurznamen** (z. B. `lu` für „links unten“), beide lassen sich ändern. Ein Bildfeld anklicken, rechts eine passende Vorlage wählen (gleiche Größe) oder leer anlegen, dann **Bearbeiten**. Im Editor speichert **Im Modell speichern** JSON und BMP. Feldnamen lassen sich auch hier überschreiben.
+- **Editor mit Arbeitsordner**: Ist ein Arbeitsordner offen, dient der Editor nur noch zum Gestalten (Vorlagen und Modellfelder). „Projekt speichern/laden“ und der Einzel-Export sind dann ausgeblendet; ein einzelnes Bild lädt man im Modell über **Nur dieses Bild herunterladen**.
+- **Vorlagen im Editor**: Sobald der Arbeitsordner offen ist, zeigt die linke Spalte alle Vorlagen mit Vorschau. Ein Klick öffnet die Vorlage zum Bearbeiten (**Vorlage speichern**, **Als Kopie speichern…**, **Umbenennen…**). Umbenennen ändert die Dateien in `templates/` und die Verweise in den Modellen. **+ Neue Vorlage** legt eine leere Vorlage in beliebiger Größe an. Beim Bearbeiten eines Modellfelds setzt ein Klick auf eine Vorlage deren Gestaltung ins Feld.
+- **ZIP für die SD-Karte** (pro Modell oder alle Modelle einer Funke): Der Inhalt wird 1:1 auf die SD-Karte der Funke kopiert:
+
+```
+bitmaps/BmpPro/<kürzel>_<kurzname>.bmp   z. B. actros_lu.bmp, vom BmpPro-Widget direkt auswählbar
+scripts/Lay<Key>/main.lua                je Layout ein Ordner, z. B. Key XLITE -> scripts/LayXLITE/main.lua
+```
+
+  Der Lua-Ordner heißt wie der Layout-Key mit „Lay“ davor und ist damit bei allen Funken mit gleichem Key gleich. Der Bildordner lässt sich pro Funke ändern (Standard `bitmaps/BmpPro`). Kurze Namen sparen Platz im Speicher des BmpPro-Widgets.
 
 ## Projekt speichern/laden
 

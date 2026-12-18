@@ -35,6 +35,8 @@ With two or more elements selected, the panel switches to multi-selection mode, 
 
 Standard shortcuts also work: Ctrl/Cmd+C/X/V to copy/cut/paste, Delete/Backspace to remove, arrow keys to nudge.
 
+**Undo/redo**: Cmd/Ctrl+Z undoes the last step, Cmd/Ctrl+Shift+Z (or Ctrl+Y) redoes it; the ↶ and ↷ buttons at the top do the same. Opening a template or a model field starts a fresh history.
+
 ## Templates
 
 The idea behind templates is to draw once on top of a reference image (e.g. a screenshot of the widget or a specific control cluster) and reuse that layout for similar images later.
@@ -49,6 +51,40 @@ Two save paths, depending on browser support:
 - Other browsers only get read access via a folder picker; in that case saving triggers a normal file download, and you manually drop the `.json` into the templates folder yourself ("Your browser only allows read access to folders…").
 
 Templates only store the vector elements (shapes/text), not the reference image itself — the image stays a separate file you provide, so the same layout logic can be reused across different reference pictures.
+
+## Radios & models
+
+The app starts in **Radios & models** (get back there with the button at the top left). It keeps every image per radio and model in one working folder:
+
+```
+EthosBitmaps/
+├─ pixel-bitmap-designer.html
+├─ templates/        templates (<name>.json + base image)
+├─ radios/           one JSON per radio: screens and layouts
+└─ models/<radio>/<model>/
+     model.json      which layout, which field uses which file
+     <field>.json    editable project
+     <field>.bmp     finished RGB565 bitmap for the radio
+```
+
+- **Choose working folder** (Chrome/Edge): everything is written straight into the folder. The browser remembers it.
+- **Desktop app (Mac and Windows, recommended)**: `desktop/` packages the same HTML with Electron. On first start you choose the working folder or create “EthosBitmaps” in Documents (with standard templates and example radios). Everything is saved directly, the app remembers the folder. GitHub builds a `.dmg` (Mac) and an `.exe` (Windows) on every change under *Actions › Desktop-Apps*. The apps are unsigned: on first start “Open Anyway” (Mac, System Settings › Privacy & Security) or “More info › Run anyway” (Windows). Locally: `cd desktop && npm install && npm start`.
+- **Mac app (recommended for Safari)**: put `mac/Ethos Bitmap Editor.app` next to the HTML in the working folder and double-click it. It starts a small server on this Mac only (127.0.0.1, using the preinstalled Perl) and opens the editor in the default browser. Every change is saved straight into the folder, no ZIP. About 15 minutes after the tab is closed the app quits by itself. On first launch macOS blocks the unsigned app: System Settings › Privacy & Security › “Open Anyway”.
+- **Safari/Firefox** cannot write into folders. There, **Read folder…** copies the working folder into the browser. Everything stays saved in the browser (also after reloading). **Back up everything as ZIP** brings templates/, radios/ and models/ back to disk; **Load ZIP** reads such a backup again. Reading a folder or loading a ZIP again replaces the browser state completely. The editor shows how many changes are not on disk yet; **Save to disk (ZIP)** then downloads everything. Templates can be removed in the editor with **Delete**.
+- **Radios**: name, screens (e.g. main display 800×480 and top display 320×240) and any number of **layouts** per screen. **Add examples** creates Tandem XE (11Lay, Top) and X-Lite R2 (XLITE).
+- **Layout editor**: drag fields and resize them by their handles (grid 1/2/5/10 px), type x/y/w/h, set name and type (image or other widget), reorder, duplicate, mirror. System bar, footer, the original free area (0,95 · 800×316) and the overlaid area (0,58 · 800×365) are drawn in. The check reports overlaps and fields reaching into the header or footer.
+- **Lua**: paste `system.registerLayout` (commented-out lines are ignored, a comment after a field becomes its name) or export the layout as `.lua`.
+- **Models**: pick a layout per screen and set a **short code** (e.g. `actros`). Every field has a **short name** (e.g. `lu` for "links unten"); both can be changed. Click an image field, choose a matching template on the right (same size) or create an empty one, then **Edit**. In the editor, **Save to model** writes JSON and BMP. Field names can be overwritten here too.
+- **Editor with a working folder**: with a working folder open, the editor is only for designing (templates and model fields). “Save/Load project” and the single export are hidden then; a single image is downloaded in the model via **Download this image only**.
+- **Templates in the editor**: once the working folder is open, the left column lists all templates with previews. A click opens a template for editing (**Save template**, **Save as copy…**, **Rename…**). Renaming changes the files in `templates/` and the references in the models. **+ New template** creates an empty template of any size. While editing a model field, clicking a template puts its design into the field.
+- **ZIP for the SD card** (one model or all models of a radio): copy its contents 1:1 onto the radio's SD card:
+
+```
+bitmaps/BmpPro/<code>_<short>.bmp   e.g. actros_lu.bmp, selectable in the BmpPro widget
+scripts/Lay<key>/main.lua           one folder per layout, e.g. key XLITE -> scripts/LayXLITE/main.lua
+```
+
+  The Lua folder is the layout key with “Lay” in front, so it is the same on every radio using that key. The image folder can be changed per radio (default `bitmaps/BmpPro`). Short names save space in the BmpPro widget's storage.
 
 ## Save / Load project
 

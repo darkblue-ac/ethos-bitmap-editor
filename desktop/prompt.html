@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Ethos Bitmap Editor</title>
+<style>
+  body{margin:0;padding:16px 18px;background:#1e1f24;color:#e8e8ea;font:14px -apple-system,Segoe UI,Arial,sans-serif;}
+  #m{margin-bottom:10px;white-space:pre-wrap;}
+  input{width:100%;box-sizing:border-box;padding:7px 8px;background:#2a2c33;color:#fff;border:1px solid #444;border-radius:6px;font-size:14px;}
+  .b{display:flex;justify-content:flex-end;gap:8px;margin-top:14px;}
+  button{padding:6px 16px;border-radius:6px;border:1px solid #444;background:#2a2c33;color:#eee;font-size:13px;}
+  button.ok{background:#4fb3ff;color:#000;border-color:#4fb3ff;}
+</style></head>
+<body><div id="m"></div><input id="v"><div class="b"><button id="c">Abbrechen</button><button id="o" class="ok">OK</button></div>
+<script>
+  const q = new URLSearchParams(location.search);
+  document.getElementById('m').textContent = q.get('m') || '';
+  const v = document.getElementById('v'); v.value = q.get('d') || ''; v.focus(); v.select();
+  document.getElementById('o').onclick = () => window.ebPrompt.answer(v.value);
+  document.getElementById('c').onclick = () => window.ebPrompt.answer(null);
+  addEventListener('keydown', e => { if (e.key === 'Enter') window.ebPrompt.answer(v.value); if (e.key === 'Escape') window.ebPrompt.answer(null); });
+</script></body></html>
