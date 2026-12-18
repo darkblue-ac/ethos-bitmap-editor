@@ -1863,6 +1863,7 @@
   const PT = {
     de: {
       open_btn: 'Funken & Modelle…', title: 'Funken & Modelle', back_editor: 'Zum Editor',
+      ws_srv: 'Ordner {name}: wird direkt gespeichert (Mac-App)', srv_fail: 'Speichern fehlgeschlagen: {path}. Läuft die Mac-App noch?',
       ws_none: 'Kein Arbeitsordner gewählt', ws_mem: 'Im Browser (nicht auf der Platte, per ZIP sichern)',
       pick_folder: 'Arbeitsordner wählen…', reopen: 'Zuletzt: {name} öffnen', use_mem: 'Im Browser arbeiten',
       zip_save: 'Alles als ZIP sichern', zip_load: 'ZIP laden…', import_tpl: 'Vorlagen importieren…',
@@ -1914,6 +1915,7 @@
     },
     en: {
       open_btn: 'Radios & models…', title: 'Radios & models', back_editor: 'To the editor',
+      ws_srv: 'Folder {name}: saved directly (Mac app)', srv_fail: 'Saving failed: {path}. Is the Mac app still running?',
       ws_none: 'No working folder', ws_mem: 'In the browser (not on disk, back up as ZIP)',
       pick_folder: 'Choose working folder…', reopen: 'Reopen: {name}', use_mem: 'Work in the browser',
       zip_save: 'Back up everything as ZIP', zip_load: 'Load ZIP…', import_tpl: 'Import templates…',
@@ -1979,6 +1981,15 @@
   // ---------- storage: File System Access folder or in-memory ----------
   const WS = { kind:null, root:null, mem:null, name:'' };
   function splitPath(p){ const parts = p.split('/').filter(Boolean); return {dir:parts.slice(0,-1), name:parts[parts.length-1]}; }
+  // "srv": started by the Mac app (EthosBitmapEditor.app), a small local server writes straight into the folder.
+  // This is how Safari can save without a folder picker.
+  const SRV = location.protocol.startsWith('http') ? location.origin : null;
+  function srvUrl(path, extra){ return `${SRV}/api/file?path=${encodeURIComponent(path)}${extra||''}`; }
+  async function srvCheck(){
+    if(!SRV) return null;
+    try{ const r = await fetch(SRV+'/api/ping', {cache:'no-store'}); if(!r.ok) return null; const j = await r.json(); return j && j.app==='ethosbitmaps' ? j : null; }
+    catch(e){ return null; }
+  }
   async function fsaDir(segs, create){ let d = WS.root; for(const s of segs) d = await d.getDirectoryHandle(s, {create}); return d; }
   async function wsList(dir){
     const pre = dir ? dir.replace(/\/?$/,'/') : '';
@@ -1991,6 +2002,10 @@
       }
       return [...out].map(([name,kind])=>({name,kind}));
     }
+    if(WS.kind==='srv'){
+      try{ const r = await fetch(`${SRV}/api/list?dir=${encodeURIComponent(dir||'')}`, {cache:'no-store'}); return r.ok ? await r.json() : []; }
+      catch(e){ return []; }
+    }
     try{
       const d = await fsaDir(dir.split('/').filter(Boolean), false);
       const out = [];
@@ -2000,6 +2015,9 @@
   }
   async function wsRead(path){
     if(WS.kind==='mem') return WS.mem.get(path) || null;
+    if(WS.kind==='srv'){
+      try{ const r = await fetch(srvUrl(path), {cache:'no-store'}); return r.ok ? await r.blob() : null; }catch(e){ return null; }
+    }
     try{ const {dir,name} = splitPath(path); const d = await fsaDir(dir,false); return await (await d.getFileHandle(name)).getFile(); }
     catch(e){ return null; }
   }
@@ -2010,6 +2028,11 @@
   async function wsWrite(path, data){
     const blob = data instanceof Blob ? data : new Blob([data], {type: typeof data==='string' ? 'application/json' : 'application/octet-stream'});
     if(WS.kind==='mem'){ WS.mem.set(path, blob); memTouched(); persistMem(); return; }
+    if(WS.kind==='srv'){
+      const r = await fetch(srvUrl(path), {method:'PUT', body:blob});
+      if(!r.ok){ const msg = pt('srv_fail',{path}); toast(msg); throw new Error(msg); }
+      return;
+    }
     const {dir,name} = splitPath(path);
     const d = await fsaDir(dir, true);
     const w = await (await d.getFileHandle(name, {create:true})).createWritable();
@@ -2021,6 +2044,10 @@
       if(recursive){ const pre = path.replace(/\/?$/,'/'); [...WS.mem.keys()].forEach(k=>{ if(k.startsWith(pre)) WS.mem.delete(k); }); }
       else WS.mem.delete(path);
       memTouched(); persistMem(); return;
+    }
+    if(WS.kind==='srv'){
+      try{ await fetch(srvUrl(path, recursive?'&recursive=1':''), {method:'DELETE'}); }catch(e){ console.warn('Löschen fehlgeschlagen', path, e); }
+      return;
     }
     try{ const {dir,name} = splitPath(path); const d = await fsaDir(dir,false); await d.removeEntry(name, {recursive:!!recursive}); }
     catch(e){ console.warn('Löschen fehlgeschlagen', path, e); }
@@ -2299,6 +2326,16 @@
   async function openProj(){
     projEl.style.display = 'flex';
     if(!WS.kind){
+      const info = await srvCheck();
+      if(info){
+        WS.kind = 'srv'; WS.name = info.name || ''; WS.root = null; WS.mem = null;
+        await loadAll(); renderProj();
+        // tell the app the page is still open; it stops by itself some time after the last tab is closed
+        setInterval(()=>{ fetch(SRV+'/api/ping', {cache:'no-store'}).catch(()=>{}); }, 30000);
+        return;
+      }
+    }
+    if(!WS.kind){
       const mode = await idbGet('mode'), saved = await idbGet('mem');
       if((mode==='mem' || !supportsFSA) && Array.isArray(saved) && saved.length){ await useMem(); await loadAll(); }
     }
@@ -2312,11 +2349,12 @@
   }
   function renderProjTop(){
     const top = document.getElementById('projTop');
-    const wsText = WS.kind==='fsa' ? '📁 '+esc(WS.name) : WS.kind==='mem' ? pt('ws_mem') : pt('ws_none');
+    const wsText = WS.kind==='srv' ? '💻 '+esc(pt('ws_srv',{name:WS.name})) : WS.kind==='fsa' ? '📁 '+esc(WS.name) : WS.kind==='mem' ? pt('ws_mem') : pt('ws_none');
+    const srv = WS.kind==='srv';
     top.innerHTML = `<b style="font-size:15px">${pt('title')}</b><span class="small" style="color:#bbb">${wsText}</span><span id="projMemState" class="small" style="color:#ffcf7a"></span><span style="flex:1"></span>
-      ${supportsFSA?`<button data-a="pick">${pt('pick_folder')}</button><span id="projReopen"></span>`:''}
-      <button data-a="readdir">${pt('read_folder')}</button>
-      <button data-a="mem">${pt('use_mem')}</button>
+      ${supportsFSA&&!srv?`<button data-a="pick">${pt('pick_folder')}</button><span id="projReopen"></span>`:''}
+      ${srv?'':`<button data-a="readdir">${pt('read_folder')}</button>
+      <button data-a="mem">${pt('use_mem')}</button>`}
       <button data-a="import">${pt('import_tpl')}</button>
       <button data-a="zipsave">${pt('zip_save')}</button><button data-a="zipload">${pt('zip_load')}</button>
       <button data-a="close" class="active">${pt('back_editor')}</button>`;
@@ -3008,8 +3046,13 @@
       else renderWsTemplates();
     }
   });
-  document.getElementById('fieldBar').addEventListener('click', async e=>{
+  // bar actions run one after another: a click while saving waits, so it acts on the current template
+  let barQueue = Promise.resolve();
+  document.getElementById('fieldBar').addEventListener('click', e=>{
     const a = e.target.dataset && e.target.dataset.a; if(!a) return;
+    barQueue = barQueue.then(()=>fieldBarAction(a)).catch(err=>console.warn(err));
+  });
+  async function fieldBarAction(a){
     if(fieldCtx){
       const {r,m,l,f} = fieldCtx;
       if(a==='save'){
@@ -3043,7 +3086,7 @@
       if(isDirty() && !confirm(pt('confirm_discard'))) return;
       fieldCtx = null; tplCtx = null; updateBar(); openProj();
     }
-  });
+  }
 
   // keep the new UI in the chosen language
   const _setLang = setLang;

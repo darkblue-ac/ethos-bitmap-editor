@@ -1,0 +1,41 @@
+#!/bin/bash
+# Ethos Bitmap Editor - starts the small local server for the working folder
+# (the folder this app lies in) and opens the editor in the default browser.
+PORT=37865
+URL="http://127.0.0.1:$PORT/"
+APP="$(cd "$(dirname "$0")/../.." && pwd)"
+RES="$APP/Contents/Resources"
+CONF="$HOME/Library/Application Support/EthosBitmapEditor"
+mkdir -p "$CONF"
+
+# already running? then just open the page
+if /usr/bin/curl -s -m 1 "${URL}api/ping" | grep -q ethosbitmaps; then
+  open "$URL"; exit 0
+fi
+
+is_ws() { [ -f "$1/pixel-bitmap-designer.html" ] || [ -d "$1/templates" ] || [ -d "$1/radios" ]; }
+
+DIR="$(dirname "$APP")"
+# macOS may start a downloaded app from a hidden copy ("App Translocation"); then ask for the folder
+if [[ "$APP" == */AppTranslocation/* ]] || ! is_ws "$DIR"; then
+  DIR="$(cat "$CONF/folder" 2>/dev/null)"
+  if [ -z "$DIR" ] || ! [ -d "$DIR" ]; then
+    DIR="$(/usr/bin/osascript -e 'POSIX path of (choose folder with prompt "Arbeitsordner für den Ethos Bitmap Editor wählen (mit templates, radios, models):")' 2>/dev/null)"
+    [ -z "$DIR" ] && exit 0
+  fi
+fi
+DIR="${DIR%/}"
+echo "$DIR" > "$CONF/folder"
+
+/usr/bin/perl "$RES/server.pl" "$DIR" "$PORT" "$RES/pixel-bitmap-designer.html" >"$CONF/server.log" 2>&1 &
+PID=$!
+for i in 1 2 3 4 5 6 7 8 9 10; do
+  /usr/bin/curl -s -m 1 "${URL}api/ping" | grep -q ethosbitmaps && break
+  sleep 0.3
+done
+if ! kill -0 $PID 2>/dev/null; then
+  /usr/bin/osascript -e "display alert \"Ethos Bitmap Editor\" message \"Der Server konnte nicht starten. Details: $CONF/server.log\""
+  exit 1
+fi
+open "$URL"
+wait $PID
