@@ -25,7 +25,7 @@ The toolbar offers six tools:
 - **Circle** and **Rectangle** — drag to draw; both support **Fill shape (using fill color below)** with separate **Border color** / **Fill color**.
 - **Text** — click to place a text box. Properties include **Text content**, **Font size**, **Font family**, **Alignment**, **bold**, 90°-step rotation ("Rotate 90°"), and **Vertical (stacked letters)** mode for labels that read top-to-bottom.
 
-Every element has a live **Properties** panel on the right (position, size, color, stroke width, etc.), editable by typing or via the small color swatches — a fixed palette matched to colors already verified in the reference bitmaps, so exports stay within safe RGB565 values.
+Every element has a live **Properties** panel on the right (position, size, color, stroke width, etc.), editable by typing or via the small color swatches — a fixed palette of strong colors: black, white (switch), green #00f900 (button), yellow #ffef00, orange #ff9300 (proportional) and blue #0096ff. All of them stay strong in RGB565.
 
 With two or more elements selected, the panel switches to multi-selection mode, offering:
 
@@ -34,6 +34,8 @@ With two or more elements selected, the panel switches to multi-selection mode, 
 - **Duplicate all** and **Delete all** for the whole selection at once.
 
 Standard shortcuts also work: Ctrl/Cmd+C/X/V to copy/cut/paste, Delete/Backspace to remove, arrow keys to nudge.
+
+**Mirror**: ⇋ mirrors left/right, ⇵ top/bottom, always at the image center; it affects the selection, or everything when nothing is selected. Texts stay readable.
 
 **Undo/redo**: Cmd/Ctrl+Z undoes the last step, Cmd/Ctrl+Shift+Z (or Ctrl+Y) redoes it; the ↶ and ↷ buttons at the top do the same. Opening a template or a model field starts a fresh history.
 
@@ -68,7 +70,7 @@ EthosBitmaps/
 ```
 
 - **Choose working folder** (Chrome/Edge): everything is written straight into the folder. The browser remembers it.
-- **Desktop app (Mac and Windows, recommended)**: `desktop/` packages the same HTML with Electron. On first start you choose the working folder or create “EthosBitmaps” in Documents (with standard templates and example radios). Everything is saved directly, the app remembers the folder. GitHub builds a `.dmg` (Mac) and an `.exe` (Windows) on every change under *Actions › Desktop-Apps*. The apps are unsigned: on first start “Open Anyway” (Mac, System Settings › Privacy & Security) or “More info › Run anyway” (Windows). Locally: `cd desktop && npm install && npm start`.
+- **Desktop app (Mac and Windows, recommended)**: `desktop/` packages the same HTML with Electron. On first start you choose the working folder or create “EthosBitmaps” in Documents (for an empty folder it asks whether to add the standard templates and example radios). Everything is saved directly, the app remembers the folder. GitHub builds a `.dmg` (Mac) and an `.exe` (Windows) on every change under *Actions › Desktop-Apps*. The apps are unsigned: on first start “Open Anyway” (Mac, System Settings › Privacy & Security) or “More info › Run anyway” (Windows). Locally: `cd desktop && npm install && npm start`.
 - **Mac app (recommended for Safari)**: put `mac/Ethos Bitmap Editor.app` next to the HTML in the working folder and double-click it. It starts a small server on this Mac only (127.0.0.1, using the preinstalled Perl) and opens the editor in the default browser. Every change is saved straight into the folder, no ZIP. About 15 minutes after the tab is closed the app quits by itself. On first launch macOS blocks the unsigned app: System Settings › Privacy & Security › “Open Anyway”.
 - **Safari/Firefox** cannot write into folders. There, **Read folder…** copies the working folder into the browser. Everything stays saved in the browser (also after reloading). **Back up everything as ZIP** brings templates/, radios/ and models/ back to disk; **Load ZIP** reads such a backup again. Reading a folder or loading a ZIP again replaces the browser state completely. The editor shows how many changes are not on disk yet; **Save to disk (ZIP)** then downloads everything. Templates can be removed in the editor with **Delete**.
 - **Radios**: name, screens (e.g. main display 800×480 and top display 320×240) and any number of **layouts** per screen. **Add examples** creates Tandem XE (11Lay, Top) and X-Lite R2 (XLITE).
@@ -76,6 +78,7 @@ EthosBitmaps/
 - **Lua**: paste `system.registerLayout` (commented-out lines are ignored, a comment after a field becomes its name) or export the layout as `.lua`.
 - **Models**: pick a layout per screen and set a **short code** (e.g. `actros`). Every field has a **short name** (e.g. `lu` for "links unten"); both can be changed. Click an image field, choose a matching template on the right (same size) or create an empty one, then **Edit**. In the editor, **Save to model** writes JSON and BMP. Field names can be overwritten here too.
 - **Editor with a working folder**: with a working folder open, the editor is only for designing (templates and model fields). “Save/Load project” and the single export are hidden then; a single image is downloaded in the model via **Download this image only**.
+- **Variants**: several images per model and position, e.g. depending on a switch (BmpPro switches by rule). In the field panel, **+ Variant** creates one, empty, from a template or as a copy of variant 1. Export: `<code>_<short>.bmp`, `<code>_<short>2.bmp`, … A variant name is for overview only.
 - **Templates in the editor**: once the working folder is open, the left column lists all templates with previews. A click opens a template for editing (**Save template**, **Save as copy…**, **Rename…**). Renaming changes the files in `templates/` and the references in the models. **+ New template** creates an empty template of any size. While editing a model field, clicking a template puts its design into the field.
 - **ZIP for the SD card** (one model or all models of a radio): copy its contents 1:1 onto the radio's SD card:
 
