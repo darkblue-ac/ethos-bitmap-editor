@@ -25,7 +25,7 @@ Die Werkzeugleiste bietet sechs Werkzeuge:
 - **Kreis** und **Rechteck** — durch Ziehen zeichnen; beide unterstützen "Fläche füllen (mit Füllfarbe unten)" mit getrennter **Rahmenfarbe** / **Füllfarbe**.
 - **Text** — per Klick platzieren. Eigenschaften umfassen **Textinhalt**, **Schriftgröße**, **Schriftart**, **Ausrichtung**, "fett", Drehung in 90°-Schritten ("Um 90° drehen") und **Hochkant (Buchstaben untereinander)** für Labels, die von oben nach unten gelesen werden.
 
-Jedes Element hat rechts ein Live-**Eigenschaften**-Panel (Position, Größe, Farbe, Strichstärke usw.), das per Eingabe oder über die kleinen Farbfelder bearbeitet wird — eine feste Palette, abgestimmt auf Farben, die bereits in den Referenz-Bitmaps geprüft wurden, damit Exporte innerhalb sicherer RGB565-Werte bleiben.
+Jedes Element hat rechts ein Live-**Eigenschaften**-Panel (Position, Größe, Farbe, Strichstärke usw.), das per Eingabe oder über die kleinen Farbfelder bearbeitet wird — eine feste Palette aus kräftigen Farben: Schwarz, Weiß (Schalter), Grün #00f900 (Taster), Gelb #ffef00, Orange #ff9300 (proportional) und Blau #0096ff. Alle bleiben auch in RGB565 kräftig.
 
 Bei Mehrfachauswahl (zwei oder mehr Elemente) wechselt das Panel in den Mehrfachauswahl-Modus mit:
 

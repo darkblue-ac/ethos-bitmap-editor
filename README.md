@@ -25,7 +25,7 @@ The toolbar offers six tools:
 - **Circle** and **Rectangle** — drag to draw; both support **Fill shape (using fill color below)** with separate **Border color** / **Fill color**.
 - **Text** — click to place a text box. Properties include **Text content**, **Font size**, **Font family**, **Alignment**, **bold**, 90°-step rotation ("Rotate 90°"), and **Vertical (stacked letters)** mode for labels that read top-to-bottom.
 
-Every element has a live **Properties** panel on the right (position, size, color, stroke width, etc.), editable by typing or via the small color swatches — a fixed palette matched to colors already verified in the reference bitmaps, so exports stay within safe RGB565 values.
+Every element has a live **Properties** panel on the right (position, size, color, stroke width, etc.), editable by typing or via the small color swatches — a fixed palette of strong colors: black, white (switch), green #00f900 (button), yellow #ffef00, orange #ff9300 (proportional) and blue #0096ff. All of them stay strong in RGB565.
 
 With two or more elements selected, the panel switches to multi-selection mode, offering:
 

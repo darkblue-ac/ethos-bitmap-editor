@@ -262,9 +262,9 @@
     smoothEdges: true, // true (default) = AA rounded to 565, false = hard edges (no anti-aliasing)
   };
 
-  // Standardfarben: nur Schwarz, Weiß und die 3 exakten Farben aus deinen RGB565-Referenz-BMPs
-  // (Kran_U_Stuetz_1_InOut.bmp / ActrosO.bmp) — jeder Wert ist bereits 565-safe.
-  const PRESET_COLORS = ['#000000','#ffffff','#9cce9c','#9cceff','#ffef00','#ff9300'];
+  // Standardfarben (Stefan, 2026-12-18): nur kräftige Farben, keine blassen mehr.
+  // Grün = Taster, Orange = proportional, Weiß = Schalter, dazu Gelb und ein kräftiges Blau. Alle bleiben in RGB565 kräftig.
+  const PRESET_COLORS = ['#000000','#ffffff','#00f900','#ffef00','#ff9300','#0096ff'];
 
   // ---------- i18n ----------
   const I18N = {
@@ -932,7 +932,7 @@
     } else if(state.tool==='circle'){
       dragging={mode:'create', type:'circle', cx:sx,cy:sy};
     } else if(state.tool==='text'){
-      const el = {type:'text', x:sx, y:sy, text:'Text', fontSize:16, fontFamily:'Arial', align:'left', color:'#9cce9c', bold:false, rotation:0, vertical:false};
+      const el = {type:'text', x:sx, y:sy, text:'Text', fontSize:16, fontFamily:'Arial', align:'left', color:'#ffffff', bold:false, rotation:0, vertical:false};
       addElement(el);
       state.tool='select'; setActiveTool('select');
     }
@@ -1005,16 +1005,16 @@
       let el = null;
       if(d.type==='line'||d.type==='arrow'){
         if(Math.hypot(d.x2-d.x1, d.y2-d.y1) > 1){
-          el = {type:d.type, x1:d.x1,y1:d.y1,x2:d.x2,y2:d.y2, color:'#ffef00', strokeWidth:2};
+          el = {type:d.type, x1:d.x1,y1:d.y1,x2:d.x2,y2:d.y2, color:'#ff9300', strokeWidth:2};
           if(d.type==='arrow') el.arrowSides = 'single';
         }
       } else if(d.type==='rect'){
         if(Math.abs(d.x2-d.x1)>1 && Math.abs(d.y2-d.y1)>1){
-          el = {type:'rect', x1:d.x1,y1:d.y1,x2:d.x2,y2:d.y2, color:'#9cceff', strokeWidth:2, filled:false, fillColor:'#9cceff'};
+          el = {type:'rect', x1:d.x1,y1:d.y1,x2:d.x2,y2:d.y2, color:'#0096ff', strokeWidth:2, filled:false, fillColor:'#0096ff'};
         }
       } else if(d.type==='circle'){
         if(d.r>1){
-          el = {type:'circle', cx:d.cx, cy:d.cy, r:Math.round(d.r), color:'#9cce9c', strokeWidth:2, filled:false, fillColor:'#9cce9c'};
+          el = {type:'circle', cx:d.cx, cy:d.cy, r:Math.round(d.r), color:'#00f900', strokeWidth:2, filled:false, fillColor:'#00f900'};
         }
       }
       if(el){ addElement(el); }
