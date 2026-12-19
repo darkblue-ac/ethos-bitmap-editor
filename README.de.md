@@ -35,6 +35,8 @@ Bei Mehrfachauswahl (zwei oder mehr Elemente) wechselt das Panel in den Mehrfach
 
 Die üblichen Tastenkürzel funktionieren ebenfalls: Strg/Cmd+C/X/V zum Kopieren/Ausschneiden/Einfügen, Entf/Rücktaste zum Löschen, Pfeiltasten zum Verschieben.
 
+**Spiegeln**: ⇋ spiegelt links/rechts, ⇵ oben/unten, immer an der Bildmitte; betroffen ist die Auswahl, ohne Auswahl alles. Texte bleiben lesbar.
+
 **Rückgängig/Wiederholen**: Cmd/Strg+Z macht den letzten Schritt rückgängig, Cmd/Strg+Shift+Z (oder Strg+Y) stellt ihn wieder her; dazu gibt es die Buttons ↶ und ↷ oben. Beim Öffnen einer Vorlage oder eines Modellfelds beginnt der Verlauf neu.
 
 ## Vorlagen (Templates)
@@ -76,6 +78,7 @@ EthosBitmaps/
 - **Lua**: `system.registerLayout` einfügen (auskommentierte Zeilen werden ignoriert, ein Kommentar hinter dem Feld wird zum Namen) oder das Layout als `.lua` ausgeben.
 - **Modelle**: pro Bildschirm ein Layout wählen und ein **Kürzel** vergeben (z. B. `actros`). Jedes Feld hat einen **Kurznamen** (z. B. `lu` für „links unten“), beide lassen sich ändern. Ein Bildfeld anklicken, rechts eine passende Vorlage wählen (gleiche Größe) oder leer anlegen, dann **Bearbeiten**. Im Editor speichert **Im Modell speichern** JSON und BMP. Feldnamen lassen sich auch hier überschreiben.
 - **Editor mit Arbeitsordner**: Ist ein Arbeitsordner offen, dient der Editor nur noch zum Gestalten (Vorlagen und Modellfelder). „Projekt speichern/laden“ und der Einzel-Export sind dann ausgeblendet; ein einzelnes Bild lädt man im Modell über **Nur dieses Bild herunterladen**.
+- **Varianten**: Pro Modell und Position können mehrere Bilder hinterlegt werden, z. B. je nach Schalterstellung (BmpPro schaltet per Regel um). Im Feld rechts **+ Variante** anlegen, leer, aus einer Vorlage oder als Kopie von Variante 1. Export: `<kürzel>_<kurzname>.bmp`, `<kürzel>_<kurzname>2.bmp`, … Ein Name pro Variante dient nur der Übersicht.
 - **Vorlagen im Editor**: Sobald der Arbeitsordner offen ist, zeigt die linke Spalte alle Vorlagen mit Vorschau. Ein Klick öffnet die Vorlage zum Bearbeiten (**Vorlage speichern**, **Als Kopie speichern…**, **Umbenennen…**). Umbenennen ändert die Dateien in `templates/` und die Verweise in den Modellen. **+ Neue Vorlage** legt eine leere Vorlage in beliebiger Größe an. Beim Bearbeiten eines Modellfelds setzt ein Klick auf eine Vorlage deren Gestaltung ins Feld.
 - **ZIP für die SD-Karte** (pro Modell oder alle Modelle einer Funke): Der Inhalt wird 1:1 auf die SD-Karte der Funke kopiert:
 

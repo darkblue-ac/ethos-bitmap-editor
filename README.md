@@ -35,6 +35,8 @@ With two or more elements selected, the panel switches to multi-selection mode, 
 
 Standard shortcuts also work: Ctrl/Cmd+C/X/V to copy/cut/paste, Delete/Backspace to remove, arrow keys to nudge.
 
+**Mirror**: ⇋ mirrors left/right, ⇵ top/bottom, always at the image center; it affects the selection, or everything when nothing is selected. Texts stay readable.
+
 **Undo/redo**: Cmd/Ctrl+Z undoes the last step, Cmd/Ctrl+Shift+Z (or Ctrl+Y) redoes it; the ↶ and ↷ buttons at the top do the same. Opening a template or a model field starts a fresh history.
 
 ## Templates
@@ -76,6 +78,7 @@ EthosBitmaps/
 - **Lua**: paste `system.registerLayout` (commented-out lines are ignored, a comment after a field becomes its name) or export the layout as `.lua`.
 - **Models**: pick a layout per screen and set a **short code** (e.g. `actros`). Every field has a **short name** (e.g. `lu` for "links unten"); both can be changed. Click an image field, choose a matching template on the right (same size) or create an empty one, then **Edit**. In the editor, **Save to model** writes JSON and BMP. Field names can be overwritten here too.
 - **Editor with a working folder**: with a working folder open, the editor is only for designing (templates and model fields). “Save/Load project” and the single export are hidden then; a single image is downloaded in the model via **Download this image only**.
+- **Variants**: several images per model and position, e.g. depending on a switch (BmpPro switches by rule). In the field panel, **+ Variant** creates one, empty, from a template or as a copy of variant 1. Export: `<code>_<short>.bmp`, `<code>_<short>2.bmp`, … A variant name is for overview only.
 - **Templates in the editor**: once the working folder is open, the left column lists all templates with previews. A click opens a template for editing (**Save template**, **Save as copy…**, **Rename…**). Renaming changes the files in `templates/` and the references in the models. **+ New template** creates an empty template of any size. While editing a model field, clicking a template puts its design into the field.
 - **ZIP for the SD card** (one model or all models of a radio): copy its contents 1:1 onto the radio's SD card:
 

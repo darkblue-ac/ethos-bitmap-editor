@@ -83,6 +83,9 @@
   .pt-stagewrap{width:100%;}
   #lStage{margin:0 auto;}
   .pt-viewtgl{display:inline-flex;margin-right:6px;}
+  .pt-vbadge{position:absolute;right:2px;top:2px;background:#ff9300;color:#000;font-size:10px;font-weight:700;border-radius:8px;padding:0 5px;line-height:15px;}
+  .pt-vtabs{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px;}
+  .pt-vtabs button{padding:3px 9px;font-size:12px;}
   .pt-viewtgl button{border-radius:0;}
   .pt-viewtgl button:first-child{border-radius:6px 0 0 6px;}
   .pt-viewtgl button:last-child{border-radius:0 6px 6px 0;}
@@ -193,6 +196,10 @@
         <button id="btnRedo" class="tool" data-i18n-title="redo_title" title="Wiederholen (Cmd/Strg+Shift+Z)" disabled>↷<span class="small" data-i18n="redo_label">Vor</span></button>
       </div>
       <div class="toolgrp">
+        <button id="btnMirrorX" class="tool" data-i18n-title="mirror_x_title" title="Spiegeln links/rechts an der Bildmitte (Auswahl, sonst alles)">⇋<span class="small" data-i18n="mirror_x_label">Spiegeln</span></button>
+        <button id="btnMirrorY" class="tool" data-i18n-title="mirror_y_title" title="Spiegeln oben/unten an der Bildmitte (Auswahl, sonst alles)">⇵<span class="small" data-i18n="mirror_y_label">Kopf</span></button>
+      </div>
+      <div class="toolgrp">
         <button class="tool active" data-tool="select" data-i18n-title="tool_select_title" title="Auswählen">↖<span class="small" data-i18n="tool_select_label">Wähl.</span></button>
         <button class="tool" data-tool="line" data-i18n-title="tool_line_title" title="Linie">╱<span class="small" data-i18n="tool_line_label">Linie</span></button>
         <button class="tool" data-tool="arrow" data-i18n-title="tool_arrow_title" title="Pfeil">➔<span class="small" data-i18n="tool_arrow_label">Pfeil</span></button>
@@ -269,6 +276,7 @@
   // ---------- i18n ----------
   const I18N = {
     de: {
+      mirror_x_title: 'Spiegeln links/rechts an der Bildmitte (Auswahl, sonst alles)', mirror_x_label: 'Spiegeln', mirror_y_title: 'Spiegeln oben/unten an der Bildmitte (Auswahl, sonst alles)', mirror_y_label: 'Kopf',
       undo_title: 'Rückgängig (Cmd/Strg+Z)', undo_label: 'Zurück', redo_title: 'Wiederholen (Cmd/Strg+Shift+Z)', redo_label: 'Vor',
       canvas_h3: 'Leinwand', width_label: 'Breite (px)', height_label: 'Höhe (px)',
       bgcolor_label: 'Hintergrundfarbe', apply_size_btn: 'Größe anwenden',
@@ -325,6 +333,7 @@
       thumb_saved_suffix: ' (Textfelder gespeichert)',
     },
     en: {
+      mirror_x_title: 'Mirror left/right at the image center (selection, otherwise everything)', mirror_x_label: 'Mirror', mirror_y_title: 'Mirror top/bottom at the image center (selection, otherwise everything)', mirror_y_label: 'Flip',
       undo_title: 'Undo (Cmd/Ctrl+Z)', undo_label: 'Undo', redo_title: 'Redo (Cmd/Ctrl+Shift+Z)', redo_label: 'Redo',
       canvas_h3: 'Canvas', width_label: 'Width (px)', height_label: 'Height (px)',
       bgcolor_label: 'Background color', apply_size_btn: 'Apply size',
@@ -448,6 +457,31 @@
     } else if(el.type==='text'){
       el.x+=dx; el.y+=dy;
     }
+  }
+
+  // mirror at the image center: axis 'x' = left/right, 'y' = top/bottom. Texts stay readable.
+  function mirrorElement(el, axis){
+    const W = state.width, H = state.height;
+    if(axis==='x'){
+      if(el.type==='arrow' && el.curved){ el.cx = W-el.cx; el.startAngle = 180-(el.startAngle||0); el.sweepAngle = -(el.sweepAngle||90); }
+      else if(el.type==='line'||el.type==='arrow'||el.type==='rect'){ el.x1 = W-el.x1; el.x2 = W-el.x2; }
+      else if(el.type==='circle'){ el.cx = W-el.cx; }
+      else if(el.type==='text'){
+        el.x = W-el.x;
+        if(!el.vertical) el.align = el.align==='right' ? 'left' : (el.align==='center' ? 'center' : 'right');
+        if(el.rotation) el.rotation = -el.rotation;
+      }
+    } else {
+      if(el.type==='arrow' && el.curved){ el.cy = H-el.cy; el.startAngle = -(el.startAngle||0); el.sweepAngle = -(el.sweepAngle||90); }
+      else if(el.type==='line'||el.type==='arrow'||el.type==='rect'){ el.y1 = H-el.y1; el.y2 = H-el.y2; }
+      else if(el.type==='circle'){ el.cy = H-el.cy; }
+      else if(el.type==='text'){ el.y = Math.round(H-el.y-textLocalSize(el).h); if(el.rotation) el.rotation = -el.rotation; }
+    }
+  }
+  function mirrorSelection(axis){
+    const els = state.selectedIds.length ? getSelectedElements() : state.elements;
+    els.forEach(el=>mirrorElement(el, axis));
+    render(); refreshList(); refreshProps();
   }
 
   function roundElementCoords(el){
@@ -1799,6 +1833,8 @@
   document.addEventListener('change', histSoon, true);
   document.addEventListener('input', histSoon, true);
   document.getElementById('btnUndo').addEventListener('click', undo);
+  document.getElementById('btnMirrorX').addEventListener('click', ()=>mirrorSelection('x'));
+  document.getElementById('btnMirrorY').addEventListener('click', ()=>mirrorSelection('y'));
   document.getElementById('btnRedo').addEventListener('click', redo);
 
   window.addEventListener('keydown', (e)=>{
@@ -1875,6 +1911,7 @@
     de: {
       open_btn: 'Funken & Modelle…', title: 'Funken & Modelle', back_editor: 'Zum Editor',
       native_1: 'Wähle deinen Arbeitsordner (mit templates, radios, models) oder lege einen neuen an. Alles wird direkt dort gespeichert.', native_2: 'Bei einem neuen, leeren Ordner fragt die App, ob die Standard-Vorlagen und die Beispiel-Funken hineinkopiert werden sollen.', native_create: 'Neuen Ordner „EthosBitmaps“ in Dokumente anlegen', native_change: 'Ordner wechseln…', native_reveal: 'Ordner öffnen', native_ok: 'Arbeitsordner <b>{name}</b> ist offen. Alles wird direkt dort gespeichert.', native_fail: 'Speichern fehlgeschlagen: {path}',
+      variant: 'Variante', variants: 'Varianten', variants_note: 'Mehrere Bilder für diese Position, z. B. je nach Schalter. BmpPro schaltet per Regel zwischen ihnen um.', add_variant: '+ Variante', variant_name: 'Name der Variante (nur zur Übersicht)', variant_name_ph: 'z. B. Licht an', copy_variant: 'Kopie von Variante {n} als Start',
       dl_bmp: 'Nur dieses Bild herunterladen ({name})', view_fit: 'Einpassen', ws_srv: 'Ordner {name}: wird direkt gespeichert (Mac-App)', srv_fail: 'Speichern fehlgeschlagen: {path}. Läuft die Mac-App noch?',
       ws_none: 'Kein Arbeitsordner gewählt', ws_mem: 'Im Browser (nicht auf der Platte, per ZIP sichern)',
       pick_folder: 'Arbeitsordner wählen…', reopen: 'Zuletzt: {name} öffnen', use_mem: 'Im Browser arbeiten',
@@ -1928,6 +1965,7 @@
     en: {
       open_btn: 'Radios & models…', title: 'Radios & models', back_editor: 'To the editor',
       native_1: 'Choose your working folder (with templates, radios, models) or create a new one. Everything is saved straight into it.', native_2: 'For a new, empty folder the app asks whether to copy in the standard templates and example radios.', native_create: 'Create folder “EthosBitmaps” in Documents', native_change: 'Change folder…', native_reveal: 'Open folder', native_ok: 'Working folder <b>{name}</b> is open. Everything is saved straight into it.', native_fail: 'Saving failed: {path}',
+      variant: 'Variant', variants: 'Variants', variants_note: 'Several images for this position, e.g. depending on a switch. BmpPro switches between them by rule.', add_variant: '+ Variant', variant_name: 'Variant name (for overview only)', variant_name_ph: 'e.g. light on', copy_variant: 'Start from a copy of variant {n}',
       dl_bmp: 'Download this image only ({name})', view_fit: 'Fit', ws_srv: 'Folder {name}: saved directly (Mac app)', srv_fail: 'Saving failed: {path}. Is the Mac app still running?',
       ws_none: 'No working folder', ws_mem: 'In the browser (not on disk, back up as ZIP)',
       pick_folder: 'Choose working folder…', reopen: 'Reopen: {name}', use_mem: 'Work in the browser',
@@ -2135,7 +2173,8 @@
     WS.kind = 'mem'; WS.root = null; WS.name = '';
     if(!WS.mem){
       const saved = await idbGet('mem');
-      WS.mem = new Map((Array.isArray(saved) ? saved : []).map(([k,v])=>[k, memBlob(v)]).filter(([k,v])=>v));
+      // another action may have filled the workspace meanwhile (e.g. a ZIP loaded right away): keep that
+      if(!WS.mem) WS.mem = new Map((Array.isArray(saved) ? saved : []).map(([k,v])=>[k, memBlob(v)]).filter(([k,v])=>v));
     }
     idbSet('mode', 'mem');
   }
@@ -2277,26 +2316,32 @@
   async function saveRadio(r){ await wsWriteJSON(`radios/${r.id}.json`, r.data); }
   async function saveModel(rid, m){ await wsWriteJSON(`models/${rid}/${m.id}/model.json`, m.data); }
 
+  // reads everything into local lists first and only then replaces P, so two loads running at once
+  // (e.g. a quick folder switch) cannot mix their results; the newest load wins
+  let _loadGen = 0;
   async function loadAll(){
-    P.radios = []; P.models = {}; P.templates = []; P.thumbs.clear();
+    const gen = ++_loadGen;
+    const radios = [], models = {};
     for(const e of await wsList('radios')){
       if(e.kind!=='file' || !/\.json$/i.test(e.name)) continue;
       const data = await wsReadJSON('radios/'+e.name);
       if(!data || !Array.isArray(data.layouts)) continue;
       data.screens = data.screens || [{id:'main',name:'Hauptdisplay',w:800,h:480}];
       data.layouts.forEach(ensureFieldIds);
-      P.radios.push({id:e.name.replace(/\.json$/i,''), data});
+      radios.push({id:e.name.replace(/\.json$/i,''), data});
     }
-    P.radios.sort((a,b)=>a.data.name.localeCompare(b.data.name));
-    for(const r of P.radios){
-      P.models[r.id] = [];
+    radios.sort((a,b)=>a.data.name.localeCompare(b.data.name));
+    for(const r of radios){
+      models[r.id] = [];
       for(const e of await wsList('models/'+r.id)){
         if(e.kind!=='directory') continue;
         const data = await wsReadJSON(`models/${r.id}/${e.name}/model.json`);
-        if(data){ data.layouts = data.layouts||{}; data.files = data.files||{}; P.models[r.id].push({id:e.name, data}); }
+        if(data){ data.layouts = data.layouts||{}; data.files = data.files||{}; models[r.id].push({id:e.name, data}); }
       }
-      P.models[r.id].sort((a,b)=>a.data.name.localeCompare(b.data.name));
+      models[r.id].sort((a,b)=>a.data.name.localeCompare(b.data.name));
     }
+    if(gen!==_loadGen) return;
+    P.radios = radios; P.models = models; P.templates = []; P.thumbs.clear();
     await loadTemplates();
   }
   async function loadTemplates(){
@@ -2825,6 +2870,16 @@
 
   // ---------- model view ----------
   function fieldKey(lid, fid){ return lid+':'+fid; }
+  // Variants: several images for one position (e.g. switched by BmpPro rules). Variant 1 is the main image
+  // (key "lid:fid"), further ones are "lid:fid#2", "#3", ... and export as <model>_<field>2.bmp, ...
+  function vKey(l, f, n){ return fieldKey(l.id, f.id) + (n>1 ? '#'+n : ''); }
+  function variantNums(m, l, f){
+    const k = fieldKey(l.id, f.id), out = m.data.files[k] ? [1] : [];
+    Object.keys(m.data.files).forEach(x=>{ const mm = x.startsWith(k+'#') && x.slice(k.length+1).match(/^(\d+)$/); if(mm) out.push(+mm[1]); });
+    return out.sort((a,b)=>a-b);
+  }
+  function exportNameV(m, f, n){ return exportName(m, f) + (n>1 ? n : ''); }
+  function variantLabel(m, l, f, n){ const v = (m.data.vnames||{})[vKey(l,f,n)]; return pt('variant')+' '+n+(v?' · '+v:''); }
   function newFileBase(m, f, i){
     const taken = Object.values(m.data.files);
     return uniqueId(slugify(f.name || ('feld'+(i+1))), taken);
@@ -2855,7 +2910,7 @@
         const sel = P.field.sel && P.field.sel.lid===l.id && P.field.sel.fid===f.id;
         if(f.type==='bild'){ bild++; if(base) filled++; }
         h += `<div class="pt-f ${f.type==='bild'?'bild':'widget'} ${sel?'sel':''} ${base?'has':''}" data-lid="${l.id}" data-fid="${f.id}" style="left:${f.x*s}px;top:${f.y*s}px;width:${f.w*s}px;height:${f.h*s}px">
-          ${base?`<img data-thumb="${esc(base)}" alt="">`:''}<span class="pt-flab">${esc(fieldLabel(f,i))}${!base&&f.h*s>26?`<br>${f.w}×${f.h}`:''}</span></div>`;
+          ${base?`<img data-thumb="${esc(base)}" alt="">`:''}<span class="pt-flab">${esc(fieldLabel(f,i))}${!base&&f.h*s>26?`<br>${f.w}×${f.h}`:''}</span>${variantNums(m,l,f).length>1?`<span class="pt-vbadge">${variantNums(m,l,f).length}</span>`:''}</div>`;
       });
       h += `</div>`;
     }
@@ -2865,7 +2920,7 @@
     // thumbnails
     main.querySelectorAll('img[data-thumb]').forEach(async img=>{ const u = await fieldThumb(r.id, m.id, img.dataset.thumb); if(u) img.src = u; });
     main.querySelectorAll('select[data-scr]').forEach(sel=>sel.addEventListener('change', async e=>{ m.data.layouts[e.target.dataset.scr] = e.target.value; await saveModel(r.id, m); P.field.sel=null; renderProjMain(); }));
-    main.querySelectorAll('.pt-f').forEach(el=>el.addEventListener('click', ()=>{ P.field.sel = {lid:el.dataset.lid, fid:el.dataset.fid}; renderProjMain(); }));
+    main.querySelectorAll('.pt-f').forEach(el=>el.addEventListener('click', ()=>{ const same = P.field.sel && P.field.sel.lid===el.dataset.lid && P.field.sel.fid===el.dataset.fid; P.field.sel = {lid:el.dataset.lid, fid:el.dataset.fid, v: same ? P.field.sel.v : 1}; renderProjMain(); }));
     main.querySelectorAll('.pt-f').forEach(el=>el.addEventListener('dblclick', ()=>{
       const l = layoutById(r, el.dataset.lid), f = l.fields.find(x=>x.id===el.dataset.fid);
       if(f.type==='bild') openFieldInEditor(r, m, l, f);
@@ -2885,18 +2940,25 @@
     const l = layoutById(r, P.field.sel.lid), f = l && l.fields.find(x=>x.id===P.field.sel.fid);
     if(!f) return;
     right.style.display = 'block';
-    const i = l.fields.indexOf(f), key = fieldKey(l.id, f.id), base = m.data.files[key];
+    const nums = variantNums(m, l, f);
+    let n = P.field.sel.v || 1;
+    const i = l.fields.indexOf(f), key = vKey(l, f, n), base = m.data.files[key];
     let h = `<h3>${pt('field')}</h3><label>${pt('field_name')}</label><input type="text" id="mfName" value="${esc(f.name)}">
       <div class="small" style="margin-top:6px">${f.w}×${f.h} · x=${f.x}, y=${f.y} · ${f.type==='bild'?pt('type_bild'):pt('type_widget')}</div>`;
     if(f.type!=='bild'){
       h += `<button data-a="mkbild" style="width:100%;margin-top:10px">${pt('make_bild')}</button>`;
       right.innerHTML = h;
     } else {
-      h += `<div class="small" style="margin-top:4px">${pt('file')}: ${base?esc(`models/${r.id}/${m.id}/${base}.bmp`):pt('none')}</div>
-        <div class="small" style="margin-top:4px">${pt('on_radio')}: <b style="color:#ffb54d">/${esc(bmpDir(r))}/${esc(exportName(m,f))}.bmp</b></div>
-        <label>${pt('field_code')}</label><input type="text" id="mfCode" maxlength="5" value="${esc(f.code||'')}" style="width:90px">
+      const tabs = [...new Set(nums.concat([n]))].sort((a,b)=>a-b);
+      h += `<label>${pt('field_code')}</label><input type="text" id="mfCode" maxlength="5" value="${esc(f.code||'')}" style="width:90px">
+        <h3 style="margin-top:14px">${pt('variants')}</h3><div class="small">${pt('variants_note')}</div>
+        <div class="pt-vtabs">${tabs.map(x=>`<button data-v="${x}" class="${x===n?'active':''}" title="${esc(variantLabel(m,l,f,x))}">${x}</button>`).join('')}<button data-a="addv">${pt('add_variant')}</button></div>
+        <label>${pt('variant_name')}</label><input type="text" id="mfVName" value="${esc((m.data.vnames||{})[key]||'')}" placeholder="${esc(pt('variant_name_ph'))}">
+        <div class="small" style="margin-top:6px">${pt('file')}: ${base?esc(`models/${r.id}/${m.id}/${base}.bmp`):pt('none')}</div>
+        <div class="small" style="margin-top:4px">${pt('on_radio')}: <b style="color:#ffb54d">/${esc(bmpDir(r))}/${esc(exportNameV(m,f,n))}.bmp</b></div>
+        ${!base && n>1 && nums.length ? `<button data-a="copyv" style="width:100%;margin-top:8px">${pt('copy_variant',{n:nums[0]})}</button>` : ''}
         <div class="row3" style="margin-top:10px"><button data-a="edit" class="active">${base?pt('edit'):pt('new_empty')}</button>${base?`<button data-a="unassign">${pt('unassign')}</button>`:''}</div>
-        ${base?`<button data-a="dlbmp" style="width:100%;margin-top:6px">${pt('dl_bmp',{name:exportName(m,f)+'.bmp'})}</button>`:''}
+        ${base?`<button data-a="dlbmp" style="width:100%;margin-top:6px">${pt('dl_bmp',{name:exportNameV(m,f,n)+'.bmp'})}</button>`:''}
         <hr><h3>${pt('templates_for',{w:f.w,h:f.h})}</h3>
         <div class="checkboxrow"><input type="checkbox" id="mfAll" ${P.field.allSizes?'checked':''}><label for="mfAll" style="margin:0">${pt('all_sizes')}</label></div><div class="pt-tgrid">`;
       // exact size or nearly (±8 px, e.g. panel 100×231 on a 100×228 field): the design is placed at the top left
@@ -2911,6 +2973,11 @@
       h += `</div><hr><button data-a="mkwidget" style="width:100%">${pt('make_widget')}</button>`;
       right.innerHTML = h;
       right.querySelector('#mfAll').addEventListener('change', e=>{ P.field.allSizes = e.target.checked; renderFieldPanel(right, r, m); });
+      right.querySelector('#mfVName').addEventListener('change', async e=>{
+        m.data.vnames = m.data.vnames || {}; const v = e.target.value.trim();
+        if(v) m.data.vnames[key] = v; else delete m.data.vnames[key];
+        await saveModel(r.id, m); renderFieldPanel(right, r, m);
+      });
       right.querySelector('#mfCode').addEventListener('change', async e=>{ f.code = slugify(e.target.value).replace(/_/g,'').slice(0,5) || fieldCode(f.name, l); await saveRadio(r); renderProjMain(); });
     }
     right.querySelector('#mfName').addEventListener('change', async e=>{ f.name = e.target.value.trim(); await saveRadio(r); renderProjMain(); });
@@ -2921,25 +2988,38 @@
         if(base && !confirm(pt('confirm_replace',{name:fieldLabel(f,i), tpl:tp.name}))) return;
         const doc = {width:f.w, height:f.h, bg:tp.doc.bg||'#000000', smoothEdges:tp.doc.smoothEdges!==false, template:tp.name,
           elements: JSON.parse(JSON.stringify(tp.doc.elements||[]))};
-        await writeFieldFiles(r, m, l, f, doc);
+        await writeFieldFiles(r, m, l, f, doc, n);
         renderProjMain(); toast(pt('saved',{name:tp.name}));
         return;
       }
+      const vb = e.target.closest('button[data-v]');
+      if(vb){ P.field.sel.v = +vb.dataset.v; renderFieldPanel(right, r, m); return; }
       const b = e.target.closest('button[data-a]'); if(!b) return;
-      if(b.dataset.a==='edit') openFieldInEditor(r, m, l, f);
-      if(b.dataset.a==='dlbmp'){ const bmp = await wsRead(`models/${r.id}/${m.id}/${base}.bmp`); if(bmp) downloadBlob(bmp, exportName(m,f)+'.bmp'); }
+      if(b.dataset.a==='addv'){ P.field.sel.v = Math.max(1, ...nums, n) + 1; renderFieldPanel(right, r, m); return; }
+      if(b.dataset.a==='copyv'){
+        const src = await wsReadJSON(`models/${r.id}/${m.id}/${m.data.files[vKey(l,f,nums[0])]}.json`); if(!src) return;
+        await writeFieldFiles(r, m, l, f, src, n); renderProjMain(); return;
+      }
+      if(b.dataset.a==='edit') openFieldInEditor(r, m, l, f, n);
+      if(b.dataset.a==='dlbmp'){ const bmp = await wsRead(`models/${r.id}/${m.id}/${base}.bmp`); if(bmp) downloadBlob(bmp, exportNameV(m,f,n)+'.bmp'); }
       if(b.dataset.a==='unassign'){
-        if(!confirm(pt('confirm_unassign',{name:fieldLabel(f,i)}))) return;
+        if(!confirm(pt('confirm_unassign',{name:fieldLabel(f,i)+(nums.length>1?' · '+variantLabel(m,l,f,n):'')}))) return;
         await wsDelete(`models/${r.id}/${m.id}/${base}.json`); await wsDelete(`models/${r.id}/${m.id}/${base}.bmp`);
-        delete m.data.files[key]; await saveModel(r.id, m); renderProjMain();
+        delete m.data.files[key]; if(m.data.vnames) delete m.data.vnames[key];
+        await saveModel(r.id, m); P.field.sel.v = 1; renderProjMain();
       }
       if(b.dataset.a==='mkbild' || b.dataset.a==='mkwidget'){ f.type = b.dataset.a==='mkbild' ? 'bild' : 'widget'; await saveRadio(r); renderProjMain(); }
     };
   }
-  async function writeFieldFiles(r, m, l, f, doc){
-    const key = fieldKey(l.id, f.id);
+  async function writeFieldFiles(r, m, l, f, doc, n){
+    n = n || 1;
+    const key = vKey(l, f, n);
     let base = m.data.files[key];
-    if(!base){ base = newFileBase(m, f, l.fields.indexOf(f)); m.data.files[key] = base; await saveModel(r.id, m); }
+    if(!base){
+      const taken = Object.values(m.data.files);
+      base = n>1 ? uniqueId(slugify(f.name || ('feld'+(l.fields.indexOf(f)+1)))+'_v'+n, taken) : newFileBase(m, f, l.fields.indexOf(f));
+      m.data.files[key] = base; await saveModel(r.id, m);
+    }
     const dir = `models/${r.id}/${m.id}/`;
     await wsWriteJSON(dir+base+'.json', doc);
     await wsWrite(dir+base+'.bmp', canvasToBMP565Blob(renderDocCanvas(doc)));
@@ -2963,12 +3043,15 @@
         const l = layoutById(r, m.data.layouts[sc.id]) || r.data.layouts.find(x=>x.screen===sc.id);
         if(!l) continue;
         for(const f of l.fields){
-          const base = m.data.files[fieldKey(l.id, f.id)]; if(!base || f.type!=='bild') continue;
-          const bmp = await wsRead(`models/${r.id}/${m.id}/${base}.bmp`); if(!bmp) continue;
-          const name = exportName(m, f);
-          if(used.has(name)){ clashes.push(name); continue; }
-          used.set(name, true);
-          files.push({path:`${bmpDir(r)}/${name}.bmp`, data:bmp});
+          if(f.type!=='bild') continue;
+          for(const n of variantNums(m, l, f)){
+            const base = m.data.files[vKey(l, f, n)];
+            const bmp = await wsRead(`models/${r.id}/${m.id}/${base}.bmp`); if(!bmp) continue;
+            const name = exportNameV(m, f, n);
+            if(used.has(name)){ clashes.push(name); continue; }
+            used.set(name, true);
+            files.push({path:`${bmpDir(r)}/${name}.bmp`, data:bmp});
+          }
         }
       }
     }
@@ -2999,14 +3082,15 @@
     selectOnly(null); refreshList(); refreshProps(); render();
     histReset(); // undo does not jump back into another field or template
   }
-  async function openFieldInEditor(r, m, l, f){
-    const base = m.data.files[fieldKey(l.id, f.id)];
+  async function openFieldInEditor(r, m, l, f, n){
+    n = n || 1;
+    const base = m.data.files[vKey(l, f, n)];
     let doc = base ? await wsReadJSON(`models/${r.id}/${m.id}/${base}.json`) : null;
     if(!doc) doc = {width:f.w, height:f.h, bg:'#000000', smoothEdges:true, elements:[]};
     doc.width = f.w; doc.height = f.h; // the layout field decides the size
     if(isDirty() && !confirm(pt('confirm_discard'))) return;
     tplCtx = null;
-    fieldCtx = {r, m, l, f};
+    fieldCtx = {r, m, l, f, n};
     loadDocIntoEditor(doc);
     fieldCtx.saved = JSON.stringify(editorDoc());
     updateBar();
@@ -3024,7 +3108,8 @@
     const set = (a, txt)=>{ const b = bar.querySelector(`[data-a="${a}"]`); b.textContent = txt||''; b.style.display = txt ? '' : 'none'; };
     if(fieldCtx){
       const {r,m,l,f} = fieldCtx;
-      bar.querySelector('#fieldBarText').textContent = pt('field_bar',{radio:r.data.name, model:m.data.name, field:fieldLabel(f, l.fields.indexOf(f)), w:f.w, h:f.h});
+      bar.querySelector('#fieldBarText').textContent = pt('field_bar',{radio:r.data.name, model:m.data.name, field:fieldLabel(f, l.fields.indexOf(f)), w:f.w, h:f.h})
+        + (fieldCtx.n>1 || variantNums(m,l,f).length>1 ? ' · '+variantLabel(m,l,f,fieldCtx.n||1) : '');
       set('save', pt('save_model')); set('tpl', pt('save_tpl')); set('rename', ''); set('del', ''); set('back', pt('back_proj'));
     } else if(tplCtx){
       bar.querySelector('#fieldBarText').textContent = pt('tpl_bar',{name:tplCtx.name, w:state.width, h:state.height});
@@ -3138,15 +3223,15 @@
   });
   async function fieldBarAction(a){
     if(fieldCtx){
-      const {r,m,l,f} = fieldCtx;
+      const {r,m,l,f} = fieldCtx, n = fieldCtx.n || 1;
       if(a==='save'){
         const doc = JSON.parse(JSON.stringify(editorDoc()));
         doc.width = f.w; doc.height = f.h;
-        const prev = await wsReadJSON(`models/${r.id}/${m.id}/${m.data.files[fieldKey(l.id,f.id)]}.json`);
+        const prev = await wsReadJSON(`models/${r.id}/${m.id}/${m.data.files[vKey(l,f,n)]}.json`);
         if(fieldCtx.template) doc.template = fieldCtx.template; else if(prev && prev.template) doc.template = prev.template;
-        const base = await writeFieldFiles(r, m, l, f, doc);
+        const base = await writeFieldFiles(r, m, l, f, doc, n);
         fieldCtx.saved = JSON.stringify(editorDoc());
-        toast(pt('saved',{name:exportName(m,f)+'.bmp'}));
+        toast(pt('saved',{name:exportNameV(m,f,n)+'.bmp'}));
       }
       if(a==='tpl') await saveAsTemplatePrompt(slugify(f.name||'vorlage').replace(/_/g,'')+state.width+'x'+state.height);
     } else if(tplCtx){
