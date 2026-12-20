@@ -364,7 +364,7 @@ def main():
     m7 = lua7.eval('loadfile("/scripts/LiveBild/main.lua")')(); m7.init()
     wd7 = S7['widget_def']; w7 = wd7.create(); wd7.read(w7)
     n7 = lua7.eval('function(w) local n = 0; for _ in pairs(w.data.txt) do n = n + 1 end; return n end')(w7)
-    check(w7.id == 'a1b2c3' and n7 > 0, f'alte Datendatei m_<id>.lua wird weiter gelesen ({w7.id}, {n7} Texte)')
+    check(w7.id == 'Actros_Kopie_PanelRechts_2' and n7 > 0, f'alte Datendatei m_<id>.lua gelesen und auf neuen Namen umgestellt ({w7.id}, {n7} Texte)')
     check(S3['dirty'] >= 1, 'Kopie: model.dirty() damit neue id gespeichert wird')
     mname[0] = 'Actros'
 

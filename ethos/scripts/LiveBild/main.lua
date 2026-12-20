@@ -19,7 +19,7 @@
 -- Werte: die Kennung der Datendatei und der Vorlagenname.
 -- ============================================================
 
-local VERSION = "0.9.4"
+local VERSION = "0.9.5"
 local BASE      = "/scripts/LiveBild/"
 local TPL_DIR   = BASE .. "vorlagen/"
 local DATA_DIR  = BASE .. "modelle/"
@@ -44,6 +44,13 @@ local LANG = {
         variant = "Variante", addVar = "+ Variante", varName = "Name", allPh = "Alle Flugphasen",
         actBy = "Aktiviert durch", order = "Reihenfolge", del = "Variante löschen", delQ = "Variante wirklich löschen?",
         varHint = "Oberste aktive Variante gilt. (Standard) = Text vom Standard.",
+        help = "Hilfe",
+        helpText = "Standard: Texte, die gelten, wenn keine Variante greift.\n" ..
+            "Varianten: mit + anlegen, mit Bearbeiten auswählen. Eine Variante gilt in den angehakten Flugphasen " ..
+            "und/oder solange der Schalter bei 'Aktiviert durch' an ist. Greifen mehrere, gilt die oberste (^ v).\n" ..
+            "Texte einer Variante: (Standard) = Text vom Standard übernehmen, leer = nichts anzeigen.\n" ..
+            "Flugphasen erscheinen in der Liste, sobald sie einmal aktiv waren.\n" ..
+            "Daten: /scripts/LiveBild/modelle/<Modell>_<Vorlage>.lua",
         variants = "Varianten", edit = "Bearbeiten", otherwise = "wenn keine Variante greift", texts = "Texte", textsOf = "Texte von", cancel = "Abbruch", newVar = "Neue Variante", whenActive = "Aktiv bei", always = "immer", noFm = "keine Flugphase",
         switch = "Schalter", manage = "Variante verschieben / löschen", textsHint = "(Standard) = Text vom Standard, leer = leer",
         curFm = "Aktive Flugphase", curVar = "Aktive Variante",
@@ -59,6 +66,13 @@ local LANG = {
         variant = "Variant", addVar = "+ Variant", varName = "Name", allPh = "All flight modes",
         actBy = "Activated by", order = "Order", del = "Delete variant", delQ = "Really delete variant?",
         varHint = "Topmost active variant wins. (Standard) = text from default.",
+        help = "Help",
+        helpText = "Default: texts used when no variant applies.\n" ..
+            "Variants: add with +, pick with Edit. A variant applies in the ticked flight modes " ..
+            "and/or while the 'Activated by' switch is on. If several apply, the topmost wins (^ v).\n" ..
+            "Variant texts: (Standard) = take the default text, empty = show nothing.\n" ..
+            "Flight modes appear in the list once they have been active.\n" ..
+            "Data: /scripts/LiveBild/modelle/<model>_<template>.lua",
         variants = "Variants", edit = "Edit", otherwise = "when no variant applies", texts = "Texts", textsOf = "Texts of", cancel = "Cancel", newVar = "New variant", whenActive = "Active when", always = "always", noFm = "no flight mode",
         switch = "switch", manage = "Move / delete variant", textsHint = "(Standard) = text from default, empty = blank",
         curFm = "Active flight mode", curVar = "Active variant",
@@ -290,11 +304,15 @@ local function loadData(widget)
         -- Modell kopiert? Dann eigene Datei anlegen, damit Aenderungen
         -- nicht das Original-Modell mit veraendern.
         local cur = modelName()
-        if d.model and d.model ~= "" and cur ~= "" and d.model ~= cur then
+        -- Ebenso alte Kennungen (6 Hex-Zeichen, bis 0.8.1) auf den neuen Namen <Modell>_<Vorlage> umstellen.
+        if (d.model and d.model ~= "" and cur ~= "" and d.model ~= cur) or widget.id:match("^%x%x%x%x%x%x$") then
             widget.id = newId(widget)
             saveData(widget)
             pcall(function() model.dirty() end)
         end
+    elseif widget.id:match("^%x%x%x%x%x%x$") then
+        widget.id = newId(widget)
+        pcall(function() model.dirty() end)
     end
 end
 
@@ -1242,8 +1260,14 @@ local function configure(widget)
         pcall(function() info:open(false) end)
         form.addStaticText(info:addLine(tr("version")), nil, VERSION)
         form.addStaticText(info:addLine(tr("dataFile")), nil, widget.id and dataPath(widget):sub(#BASE + 1) or "-")
-        form.addStaticText(info:addLine(""), nil, tr("varHint"))
-        form.addStaticText(info:addLine(""), nil, tr("fmHint"))
+        form.addButton(info:addLine(tr("help")), nil, { text = "?", press = function()
+            local w = 400
+            local okW, ww = pcall(function() return (lcd.getWindowSize()) end)
+            if okW and type(ww) == "number" and ww > 0 then w = math.floor(ww * 0.9) end
+            return form.openDialog({ title = tr("name") .. " - " .. tr("help"), message = tr("helpText"), width = w,
+                buttons = { { label = "OK", action = function() return true end } },
+                options = TEXT_LEFT, closeWhenClickOutside = true })
+        end })
     end
 end
 
