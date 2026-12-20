@@ -763,8 +763,8 @@
     // Punkt: endet bündig mit der Pfeilspitze (Mittelpunkt um den Radius nach innen)
     let mi = +(L.mi||0) + ((L.role==='track' && (L.kind||'sw')!=='prop') ? liveDotR(el) : 0);
     // Schieber (proportional) läuft nur zwischen den Pfeilspitzen; die Spitzen bleiben immer stehen
-    if(L.role==='track' && L.kind==='prop' && el.type==='arrow') mi += arrowHeadSize(el) + (el.strokeWidth||1) - 1;
-    else if(L.role==='track' && L.kind==='prop') mi += (el.strokeWidth||1); // Linie ohne Spitzen: Schieber bleibt auf der Linie
+    // Schieber (proportional) fährt bis an die Spitze; die Spitze wird ausgeblendet, sobald er sie erreicht
+    if(L.role==='track' && L.kind==='prop') mi += (el.strokeWidth||1);
     if(el.type==='arrow' && el.curved){
       const sw = el.sweepAngle||90, d = Math.min(Math.abs(sw)/2, mi/Math.max(el.r||1,1)*180/Math.PI)*Math.sign(sw);
       const a = ((el.startAngle||0) + d + frac*(sw-2*d))*Math.PI/180;
@@ -772,6 +772,14 @@
     }
     const len = Math.hypot(el.x2-el.x1, el.y2-el.y1) || 1, f0 = Math.min(0.5, mi/len), f = f0 + frac*(1-2*f0);
     return {x: el.x1 + f*(el.x2-el.x1), y: el.y1 + f*(el.y2-el.y1), ang: Math.atan2(el.y2-el.y1, el.x2-el.x1)};
+  }
+  // Welche Spitze verdeckt der Schieber? Sobald sein Rand den Fuß der Spitze erreicht (wie im Widget)
+  function liveHeadCut(el, frac){
+    if(el.type!=='arrow') return [false,false];
+    const len = el.curved ? (el.r||1)*Math.abs((el.sweepAngle||90)*Math.PI/180) : Math.hypot(el.x2-el.x1, el.y2-el.y1);
+    if(len < 1) return [false,false];
+    const w = el.strokeWidth||1, pos = w + frac*(len-2*w), reach = arrowHeadSize(el) + w - 0.5;
+    return [el.arrowSides==='double' && pos <= reach, pos >= len - reach];
   }
   function liveDotR(el){ return Math.max(2.5, 1.5*(el.strokeWidth||1)+0.8); }
   function markerElements(el, kind, frac, color){
@@ -811,8 +819,12 @@
         const frac = liveFrac(kind, v);
         if(off) e.color = LIVE_DIM;
         // in der Endstellung ersetzt der Marker die Pfeilspitze
-        if(!(+L.mi > 0) && kind!=='prop' && frac<=0.001) e._noStart = true;
-        if(!(+L.mi > 0) && kind!=='prop' && frac>=0.999) e._noEnd = true;
+        if(kind==='prop'){
+          const cut = liveHeadCut(el, frac); if(cut[0]) e._noStart = true; if(cut[1]) e._noEnd = true;
+        } else {
+          if(!(+L.mi > 0) && frac<=0.001) e._noStart = true;
+          if(!(+L.mi > 0) && frac>=0.999) e._noEnd = true;
+        }
         markers.push(...markerElements(el, kind, frac, off ? LIVE_DIM2 : (L.mcolor||el.color||'#ffffff')));
       } else if(role==='needle' && el.type==='line'){
         // Zeiger: dreht um (x1,y1), gezeichnet = Mittelstellung, ±135° bei Vollausschlag

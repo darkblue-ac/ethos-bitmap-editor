@@ -19,7 +19,7 @@
 -- Werte: die Kennung der Datendatei und der Vorlagenname.
 -- ============================================================
 
-local VERSION = "0.6.5"
+local VERSION = "0.6.6"
 local BASE      = "/scripts/LiveBild/"
 local TPL_DIR   = BASE .. "vorlagen/"
 local DIM       = {70, 70, 70}     -- inaktiv / nicht belegt
@@ -535,8 +535,8 @@ local function trackPoint(el, f, kind)
     local mi = el.mi or 0
     if kind and kind ~= "prop" then mi = mi + dotR(el) end
     -- Schieber (proportional) laeuft nur zwischen den Pfeilspitzen; die Spitzen bleiben immer stehen
-    if kind == "prop" and (el.t == "arrow" or el.t == "arc") then mi = mi + headSize(el) + (el.w or 1) - 1
-    elseif kind == "prop" then mi = mi + (el.w or 1) end  -- Linie ohne Spitzen: Schieber bleibt auf der Linie
+    -- Schieber (proportional) faehrt bis an die Spitze; das Ende des Schiebers schliesst mit der Spitze ab
+    if kind == "prop" then mi = mi + (el.w or 1) end
     if el.t == "arc" then
         local sw = el.sw or 90
         local d = math.min(math.abs(sw) / 2, math.deg(mi / math.max(el.r or 1, 1)))
@@ -566,6 +566,24 @@ local function sliderMask(w, ang)
         sliderMasks[key] = mk
     end
     return mk or nil
+end
+
+-- Laenge des Weges (Pfeil oder Bogen) in Vorlagen-Pixeln
+local function trackLen(el)
+    if el.t == "arc" then return (el.r or 1) * math.abs(math.rad(el.sw or 90)) end
+    return math.sqrt(((el.x2 or 0) - (el.x1 or 0)) ^ 2 + ((el.y2 or 0) - (el.y1 or 0)) ^ 2)
+end
+
+-- Welche Spitze verdeckt der Schieber (proportional)? Sobald sein Rand den Fuss der Spitze erreicht.
+local function headCut(el, f)
+    if el.t ~= "arrow" and el.t ~= "arc" then return false, false end
+    local len = trackLen(el)
+    if len < 1 then return false, false end
+    local w = el.w or 1
+    local pos = w + f * (len - 2 * w)          -- Mitte des Schiebers ab Anfang (wie trackPoint)
+    local reach = headSize(el) + w - 0.5       -- Schieberrand am Fuss der Spitze
+    local two = (el.heads or 1) == 2
+    return two and pos <= reach, pos >= len - reach
 end
 
 local function drawMarker(el, kind, f, col)
@@ -718,8 +736,14 @@ local function paintTemplate(widget, ww, wh)
                 end
             elseif role == "track" then
                 local f = fracOf(kind, v)
-                local tips = not el.mi and kind ~= "prop"  -- Schieber laeuft zwischen den Spitzen, die bleiben sichtbar
-                shape(el, off and DIM or col, nil, tips and f <= 0.001, tips and f >= 0.999)
+                local noS, noE = false, false
+                if kind == "prop" then
+                    -- Schieber faehrt ueber die Spitze: sobald er sie erreicht, wird sie ausgeblendet
+                    noS, noE = headCut(el, f)
+                elseif not el.mi then
+                    noS, noE = f <= 0.001, f >= 0.999
+                end
+                shape(el, off and DIM or col, nil, noS, noE)
                 if not s.nosrc then
                     markers[#markers + 1] = { el = el, kind = kind, f = f, col = off and DIM2 or (el.mc or col) }
                 end
