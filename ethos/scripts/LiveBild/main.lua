@@ -19,7 +19,7 @@
 -- Werte: die Kennung der Datendatei und der Vorlagenname.
 -- ============================================================
 
-local VERSION = "0.9.6"
+local VERSION = "0.9.7"
 local BASE      = "/scripts/LiveBild/"
 local TPL_DIR   = BASE .. "vorlagen/"
 local DATA_DIR  = BASE .. "modelle/"
@@ -52,7 +52,7 @@ local LANG = {
             "Flugphasen erscheinen in der Liste, sobald sie einmal aktiv waren.\n" ..
             "Daten: /scripts/LiveBild/modelle/<Modell>_<Vorlage>.lua",
         variants = "Varianten", edit = "Bearbeiten", otherwise = "wenn keine Variante greift", texts = "Texte", textsOf = "Texte von", cancel = "Abbruch", newVar = "Neue Variante", whenActive = "Aktiv bei", always = "immer", noFm = "keine Flugphase",
-        switch = "Schalter", manage = "Variante verschieben / löschen", textsHint = "(Standard) = Text vom Standard, leer = leer",
+        switch = "Schalter", manage = "Variante verschieben / löschen", textsHint = "(Standard) = Text vom Standard",
         curFm = "Aktive Flugphase", curVar = "Aktive Variante",
     },
     en = {
@@ -74,7 +74,7 @@ local LANG = {
             "Flight modes appear in the list once they have been active.\n" ..
             "Data: /scripts/LiveBild/modelle/<model>_<template>.lua",
         variants = "Variants", edit = "Edit", otherwise = "when no variant applies", texts = "Texts", textsOf = "Texts of", cancel = "Cancel", newVar = "New variant", whenActive = "Active when", always = "always", noFm = "no flight mode",
-        switch = "switch", manage = "Move / delete variant", textsHint = "(Standard) = text from default, empty = blank",
+        switch = "switch", manage = "Move / delete variant", textsHint = "(Standard) = text from default",
         curFm = "Active flight mode", curVar = "Active variant",
     },
 }
