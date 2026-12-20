@@ -1,0 +1,382 @@
+{
+ "width": 592,
+ "height": 100,
+ "bg": "#000000",
+ "smoothEdges": true,
+ "elements": [
+  {
+   "type": "arrow",
+   "x1": 44,
+   "y1": 46,
+   "x2": 44,
+   "y2": 46,
+   "color": "#ff9300",
+   "strokeWidth": 2,
+   "arrowSides": "none",
+   "curved": true,
+   "cx": 44,
+   "cy": 46,
+   "r": 36,
+   "startAngle": 204,
+   "sweepAngle": 132,
+   "headSize": 8,
+   "id": 1,
+   "live": {
+    "ctl": "Drehen L",
+    "kind": "prop",
+    "role": "track"
+   }
+  },
+  {
+   "type": "circle",
+   "cx": 44,
+   "cy": 53,
+   "r": 28,
+   "color": "#ffffff",
+   "strokeWidth": 2,
+   "filled": true,
+   "fillColor": "#232323",
+   "id": 2
+  },
+  {
+   "type": "arrow",
+   "x1": 87,
+   "y1": 82,
+   "x2": 87,
+   "y2": 25,
+   "color": "#00f900",
+   "strokeWidth": 2,
+   "arrowSides": "none",
+   "headSize": 8,
+   "id": 3,
+   "live": {
+    "ctl": "Hoch/Runter L",
+    "kind": "prop",
+    "role": "track"
+   }
+  },
+  {
+   "type": "arrow",
+   "x1": 16,
+   "y1": 90,
+   "x2": 73,
+   "y2": 90,
+   "color": "#ffffff",
+   "strokeWidth": 2,
+   "arrowSides": "none",
+   "headSize": 8,
+   "id": 4,
+   "live": {
+    "ctl": "Links/Rechts L",
+    "kind": "prop",
+    "role": "track"
+   }
+  },
+  {
+   "type": "line",
+   "x1": 100,
+   "y1": 30,
+   "x2": 230,
+   "y2": 30,
+   "color": "#919191",
+   "strokeWidth": 1,
+   "id": 5
+  },
+  {
+   "type": "line",
+   "x1": 100,
+   "y1": 70,
+   "x2": 230,
+   "y2": 70,
+   "color": "#919191",
+   "strokeWidth": 1,
+   "id": 6
+  },
+  {
+   "type": "text",
+   "x": 99,
+   "y": 9,
+   "text": "Text",
+   "fontSize": 16,
+   "fontFamily": "Arial",
+   "align": "left",
+   "color": "#ff9300",
+   "bold": false,
+   "rotation": 0,
+   "vertical": false,
+   "id": 7,
+   "live": {
+    "ctl": "Drehen L",
+    "kind": "prop",
+    "role": "label",
+    "dyn": true,
+    "mw": 128
+   }
+  },
+  {
+   "type": "text",
+   "x": 99,
+   "y": 43,
+   "text": "Text",
+   "fontSize": 16,
+   "fontFamily": "Arial",
+   "align": "left",
+   "color": "#00f900",
+   "bold": false,
+   "rotation": 0,
+   "vertical": false,
+   "id": 8,
+   "live": {
+    "ctl": "Hoch/Runter L",
+    "kind": "prop",
+    "role": "label",
+    "dyn": true,
+    "mw": 128
+   }
+  },
+  {
+   "type": "text",
+   "x": 99,
+   "y": 77,
+   "text": "Text",
+   "fontSize": 16,
+   "fontFamily": "Arial",
+   "align": "left",
+   "color": "#ffffff",
+   "bold": false,
+   "rotation": 0,
+   "vertical": false,
+   "id": 9,
+   "live": {
+    "ctl": "Links/Rechts L",
+    "kind": "prop",
+    "role": "label",
+    "dyn": true,
+    "mw": 128
+   }
+  },
+  {
+   "type": "arrow",
+   "x1": 549,
+   "y1": 46,
+   "x2": 549,
+   "y2": 46,
+   "color": "#ff9300",
+   "strokeWidth": 2,
+   "arrowSides": "none",
+   "curved": true,
+   "cx": 549,
+   "cy": 46,
+   "r": 36,
+   "startAngle": 204,
+   "sweepAngle": 132,
+   "headSize": 8,
+   "id": 10,
+   "live": {
+    "ctl": "Drehen R",
+    "kind": "prop",
+    "role": "track"
+   }
+  },
+  {
+   "type": "circle",
+   "cx": 549,
+   "cy": 53,
+   "r": 28,
+   "color": "#ffffff",
+   "strokeWidth": 2,
+   "filled": true,
+   "fillColor": "#232323",
+   "id": 11
+  },
+  {
+   "type": "arrow",
+   "x1": 506,
+   "y1": 82,
+   "x2": 506,
+   "y2": 25,
+   "color": "#00f900",
+   "strokeWidth": 2,
+   "arrowSides": "none",
+   "headSize": 8,
+   "id": 12,
+   "live": {
+    "ctl": "Hoch/Runter R",
+    "kind": "prop",
+    "role": "track"
+   }
+  },
+  {
+   "type": "arrow",
+   "x1": 520,
+   "y1": 90,
+   "x2": 577,
+   "y2": 90,
+   "color": "#ffffff",
+   "strokeWidth": 2,
+   "arrowSides": "none",
+   "headSize": 8,
+   "id": 13,
+   "live": {
+    "ctl": "Links/Rechts R",
+    "kind": "prop",
+    "role": "track"
+   }
+  },
+  {
+   "type": "line",
+   "x1": 360,
+   "y1": 30,
+   "x2": 490,
+   "y2": 30,
+   "color": "#919191",
+   "strokeWidth": 1,
+   "id": 14
+  },
+  {
+   "type": "line",
+   "x1": 360,
+   "y1": 70,
+   "x2": 490,
+   "y2": 70,
+   "color": "#919191",
+   "strokeWidth": 1,
+   "id": 15
+  },
+  {
+   "type": "text",
+   "x": 490,
+   "y": 9,
+   "text": "Text",
+   "fontSize": 16,
+   "fontFamily": "Arial",
+   "align": "right",
+   "color": "#ff9300",
+   "bold": false,
+   "rotation": 0,
+   "vertical": false,
+   "id": 16,
+   "live": {
+    "ctl": "Drehen R",
+    "kind": "prop",
+    "role": "label",
+    "dyn": true,
+    "mw": 128
+   }
+  },
+  {
+   "type": "text",
+   "x": 490,
+   "y": 43,
+   "text": "Text",
+   "fontSize": 16,
+   "fontFamily": "Arial",
+   "align": "right",
+   "color": "#00f900",
+   "bold": false,
+   "rotation": 0,
+   "vertical": false,
+   "id": 17,
+   "live": {
+    "ctl": "Hoch/Runter R",
+    "kind": "prop",
+    "role": "label",
+    "dyn": true,
+    "mw": 128
+   }
+  },
+  {
+   "type": "text",
+   "x": 490,
+   "y": 77,
+   "text": "Text",
+   "fontSize": 16,
+   "fontFamily": "Arial",
+   "align": "right",
+   "color": "#ffffff",
+   "bold": false,
+   "rotation": 0,
+   "vertical": false,
+   "id": 18,
+   "live": {
+    "ctl": "Links/Rechts R",
+    "kind": "prop",
+    "role": "label",
+    "dyn": true,
+    "mw": 128
+   }
+  },
+  {
+   "type": "line",
+   "x1": 281,
+   "y1": 93,
+   "x2": 281,
+   "y2": 10,
+   "color": "#919191",
+   "strokeWidth": 1,
+   "id": 19,
+   "live": {
+    "ctl": "Schieber L",
+    "kind": "prop",
+    "role": "track",
+    "mcolor": "#ff9300"
+   }
+  },
+  {
+   "type": "line",
+   "x1": 311,
+   "y1": 93,
+   "x2": 311,
+   "y2": 10,
+   "color": "#919191",
+   "strokeWidth": 1,
+   "id": 20,
+   "live": {
+    "ctl": "Schieber R",
+    "kind": "prop",
+    "role": "track",
+    "mcolor": "#ff9300"
+   }
+  },
+  {
+   "type": "text",
+   "x": 263,
+   "y": 25,
+   "text": "Text",
+   "fontSize": 13,
+   "fontFamily": "Arial",
+   "align": "center",
+   "color": "#ff9300",
+   "bold": false,
+   "rotation": 0,
+   "vertical": true,
+   "id": 21,
+   "live": {
+    "ctl": "Schieber L",
+    "kind": "prop",
+    "role": "label",
+    "dyn": true
+   }
+  },
+  {
+   "type": "text",
+   "x": 329,
+   "y": 25,
+   "text": "Text",
+   "fontSize": 13,
+   "fontFamily": "Arial",
+   "align": "center",
+   "color": "#ff9300",
+   "bold": false,
+   "rotation": 0,
+   "vertical": true,
+   "id": 22,
+   "live": {
+    "ctl": "Schieber R",
+    "kind": "prop",
+    "role": "label",
+    "dyn": true
+   }
+  }
+ ]
+}
