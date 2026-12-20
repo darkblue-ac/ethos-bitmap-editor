@@ -301,6 +301,10 @@ def main():
     cfg(); press('^')
     check(w.editVar == 1, 'Variante nach oben verschoben')
     check(shown().get('Sw.') == (255, 255, 255), 'nach Verschieben gewinnt die Schalter-Variante')
+    tfields()[3]['args'][1]('-')
+    T = shown()
+    check('Sw.' not in T and 'Kriech' not in T, '"-" in der Variante = bewusst leer')
+    cfg(); tfields()[3]['args'][1]('Sw.')
     cfg(); press('Variante löschen')
     check(shown().get('Gel.') == (255, 255, 255), 'Schalter-Variante gelöscht, FM-Variante bleibt')
     srcvals['SW:9'] = 0

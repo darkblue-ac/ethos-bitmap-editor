@@ -19,7 +19,7 @@
 -- Werte: die Kennung der Datendatei und der Vorlagenname.
 -- ============================================================
 
-local VERSION = "0.8.0"
+local VERSION = "0.8.1"
 local BASE      = "/scripts/LiveBild/"
 local TPL_DIR   = BASE .. "vorlagen/"
 local DIM       = {70, 70, 70}     -- inaktiv / nicht belegt
@@ -41,7 +41,7 @@ local LANG = {
         fmHint = "Flugphasen erscheinen hier, sobald sie einmal aktiv waren.",
         variant = "Variante", addVar = "+ Variante", varName = "Name", allPh = "Alle Flugphasen",
         actBy = "Aktiviert durch", order = "Reihenfolge", del = "Variante löschen", delQ = "Variante wirklich löschen?",
-        varHint = "Oberste aktive Variante gilt. Leere Felder = Standard.",
+        varHint = "Oberste aktive Variante gilt. Leeres Feld = Standard, - = leer.",
     },
     en = {
         name = "LiveBild", template = "Template", noTpl = "Choose template", format = "Format", fits = "fits",
@@ -53,7 +53,7 @@ local LANG = {
         fmHint = "Flight modes appear here once they have been active.",
         variant = "Variant", addVar = "+ Variant", varName = "Name", allPh = "All flight modes",
         actBy = "Activated by", order = "Order", del = "Delete variant", delQ = "Really delete variant?",
-        varHint = "Topmost active variant wins. Empty fields = default.",
+        varHint = "Topmost active variant wins. Empty field = default, - = blank.",
     },
 }
 local function tr(k)
@@ -287,7 +287,11 @@ local function textOf(widget, el)
     if el.key then
         local v = widget.av and widget.data.var and widget.data.var[widget.av]
         local vt = v and v.t
-        if vt and vt[el.key] and vt[el.key] ~= "" then return vt[el.key] end
+        -- "-" heisst bewusst leer (statt leeres Feld = Standard)
+        if vt and vt[el.key] and vt[el.key] ~= "" then
+            if vt[el.key] == "-" then return "" end
+            return vt[el.key]
+        end
         local t = widget.data.txt[el.key]
         if t ~= nil then return t end
     end
@@ -875,8 +879,9 @@ local function wakeup(widget)
         return
     end
     local fm = currentFm(widget)
-    local st = readStates(widget)
     local av = activeVariant(widget, fm)
+    widget.av = av   -- vor readStates: "ohne Funktion" haengt von den Texten der Variante ab
+    local st = readStates(widget)
     local parts = { tostring(fm), tostring(av) }
     for i, s in ipairs(st) do parts[#parts + 1] = s.v .. (s.off and "o" or "") end
     local key = table.concat(parts, ",")
@@ -1084,7 +1089,7 @@ local function configure(widget)
         if var then
             local base = widget.data.txt[el.key]
             if base == nil then base = el.s or "" end
-            label = label .. " (" .. tr("default") .. ": " .. base .. ")"
+            label = label .. " (" .. tr("default") .. ": " .. (base ~= "" and base or "leer") .. ")"
         end
         local l = parent:addLine(label)
         form.addTextField(l, nil, function()
