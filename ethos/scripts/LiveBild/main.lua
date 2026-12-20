@@ -19,7 +19,7 @@
 -- Werte: die Kennung der Datendatei und der Vorlagenname.
 -- ============================================================
 
-local VERSION = "0.9.1"
+local VERSION = "0.9.2"
 local BASE      = "/scripts/LiveBild/"
 local TPL_DIR   = BASE .. "vorlagen/"
 local DATA_DIR  = BASE .. "modelle/"   -- Daten je Widget: <Modell>_<Vorlage>.lua
@@ -43,7 +43,7 @@ local LANG = {
         variant = "Variante", addVar = "+ Variante", varName = "Name", allPh = "Alle Flugphasen",
         actBy = "Aktiviert durch", order = "Reihenfolge", del = "Variante löschen", delQ = "Variante wirklich löschen?",
         varHint = "Oberste aktive Variante gilt. Leeres Feld = Standard, - = leer.",
-        newVar = "Neue Variante", whenActive = "Aktiv bei", always = "immer", noFm = "keine Flugphase",
+        variants = "Varianten", otherwise = "wenn keine Variante greift", texts = "Texte", textsOf = "Texte von", cancel = "Abbruch", newVar = "Neue Variante", whenActive = "Aktiv bei", always = "immer", noFm = "keine Flugphase",
         switch = "Schalter", manage = "Variante verschieben / löschen", textsHint = "Texte: leer = Standard, - = leer",
         curFm = "Aktive Flugphase", curVar = "Aktive Variante",
     },
@@ -58,7 +58,7 @@ local LANG = {
         variant = "Variant", addVar = "+ Variant", varName = "Name", allPh = "All flight modes",
         actBy = "Activated by", order = "Order", del = "Delete variant", delQ = "Really delete variant?",
         varHint = "Topmost active variant wins. Empty field = default, - = blank.",
-        newVar = "New variant", whenActive = "Active when", always = "always", noFm = "no flight mode",
+        variants = "Variants", otherwise = "when no variant applies", texts = "Texts", textsOf = "Texts of", cancel = "Cancel", newVar = "New variant", whenActive = "Active when", always = "always", noFm = "no flight mode",
         switch = "switch", manage = "Move / delete variant", textsHint = "Texts: empty = default, - = blank",
         curFm = "Active flight mode", curVar = "Active variant",
     },
@@ -1065,35 +1065,78 @@ local function configure(widget)
         if #parts == 0 then return tr("always") end
         return table.concat(parts, " + ")
     end
-    local vChoices = { { tr("default"), 0 } }
-    for i, v in ipairs(vars) do
-        local n = (v.n and v.n ~= "") and v.n or tr("variant")
-        vChoices[#vChoices + 1] = { i .. ". " .. n .. " (" .. condText(v) .. ")" .. (widget.av == i and " *" or ""), i }
+    local function slotList(line, widths)
+        local ok, raw = pcall(function() return form.getFieldSlots(line, widths) end)
+        if not ok or type(raw) ~= "table" then return {} end
+        local base = (raw[0] ~= nil) and 0 or 1
+        local out = {}
+        for i = 1, #widths do out[i] = raw[base + i - 1] end
+        return out
     end
-    local lV = form.addLine(tr("textsFor"))
-    form.addChoiceField(lV, nil, vChoices, function() return widget.editVar end, function(v)
-        widget.editVar = v
-        rebuild()
-    end)
-    local lAdd = form.addLine(tr("newVar"))
-    form.addButton(lAdd, nil, { text = "+", press = function()
+    local function vName(i) local v = vars[i]; return (v.n and v.n ~= "") and v.n or (tr("variant") .. " " .. i) end
+
+    -- 1. Varianten-Liste: Standard + jede Variante als eigene Zeile
+    form.addLine("== " .. tr("variants") .. " ==")
+    local function editBtn(line, slot, i)
+        form.addButton(line, slot, { text = (widget.editVar == i) and "> " .. tr("texts") or tr("texts"), press = function()
+            widget.editVar = i; rebuild(); return true
+        end })
+    end
+    local l0 = form.addLine((widget.editVar == 0 and "> " or "") .. tr("default") .. " (" .. tr("otherwise") .. ")")
+    editBtn(l0, nil, 0)
+    for i, v in ipairs(vars) do
+        local lbl = (widget.editVar == i and "> " or "") .. i .. ". " .. vName(i) .. " (" .. condText(v) .. ")" .. (widget.av == i and " *" or "")
+        local li = form.addLine(lbl)
+        local sl = slotList(li, { 70, 34, 34, 34 })
+        editBtn(li, sl[1], i)
+        form.addButton(li, sl[2], { text = "^", press = function()
+            if i > 1 then
+                vars[i], vars[i - 1] = vars[i - 1], vars[i]
+                if widget.editVar == i then widget.editVar = i - 1 elseif widget.editVar == i - 1 then widget.editVar = i end
+                saveVars(); rebuild()
+            end
+            return true
+        end })
+        form.addButton(li, sl[3], { text = "v", press = function()
+            if i < #vars then
+                vars[i], vars[i + 1] = vars[i + 1], vars[i]
+                if widget.editVar == i then widget.editVar = i + 1 elseif widget.editVar == i + 1 then widget.editVar = i end
+                saveVars(); rebuild()
+            end
+            return true
+        end })
+        form.addButton(li, sl[4], { text = "X", press = function()
+            local function doDel()
+                table.remove(vars, i)
+                if widget.editVar == i then widget.editVar = 0 elseif widget.editVar > i then widget.editVar = widget.editVar - 1 end
+                saveVars(); rebuild()
+            end
+            local ok = pcall(function()
+                form.openDialog({ title = tr("del"), message = tr("delQ") .. " (" .. vName(i) .. ")", width = 400,
+                    buttons = { { label = "OK", action = function() doDel(); return true end },
+                                { label = tr("cancel"), action = function() return true end } } })
+            end)
+            if not ok then doDel() end
+            return true
+        end })
+    end
+    form.addButton(form.addLine(""), nil, { text = tr("addVar"), press = function()
         vars[#vars + 1] = { n = tr("variant") .. " " .. (#vars + 1), all = true, ph = {}, t = {} }
         widget.editVar = #vars
         saveVars()
         rebuild()
         return true
     end })
+
+    -- 2. Bedingungen der gewaehlten Variante
     local var = widget.editVar > 0 and vars[widget.editVar] or nil
+    local editName = var and vName(widget.editVar) or tr("default")
     if var then
-        local vi = widget.editVar
-        local okP, cp = pcall(form.addExpansionPanel, tr("whenActive") .. ": " .. condText(var))
-        if not okP or not cp then cp = nil end
-        local function addL(lbl) if cp then return cp:addLine(lbl) end return form.addLine(lbl) end
-        if cp then pcall(function() cp:open(true) end) end
-        form.addTextField(addL(tr("varName")), nil, function() return var.n or "" end, function(v)
+        form.addLine("== " .. tr("variant") .. " " .. widget.editVar .. ": " .. editName .. " ==")
+        form.addTextField(form.addLine(tr("varName")), nil, function() return var.n or "" end, function(v)
             var.n = v; saveVars()
         end)
-        form.addBooleanField(addL(tr("allPh")), nil, function() return var.all ~= false end, function(v)
+        form.addBooleanField(form.addLine(tr("allPh")), nil, function() return var.all ~= false end, function(v)
             var.all = v; saveVars(); rebuild()
         end)
         if var.all == false then
@@ -1104,47 +1147,23 @@ local function configure(widget)
             for idx in pairs(seen) do idxs[#idxs + 1] = idx end
             table.sort(idxs)
             for _, idx in ipairs(idxs) do
-                form.addBooleanField(addL("   " .. seen[idx]), nil, function() return (var.ph or {})[idx] == true end, function(v)
+                form.addBooleanField(form.addLine("   " .. seen[idx]), nil, function() return (var.ph or {})[idx] == true end, function(v)
                     var.ph = var.ph or {}
                     var.ph[idx] = v or nil
                     saveVars()
                 end)
             end
         end
-        form.addSwitchField(addL(tr("actBy")), nil, function() return varSwitch(widget, var) end, function(v)
+        form.addSwitchField(form.addLine(tr("actBy")), nil, function() return varSwitch(widget, var) end, function(v)
             var.sw = sourceToTable(v) or nil
             if widget.swCache then widget.swCache[var] = v or false end
             saveVars()
         end)
-        local okM, mp = pcall(form.addExpansionPanel, tr("manage"))
-        if not okM then mp = nil end
-        if mp then pcall(function() mp:open(false) end) end
-        local function addM(lbl) if mp then return mp:addLine(lbl) end return form.addLine(lbl) end
-        local lO = addM(tr("order"))
-        local slots = nil
-        pcall(function() slots = form.getFieldSlots(lO, { 0, 0 }) end)
-        form.addButton(lO, slots and slots[0] or nil, { text = "^", press = function()
-            if vi > 1 then vars[vi], vars[vi - 1] = vars[vi - 1], vars[vi]; widget.editVar = vi - 1; saveVars(); rebuild() end
-            return true
-        end })
-        form.addButton(lO, slots and slots[1] or nil, { text = "v", press = function()
-            if vi < #vars then vars[vi], vars[vi + 1] = vars[vi + 1], vars[vi]; widget.editVar = vi + 1; saveVars(); rebuild() end
-            return true
-        end })
-        form.addButton(addM(""), nil, { text = tr("del"), press = function()
-            local function doDel()
-                table.remove(vars, vi); widget.editVar = 0; saveVars(); rebuild()
-            end
-            local ok = pcall(function()
-                form.openDialog({ title = tr("del"), message = tr("delQ"), width = 400,
-                    buttons = { { label = "OK", action = function() doDel(); return true end },
-                                { label = "Abbruch", action = function() return true end } } })
-            end)
-            if not ok then doDel() end
-            return true
-        end })
-        form.addStaticText(form.addLine(tr("textsHint")), nil, "")
     end
+
+    -- 3. Texte der gewaehlten Variante (bzw. Standard)
+    form.addLine("== " .. tr("textsOf") .. " " .. editName .. " ==")
+    if var then form.addLine(tr("textsHint")) end
 
     local function textField(parent, el)
         local label = rowLabel(el)

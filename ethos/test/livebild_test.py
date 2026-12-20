@@ -262,17 +262,16 @@ def main():
     # Varianten (wie BmpPro-Regeln): Standard + Varianten mit Flugphase/Schalter
     def cfg():
         S['form'].clear(); wd.configure(w)
-    def press(text):
-        for r in S['form']:
-            if isinstance(r, dict) and r['kind'] == 'addButton' and r['args'][0].text == text:
-                r['args'][0].press(); return True
-        raise AssertionError('Knopf fehlt: ' + text)
+    def press(text, n=0):
+        hits = [r for r in S['form'] if isinstance(r, dict) and r['kind'] == 'addButton' and r['args'][0].text == text]
+        if len(hits) <= n: raise AssertionError('Knopf fehlt: ' + text)
+        hits[n]['args'][0].press(); return True
     def tfields():
         return [r for r in S['form'] if isinstance(r, dict) and r['kind'] == 'addTextField' and r['label'] != 'Name']
     def shown():
         wd.wakeup(w); S['canvas'] = Canvas(100, 228); wd.paint(w); return dict(S['canvas'].texts)
     fm.update({'idx': 1, 'name': 'Gelaende'}); wd.wakeup(w)
-    cfg(); press('+')
+    cfg(); press('+ Variante')
     check(w.editVar == 1, 'Neue Variante wird gleich bearbeitet')
     find(S['form'], 'addBooleanField', 'Alle Flugphasen')['args'][1](False)
     phs = [r['label'] for r in S['form'] if isinstance(r, dict) and r['kind'] == 'addBooleanField']
@@ -290,7 +289,7 @@ def main():
     T = shown()
     check(T.get('Kriech') == (255, 255, 255), 'FM0 zeigt Standardtext')
     # zweite Variante per Schalter
-    cfg(); press('+')
+    cfg(); press('+ Variante')
     find(S['form'], 'addSwitchField', 'Aktiviert durch')['args'][1](lua.globals()._mksrc('SW', 9, 0))
     tfields()[3]['args'][1]('Sw.')
     srcvals['SW:9'] = -1024
@@ -299,21 +298,21 @@ def main():
     check(shown().get('Sw.') == (255, 255, 255), 'Schalter-Variante an: eigener Text')
     fm.update({'idx': 1, 'name': 'Gelaende'})
     check(shown().get('Gel.') == (255, 255, 255), 'beide aktiv: oberste Variante gewinnt')
-    cfg(); press('^')
+    cfg(); press('^', 1)
     check(w.editVar == 1, 'Variante nach oben verschoben')
     check(shown().get('Sw.') == (255, 255, 255), 'nach Verschieben gewinnt die Schalter-Variante')
     tfields()[3]['args'][1]('-')
     T = shown()
     check('Sw.' not in T and 'Kriech' not in T, '"-" in der Variante = bewusst leer')
     cfg(); tfields()[3]['args'][1]('Sw.')
-    cfg(); press('Variante löschen')
+    cfg(); press('X', 0)
     check(shown().get('Gel.') == (255, 255, 255), 'Schalter-Variante gelöscht, FM-Variante bleibt')
     srcvals['SW:9'] = 0
     fm.update({'idx': 0, 'name': 'Normal'}); wd.wakeup(w)
 
     # Ohne Funktion ergibt sich, wenn alle Texte eines Gebers leer sind
     S['form'].clear(); wd.configure(w)
-    find(S['form'], 'addChoiceField', 'Texte für')['args'][2](0)
+    [r for r in S['form'] if isinstance(r, dict) and r['kind'] == 'addButton'][0]['args'][0].press()
     S['form'].clear(); wd.configure(w)
     txts = [r for r in S['form'] if isinstance(r, dict) and r['kind'] == 'addTextField']
     check(not [r for r in S['form'] if isinstance(r, dict) and r['kind'] == 'addBooleanField'], 'keine Haken Umkehren/Ohne Funktion mehr')
