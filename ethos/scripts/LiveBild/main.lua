@@ -19,7 +19,7 @@
 -- Werte: die Kennung der Datendatei und der Vorlagenname.
 -- ============================================================
 
-local VERSION = "0.6.1"
+local VERSION = "0.6.2"
 local BASE      = "/scripts/LiveBild/"
 local TPL_DIR   = BASE .. "vorlagen/"
 local DIM       = {70, 70, 70}     -- inaktiv / nicht belegt
@@ -535,7 +535,7 @@ local function trackPoint(el, f, kind)
     local mi = el.mi or 0
     if kind and kind ~= "prop" then mi = mi + dotR(el) end
     -- Schieber (proportional) laeuft nur zwischen den Pfeilspitzen; die Spitzen bleiben immer stehen
-    if kind == "prop" and (el.t == "arrow" or el.t == "arc") then mi = mi + headSize(el) + (el.w or 1) + 2 end
+    if kind == "prop" and (el.t == "arrow" or el.t == "arc") then mi = mi + headSize(el) + (el.w or 1) - 1 end
     if el.t == "arc" then
         local sw = el.sw or 90
         local d = math.min(math.abs(sw) / 2, math.deg(mi / math.max(el.r or 1, 1)))
