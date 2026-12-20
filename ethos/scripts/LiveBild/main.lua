@@ -182,6 +182,7 @@ local function loadTemplate(widget)
         if t and type(t.el) == "table" and type(t.ctl) == "table" then widget.tpl = t end
     end
     widget.fonts = nil
+    widget.fgKey = nil
     widget.bmp = nil
     widget.masks = {}
 end
@@ -435,7 +436,7 @@ local function measureFonts(widget)
         if f ~= nil then
             lcd.font(f)
             local _, th = lcd.getTextSize("Ag")
-            widget.fonts[#widget.fonts + 1] = { f = f, h = th }
+            widget.fonts[#widget.fonts + 1] = { f = f, h = th, i = #widget.fonts + 1 }
         end
     end
 end
@@ -466,9 +467,13 @@ local function fontFor(widget, el, txt)
     return smallest
 end
 
-local function drawText(widget, el, txt)
+local function drawText(widget, el, txt, small)
     if txt == nil or txt == "" then return end
-    local fe = fontFor(widget, el, txt)
+    if small and el.si then
+        -- inaktive Stellung kleiner, vertikal auf die Mitte der grossen Zeile gesetzt
+        el = setmetatable({ size = el.si, y = el.y + ((el.size or 16) - el.si) / 2, fg = false }, { __index = el })
+    end
+    local fe = (el.fg and widget.fgFont and widget.fgFont[el.fg]) or fontFor(widget, el, txt)
     if fe then lcd.font(fe.f) end
     local flags = (el.al == "c" and CENTERED) or (el.al == "r" and RIGHT) or LEFT
     if el.vert then
@@ -560,9 +565,30 @@ local function shape(el, col, fill, noStart, noEnd)
     drawShape(el, col, fill, noStart, noEnd)
 end
 
-local function text(widget, el, col)
-    if not el.dyn and el.m and drawM(el.m, col) then return end
-    setColor(col); drawText(widget, el, textOf(widget, el))
+local function text(widget, el, col, small)
+    if not (small and el.si) and not el.dyn and el.m and drawM(el.m, col) then return end
+    setColor(col); drawText(widget, el, textOf(widget, el), small)
+end
+
+-- Schriftgruppen (fg): alle Texte einer Gruppe bekommen dieselbe Schrift,
+-- und zwar die kleinste, die fuer einen von ihnen noetig ist. So bleibt
+-- die Schrift gleichmaessig, auch wenn ein Wort laenger ist.
+local function updateFontGroups(widget)
+    local key = tostring(widget.fm) .. ":" .. tostring(widget.txtVer or 0)
+    if widget.fgKey == key then return end
+    widget.fgKey = key
+    widget.fgFont = {}
+    local best = {}
+    for _, el in ipairs(widget.tpl.el) do
+        if el.t == "text" and el.fg then
+            local txt = textOf(widget, el)
+            if txt ~= "" then
+                local fe = fontFor(widget, el, txt)
+                if fe and (not best[el.fg] or fe.i < best[el.fg].i) then best[el.fg] = fe end
+            end
+        end
+    end
+    widget.fgFont = best
 end
 
 local function paintTemplate(widget, ww, wh)
@@ -581,6 +607,7 @@ local function paintTemplate(widget, ww, wh)
         setColor(tpl.bg or BLACK)
         lcd.drawFilledRectangle(0, 0, ww, wh)
     end
+    updateFontGroups(widget)
     local st = widget.states or readStates(widget)
     local markers = {}
     for _, el in ipairs(tpl.el) do
@@ -605,7 +632,7 @@ local function paintTemplate(widget, ww, wh)
                     if kind == "prop" then active = (p == 0) or (p < 0 and v < 0) or (p > 0 and v >= 0)
                     else active = (p == posOf(v)) end
                     if active or not el.only then
-                        text(widget, el, active and (kind == "prop" and col or ACTIVE) or DIM)
+                        text(widget, el, active and (kind == "prop" and col or ACTIVE) or DIM, not active)
                     end
                 end
             elseif role == "press" then
@@ -688,6 +715,7 @@ end
 
 local function changed(widget)
     widget.configured = true
+    widget.txtVer = (widget.txtVer or 0) + 1
     saveData(widget)
     widget.stateKey = ""
 end
