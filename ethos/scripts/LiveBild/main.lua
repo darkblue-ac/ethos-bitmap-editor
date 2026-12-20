@@ -19,7 +19,7 @@
 -- Werte: die Kennung der Datendatei und der Vorlagenname.
 -- ============================================================
 
-local VERSION = "1.2.1"
+local VERSION = "1.2.2"
 local BASE      = "/scripts/LiveBild/"
 local TPL_DIR   = BASE .. "vorlagen/"
 local DIM       = {70, 70, 70}     -- inaktiv / nicht belegt
@@ -249,8 +249,10 @@ end
 -- ------------------------------------------------------------
 -- Zustand der Geber
 -- ------------------------------------------------------------
+-- Schalterstellung -1/0/1. Ethos liefert bei Schaltern je nach Geber -1024/0/1024 oder -100/0/100
+-- (auf der Funke gesehen: Getriebe blieb in der Mitte), daher eine kleine Schwelle.
 local function posOf(v)
-    if v < -341 then return -1 elseif v > 341 then return 1 end
+    if v < -50 then return -1 elseif v > 50 then return 1 end
     return 0
 end
 
@@ -886,8 +888,17 @@ local function configure(widget)
         end)
     end
 
-    -- je Geber ein aufklappbarer Bereich
-    for i, c in ipairs(tpl.ctl) do
+    -- je Geber ein aufklappbarer Bereich: erst alle Schalter, dann Taster, dann Proportionale
+    local order = {}
+    for i = 1, #tpl.ctl do order[i] = i end
+    local rank = { sw = 1, ta = 2, prop = 3 }
+    table.sort(order, function(a, b)
+        local ra, rb = rank[tpl.ctl[a].kind or "sw"] or 4, rank[tpl.ctl[b].kind or "sw"] or 4
+        if ra ~= rb then return ra < rb end
+        return a < b
+    end)
+    for _, i in ipairs(order) do
+        local c = tpl.ctl[i]
         local title = c.name
         if type(c.src) == "string" and c.src ~= "" then title = title .. " (" .. c.src .. ")" end
         local ok, panel = pcall(form.addExpansionPanel, title)

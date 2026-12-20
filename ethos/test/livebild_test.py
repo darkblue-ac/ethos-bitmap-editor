@@ -227,18 +227,18 @@ def main():
     check(S['dirty'] >= 1, 'model.dirty() aufgerufen')
     panels = [r[1] for r in S['form'] if isinstance(r, tuple) and r[0] == 'panel']
     print('   Panels:', panels)
-    check(panels[:4] == ['Licht', 'Hupe', 'Getriebe', 'Lautstärke'], 'Ein Bereich pro Geber')
+    check(panels[:4] == ['Licht', 'Getriebe', 'Hupe', 'Lautstärke'], 'Ein Bereich pro Geber, erst Schalter, dann Taster')
 
     # Quellen setzen: Licht = SA, Getriebe = SB, Lautstärke = S1, Hupe bleibt leer
     srcs = [r for r in S['form'] if isinstance(r, dict) and r['kind'] == 'addSourceField']
     srcs[0]['args'][1](lua.globals()._mksrc('SW', 0, 0))
-    srcs[2]['args'][1](lua.globals()._mksrc('SW', 1, 0))
+    srcs[1]['args'][1](lua.globals()._mksrc('SW', 1, 0))
     srcs[3]['args'][1](lua.globals()._mksrc('POT', 0, 0))
     # Texte aendern: Licht-Ueberschrift -> "Scheinw."; 1. Gang -> "Kriech"
     txts = [r for r in S['form'] if isinstance(r, dict) and r['kind'] == 'addTextField']
     print('   Textfelder:', [t['label'] for t in txts])
     txts[1]['args'][1]('Scheinw.')
-    txts[4]['args'][1]('Kriech')
+    txts[3]['args'][1]('Kriech')
 
     # Stellungen
     srcvals.update({'SW:0': -1024, 'SW:1': 0, 'POT:0': 600})
@@ -252,6 +252,10 @@ def main():
     check(T.get('Scheinw.') == (160, 160, 160), 'geaenderte Ueberschrift')
     check('Hupe' not in T, 'Hupe ohne Quelle: kein Text')
     check(T.get('2. Gang') == (255, 255, 255) and T.get('Kriech') == (70, 70, 70), 'Getriebe Mitte aktiv')
+    # Schalter, die -100/0/100 liefern (auf der Funke gesehen)
+    srcvals['SW:1'] = 100; wd.wakeup(w); S['canvas'] = Canvas(100, 228); wd.paint(w); T1 = dict(S['canvas'].texts)
+    check(T1.get('3. Gang') == (255, 255, 255), 'Schalter mit Werten -100..100 wird erkannt')
+    srcvals['SW:1'] = 0; wd.wakeup(w)
     check(T.get('laut') == (255, 147, 0) and T.get('leise') == (70, 70, 70), 'Lautstaerke: laut aktiv orange')
 
     # Flugphasen-Text: Phase 1 "Gelaende" -> 1. Gang heisst "Gel."
@@ -264,8 +268,8 @@ def main():
     fch['args'][2](1)
     txts = [r for r in S['form'] if isinstance(r, dict) and r['kind'] == 'addTextField']
     print('   Textfelder FM1:', [t['label'] for t in txts][:5])
-    check(txts[4]['args'][0]() == '', 'Flugphasen-Feld startet leer (= Standard)')
-    txts[4]['args'][1]('Gel.')
+    check(txts[3]['args'][0]() == '', 'Flugphasen-Feld startet leer (= Standard)')
+    txts[3]['args'][1]('Gel.')
     srcvals['SW:1'] = -1024; wd.wakeup(w)
     S['canvas'] = Canvas(100, 228); wd.paint(w); T = dict(S['canvas'].texts)
     check(T.get('Gel.') == (255, 255, 255), 'Flugphasen-Text aktiv in FM1')
@@ -280,7 +284,7 @@ def main():
     txts = [r for r in S['form'] if isinstance(r, dict) and r['kind'] == 'addTextField']
     check(not [r for r in S['form'] if isinstance(r, dict) and r['kind'] == 'addBooleanField'], 'keine Haken Umkehren/Ohne Funktion mehr')
     print('   Textfelder:', [t['label'] for t in txts])
-    for k in (4, 5, 6): txts[k]['args'][1]('')   # Getriebe: alle Texte leer
+    for k in (3, 4, 5): txts[k]['args'][1]('')   # Getriebe: alle Texte leer
     wd.wakeup(w)
     S['canvas'] = Canvas(100, 228); wd.paint(w); T = dict(S['canvas'].texts)
     S['canvas'].img.save(OUT + '/02_panel_off.png')
