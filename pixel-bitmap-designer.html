@@ -727,7 +727,7 @@
       role:'Rolle', role_sym:'Symbol (wird grau, wenn nicht belegt)', role_track:'Weg mit Marker (Punkt/Schieber)', role_press:'Drück-Anzeige (leuchtet beim Drücken)',
       role_label:'Beschriftung', role_needle:'Zeiger (dreht um Punkt 1)', mcolor:'Farbe des Markers', acolor:'Farbe, wenn aktiv', si:'Schriftgröße, wenn nicht aktiv (leer = gleich)', fg:'Schriftgruppe (gleicher Name = gleich große Schrift auf der Funke)', only:'Nur zeigen, wenn diese Stellung aktiv ist', mi:'Marker-Weg kürzen (px je Ende, 0 = Punkt deckt Spitze)', role_pos_m1:'Stellung oben / links (−)', role_pos_0:'Stellung Mitte', role_pos_p1:'Stellung unten / rechts (+)',
       dyn:'Text auf der Funke pro Modell änderbar', mw:'Max. Breite auf der Funke (px, leer = wie jetzt)', preview:'Live-Vorschau anzeigen', off:'nicht belegt',
-      export_btn:'Live-Vorlage für die Funke exportieren (ZIP)', export_note:'Den Inhalt des ZIP direkt auf die SD-Karte entpacken (landet in /scripts/LiveBild/vorlagen/). Grafik kommt als geglättetes Bild, änderbare Texte und Marker zeichnet die Funke live.',
+      export_btn:'Live-Vorlage für die Funke exportieren (ZIP)', blk_btn:'Schalter-Block einfügen …', blk_h:'Schalter-Block nach den Regeln', blk_note:'Der Editor setzt Überschrift, Linie, Punkt, Abstände und Farben selbst (Regeln wie XE-Top v2). Der Block ist gruppiert und lässt sich als Ganzes verschieben.', blk_ctl:'Geber (Name)', blk_kind:'Art', blk_k_sw2:'Schalter 2 Stellungen', blk_k_sw3:'Schalter 3 Stellungen', blk_k_ta3:'Taster 3-Stufen (oben / unten)', blk_side:'Linie', blk_side_r:'rechts vom Text (linke Bildhälfte)', blk_side_l:'links vom Text (rechte Bildhälfte)', blk_head:'Überschrift (leer = keine)', blk_t1:'Text oben', blk_t2:'Text Mitte', blk_t3:'Text unten', blk_w:'Breite', blk_fs:'Schriftgröße', blk_ok:'Einfügen', blk_cancel:'Abbrechen', export_note:'Den Inhalt des ZIP direkt auf die SD-Karte entpacken (landet in /scripts/LiveBild/vorlagen/). Grafik kommt als geglättetes Bild, änderbare Texte und Marker zeichnet die Funke live.',
       none:'Noch keine Geber. Wähle ein Element und stelle rechts unter „Live“ einen Geber ein.', assign_all:'Geber für alle gewählten setzen',
       export_name:'Name der Live-Vorlage (ohne Endung, max. 20 Zeichen):', export_warn:'Hinweis: {n} Element(e) sind gedreht. Das Widget zeichnet Text nicht gedreht.',
       pos_m1:'−', pos_0:'●', pos_p1:'+'
@@ -738,7 +738,7 @@
       role:'Role', role_sym:'Symbol (turns grey when unused)', role_track:'Track with marker (dot/slider)', role_press:'Press indicator (lights when pressed)',
       role_label:'Label', role_needle:'Needle (turns around point 1)', mcolor:'Marker color', acolor:'Color when active', si:'Font size when inactive (empty = same)', fg:'Font group (same name = same font size on the radio)', only:'Show only while this position is active', mi:'Shorten marker travel (px per end, 0 = dot covers tip)', role_pos_m1:'Position top / left (−)', role_pos_0:'Position middle', role_pos_p1:'Position bottom / right (+)',
       dyn:'Text can be changed per model on the radio', mw:'Max. width on the radio (px, empty = as now)', preview:'Show live preview', off:'unused',
-      export_btn:'Export live template for the radio (ZIP)', export_note:'Unzip onto the SD card root (goes to /scripts/LiveBild/vorlagen/). Graphics come as smoothed images; editable texts and markers are drawn live by the radio.',
+      export_btn:'Export live template for the radio (ZIP)', blk_btn:'Insert switch block …', blk_h:'Switch block by the rules', blk_note:'The editor sets heading, line, dot, spacing and colors itself (rules as XE-Top v2). The block is grouped and moves as a whole.', blk_ctl:'Control (name)', blk_kind:'Type', blk_k_sw2:'Switch 2 positions', blk_k_sw3:'Switch 3 positions', blk_k_ta3:'3-way button (up / down)', blk_side:'Line', blk_side_r:'right of text (left half)', blk_side_l:'left of text (right half)', blk_head:'Heading (empty = none)', blk_t1:'Text top', blk_t2:'Text middle', blk_t3:'Text bottom', blk_w:'Width', blk_fs:'Font size', blk_ok:'Insert', blk_cancel:'Cancel', export_note:'Unzip onto the SD card root (goes to /scripts/LiveBild/vorlagen/). Graphics come as smoothed images; editable texts and markers are drawn live by the radio.',
       none:'No controls yet. Select an element and choose a control under "Live" on the right.', assign_all:'Set control for all selected',
       export_name:'Name of the live template (no extension, max 20 characters):', export_warn:'Note: {n} element(s) are rotated. The widget does not draw rotated text.',
       pos_m1:'−', pos_0:'●', pos_p1:'+'
@@ -837,6 +837,7 @@
       else h += `<div class="row3" style="margin-top:4px">${[-1024,0,1024].map(v=>`<button data-simb="${i}" data-v="${v}" class="${livePosOf(s.v)===livePosOf(v)?'active':''}">${lv(v<0?'pos_m1':v>0?'pos_p1':'pos_0')}</button>`).join('')}</div>`;
       h += `<div class="checkboxrow"><input type="checkbox" data-simoff="${i}" ${s.off?'checked':''}><label style="margin:0">${lv('off')}</label></div></div>`;
     });
+    h += `<button id="liveBlock" style="width:100%;margin-top:10px">${lv('blk_btn')}</button>`;
     h += `<button id="liveExport" style="width:100%;margin-top:10px">${lv('export_btn')}</button><div class="small" style="margin-top:4px">${lv('export_note')}</div>`;
     box.innerHTML = h;
     box.querySelector('#livePrev').addEventListener('change', e=>{ state.livePreview = e.target.checked; render(); });
@@ -844,6 +845,65 @@
     box.querySelectorAll('[data-simb]').forEach(b=>b.addEventListener('click', ()=>{ simOf(ctls[+b.dataset.simb].name).v = +b.dataset.v; render(); renderLiveSection(); }));
     box.querySelectorAll('[data-simoff]').forEach(cb=>cb.addEventListener('change', ()=>{ simOf(ctls[+cb.dataset.simoff].name).off = cb.checked; render(); }));
     box.querySelector('#liveExport').addEventListener('click', exportLiveTemplate);
+    box.querySelector('#liveBlock').addEventListener('click', liveBlockDialog);
+  }
+  // ---------- Schalter-Block nach festen Regeln (Stefan, XE-Top v2 / Variante C3) ----------
+  // Eine Stelle für alle Regeln: Änderungen hier wirken auf jeden neu eingefügten Block.
+  const LIVE_RULES = { hdrColor:'#a0a0a0', hdrSize:12, hdrGap:3, size:13, gap:15, margin:4, edge:3, lw:2,
+    swColor:'#ffffff', taColor:'#00f900', swActive:'#ffffff', fgPos:'p', fgHead:'h' };
+  function liveBlockElements(o){
+    const R = LIVE_RULES, kind = o.kind==='ta3' ? 'ta' : 'sw', col = kind==='ta' ? R.taColor : R.swColor;
+    const fs = +o.fs || R.size, bw = +o.w || 52, x = Math.round(+o.x||0), y0 = Math.round(+o.y||0);
+    const r = Math.max(2.5, 1.5*R.lw + 0.8);
+    const lineLeft = o.side==='l';
+    const ax = lineLeft ? x + R.edge : x + bw - R.edge;
+    const tx = lineLeft ? ax + R.margin : ax - R.margin;
+    const al = lineLeft ? 'left' : 'right';
+    const mw = Math.round(lineLeft ? x + bw - 1 - tx : tx - x - 1);
+    const top = y0 + R.hdrSize + R.hdrGap;
+    const ys = [top, top + R.gap, top + 2*R.gap];
+    const cy = ys.map(v=>v + (fs+1)/2);
+    const T = (tx_, ty, t, c, size, a, live)=>({type:'text', x:tx_, y:ty, text:t, fontSize:size, fontFamily:'Arial', align:a, color:c, bold:false, rotation:0, vertical:false, live});
+    const out = [];
+    if(o.head) out.push(T(x + bw/2, y0, o.head, R.hdrColor, R.hdrSize, 'center', {ctl:o.ctl, kind, role:'label', dyn:true, mw:bw-3, fg:R.fgHead}));
+    out.push({type:'line', x1:ax, y1:Math.round((cy[0]-r)*10)/10, x2:ax, y2:Math.round((cy[2]+r)*10)/10, color:col, strokeWidth:R.lw, live:{ctl:o.ctl, kind, role:'track'}});
+    const rows = o.kind==='sw3' ? [[o.t1,-1],[o.t2,0],[o.t3,1]] : [[o.t1,-1],[o.t3,1]];
+    rows.forEach(([t,pos])=>{
+      const i = pos+1;
+      const live = {ctl:o.ctl, kind, role:'pos', pos, dyn:true, mw, fg:R.fgPos};
+      if(kind==='sw') live.acolor = R.swActive;
+      out.push(T(tx, ys[i], t||'', '#ffffff', fs, al, live));
+    });
+    return out;
+  }
+  function liveBlockDialog(){
+    const n = liveCtls().length + 1;
+    const f = (id, label, val, type='text')=>`<label>${label}</label><input id="${id}" type="${type}" value="${escapeHtml(String(val))}">`;
+    const m = modal(`<h3>${lv('blk_h')}</h3><div class="small" style="margin-bottom:6px">${lv('blk_note')}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 12px">
+      <div>${f('bCtl', lv('blk_ctl'), 'Schalter '+n)}
+      <label>${lv('blk_kind')}</label><select id="bKind"><option value="sw2">${lv('blk_k_sw2')}</option><option value="sw3">${lv('blk_k_sw3')}</option><option value="ta3">${lv('blk_k_ta3')}</option></select>
+      <label>${lv('blk_side')}</label><select id="bSide"><option value="r">${lv('blk_side_r')}</option><option value="l">${lv('blk_side_l')}</option></select>
+      ${f('bHead', lv('blk_head'), 'Text')}</div>
+      <div>${f('bT1', lv('blk_t1'), 'an')}<span id="bT2w">${f('bT2', lv('blk_t2'), 'Mitte')}</span>${f('bT3', lv('blk_t3'), 'aus')}
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:4px">${f('bX','X',0,'number')}${f('bY','Y',0,'number')}${f('bW',lv('blk_w'),52,'number')}${f('bFs',lv('blk_fs'),LIVE_RULES.size,'number')}</div></div></div>
+      <div style="display:flex;gap:6px;justify-content:flex-end;margin-top:10px"><button data-a="cancel">${lv('blk_cancel')}</button><button data-a="ok" class="active">${lv('blk_ok')}</button></div>`);
+    const kindSel = m.querySelector('#bKind');
+    const upd = ()=>{ m.querySelector('#bT2w').style.display = kindSel.value==='sw3' ? '' : 'none'; };
+    kindSel.addEventListener('change', upd); upd();
+    m.onclick = e=>{
+      const a = e.target.dataset && e.target.dataset.a; if(!a) return;
+      if(a==='cancel'){ closeModal(); return; }
+      const v = id=>m.querySelector('#'+id).value;
+      const els = liveBlockElements({ctl:v('bCtl').trim()||('Schalter '+n), kind:v('bKind'), side:v('bSide'), head:v('bHead'), t1:v('bT1'), t2:v('bT2'), t3:v('bT3'), x:v('bX'), y:v('bY'), w:v('bW'), fs:v('bFs')});
+      const gid = state.nextGroupId++;
+      els.forEach(el=>{ el.id = newId(); el.groupId = gid; });
+      state.elements.push(...els);
+      closeModal();
+      setSelection(els.map(e=>e.id));
+      render(); refreshList(); renderLiveSection(); histCommit();
+    };
+    m.querySelector('#bCtl').focus();
   }
   function liveRoleOptions(el){
     if(el.type==='text') return ['label','pos:-1','pos:0','pos:1'];
