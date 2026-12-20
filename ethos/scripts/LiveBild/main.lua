@@ -19,10 +19,11 @@
 -- Werte: die Kennung der Datendatei und der Vorlagenname.
 -- ============================================================
 
-local VERSION = "0.9.2"
+local VERSION = "0.9.3"
 local BASE      = "/scripts/LiveBild/"
 local TPL_DIR   = BASE .. "vorlagen/"
-local DATA_DIR  = BASE .. "modelle/"   -- Daten je Widget: <Modell>_<Vorlage>.lua
+local DATA_DIR  = BASE .. "modelle/"
+local STD_MARK  = "(Standard)"   -- in Varianten: Feld uebernimmt den Standardtext
 local DIM       = {70, 70, 70}     -- inaktiv / nicht belegt
 local DIM2      = {130, 130, 130}  -- Marker, wenn nicht belegt
 local ACTIVE    = {0, 249, 0}      -- aktive Stellung (Schalter, Taster)
@@ -42,9 +43,9 @@ local LANG = {
         fmHint = "Flugphasen erscheinen hier, sobald sie einmal aktiv waren.",
         variant = "Variante", addVar = "+ Variante", varName = "Name", allPh = "Alle Flugphasen",
         actBy = "Aktiviert durch", order = "Reihenfolge", del = "Variante löschen", delQ = "Variante wirklich löschen?",
-        varHint = "Oberste aktive Variante gilt. Leeres Feld = Standard, - = leer.",
-        variants = "Varianten", otherwise = "wenn keine Variante greift", texts = "Texte", textsOf = "Texte von", cancel = "Abbruch", newVar = "Neue Variante", whenActive = "Aktiv bei", always = "immer", noFm = "keine Flugphase",
-        switch = "Schalter", manage = "Variante verschieben / löschen", textsHint = "Texte: leer = Standard, - = leer",
+        varHint = "Oberste aktive Variante gilt. (Standard) = Text vom Standard.",
+        variants = "Varianten", edit = "Bearbeiten", otherwise = "wenn keine Variante greift", texts = "Texte", textsOf = "Texte von", cancel = "Abbruch", newVar = "Neue Variante", whenActive = "Aktiv bei", always = "immer", noFm = "keine Flugphase",
+        switch = "Schalter", manage = "Variante verschieben / löschen", textsHint = "(Standard) = Text vom Standard, leer = leer",
         curFm = "Aktive Flugphase", curVar = "Aktive Variante",
     },
     en = {
@@ -57,9 +58,9 @@ local LANG = {
         fmHint = "Flight modes appear here once they have been active.",
         variant = "Variant", addVar = "+ Variant", varName = "Name", allPh = "All flight modes",
         actBy = "Activated by", order = "Order", del = "Delete variant", delQ = "Really delete variant?",
-        varHint = "Topmost active variant wins. Empty field = default, - = blank.",
-        variants = "Variants", otherwise = "when no variant applies", texts = "Texts", textsOf = "Texts of", cancel = "Cancel", newVar = "New variant", whenActive = "Active when", always = "always", noFm = "no flight mode",
-        switch = "switch", manage = "Move / delete variant", textsHint = "Texts: empty = default, - = blank",
+        varHint = "Topmost active variant wins. (Standard) = text from default.",
+        variants = "Variants", edit = "Edit", otherwise = "when no variant applies", texts = "Texts", textsOf = "Texts of", cancel = "Cancel", newVar = "New variant", whenActive = "Active when", always = "always", noFm = "no flight mode",
+        switch = "switch", manage = "Move / delete variant", textsHint = "(Standard) = text from default, empty = blank",
         curFm = "Active flight mode", curVar = "Active variant",
     },
 }
@@ -280,6 +281,10 @@ local function loadData(widget)
             end
         end
         d.fm = {}
+        -- bis 0.9.2 hiess "-" bewusst leer; jetzt ist leer einfach leer
+        for _, v in ipairs(d.var) do
+            for k, t in pairs(v.t or {}) do if t == "-" then v.t[k] = "" end end
+        end
         widget.data = d
         for name, st in pairs(d.src or {}) do widget.src[name] = tableToSource(st) end
         -- Modell kopiert? Dann eigene Datei anlegen, damit Aenderungen
@@ -316,11 +321,8 @@ local function textOf(widget, el)
     if el.key then
         local v = widget.av and widget.data.var and widget.data.var[widget.av]
         local vt = v and v.t
-        -- "-" heisst bewusst leer (statt leeres Feld = Standard)
-        if vt and vt[el.key] and vt[el.key] ~= "" then
-            if vt[el.key] == "-" then return "" end
-            return vt[el.key]
-        end
+        -- Eintrag vorhanden = gilt (auch leer); kein Eintrag = Standard
+        if vt and vt[el.key] ~= nil then return vt[el.key] end
         local t = widget.data.txt[el.key]
         if t ~= nil then return t end
     end
@@ -1078,16 +1080,17 @@ local function configure(widget)
     -- 1. Varianten-Liste: Standard + jede Variante als eigene Zeile
     form.addLine("== " .. tr("variants") .. " ==")
     local function editBtn(line, slot, i)
-        form.addButton(line, slot, { text = (widget.editVar == i) and "> " .. tr("texts") or tr("texts"), press = function()
+        form.addButton(line, slot, { text = tr("edit"), press = function()
             widget.editVar = i; rebuild(); return true
         end })
     end
     local l0 = form.addLine((widget.editVar == 0 and "> " or "") .. tr("default") .. " (" .. tr("otherwise") .. ")")
-    editBtn(l0, nil, 0)
+    local s0 = slotList(l0, { 150 })
+    editBtn(l0, s0[1], 0)
     for i, v in ipairs(vars) do
         local lbl = (widget.editVar == i and "> " or "") .. i .. ". " .. vName(i) .. " (" .. condText(v) .. ")" .. (widget.av == i and " *" or "")
         local li = form.addLine(lbl)
-        local sl = slotList(li, { 70, 34, 34, 34 })
+        local sl = slotList(li, { 150, 40, 40, 40 })
         editBtn(li, sl[1], i)
         form.addButton(li, sl[2], { text = "^", press = function()
             if i > 1 then
@@ -1174,14 +1177,19 @@ local function configure(widget)
         end
         local l = parent:addLine(label)
         form.addTextField(l, nil, function()
-            if var then return (var.t or {})[el.key] or "" end
+            if var then
+                local t = (var.t or {})[el.key]
+                if t == nil then return STD_MARK end
+                return t
+            end
             local t = widget.data.txt[el.key]
             if t == nil then t = el.s or "" end
             return t
         end, function(v)
             if var then
                 var.t = var.t or {}
-                if v == "" then var.t[el.key] = nil else var.t[el.key] = v end
+                local l = (v or ""):lower():gsub("^%s+", ""):gsub("%s+$", "")
+                if l == STD_MARK:lower() or l == "standard" or l == "(std)" then var.t[el.key] = nil else var.t[el.key] = v end
             else
                 widget.data.txt[el.key] = v
             end
