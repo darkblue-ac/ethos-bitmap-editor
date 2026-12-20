@@ -485,8 +485,12 @@ end
 
 -- Position eines Markers auf Pfeil, Bogen oder Linie
 -- mi = Marker-Weg an beiden Enden um mi px gekuerzt (wie im Editor)
-local function trackPoint(el, f)
+local function dotR(el) return math.max(2.5, 1.5 * (el.w or 1) + 0.8) end
+
+-- Punkt (nicht proportional): endet buendig mit der Pfeilspitze
+local function trackPoint(el, f, kind)
     local mi = el.mi or 0
+    if kind and kind ~= "prop" then mi = mi + dotR(el) end
     if el.t == "arc" then
         local sw = el.sw or 90
         local d = math.min(math.abs(sw) / 2, math.deg(mi / math.max(el.r or 1, 1)))
@@ -503,7 +507,7 @@ end
 
 local function drawMarker(el, kind, f, col)
     local w = el.w or 1
-    local x, y, ang = trackPoint(el, f)
+    local x, y, ang = trackPoint(el, f, kind)
     if kind == "prop" then
         -- Schieber: Rechteck quer zum Weg
         local L, T = math.max(w + 2, headSize(el) * 0.55), w + 1
@@ -514,7 +518,7 @@ local function drawMarker(el, kind, f, col)
         tri(ax, ay, bx, by, cx, cy); tri(ax, ay, cx, cy, dx, dy)
     else
         setColor(col)
-        filledCircle(x, y, math.max(2.5, headSize(el) * 0.42))
+        filledCircle(x, y, dotR(el))
     end
 end
 
@@ -633,7 +637,7 @@ local function paintTemplate(widget, ww, wh)
     for _, m in ipairs(markers) do
         local done = false
         if m.kind ~= "prop" and m.el.md then
-            local x, y = trackPoint(m.el, m.f)
+            local x, y = trackPoint(m.el, m.f, m.kind)
             done = drawM(m.el.md, m.col, x, y)
         end
         if not done then drawMarker(m.el, m.kind, m.f, m.col) end

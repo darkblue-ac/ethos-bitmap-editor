@@ -758,7 +758,9 @@
   function liveFrac(kind, v){ return kind==='prop' ? Math.max(0, Math.min(1, (v+1024)/2048)) : (livePosOf(v)+1)/2; }
   // Marker-Weg: optional um mi px an beiden Enden verkürzt (Punkt bleibt neben den Texten)
   function trackPoint(el, frac){
-    const mi = +((el.live && el.live.mi) || 0);
+    const L = el.live||{};
+    // Punkt: endet bündig mit der Pfeilspitze (Mittelpunkt um den Radius nach innen)
+    const mi = +(L.mi||0) + ((L.role==='track' && (L.kind||'sw')!=='prop') ? liveDotR(el) : 0);
     if(el.type==='arrow' && el.curved){
       const sw = el.sweepAngle||90, d = Math.min(Math.abs(sw)/2, mi/Math.max(el.r||1,1)*180/Math.PI)*Math.sign(sw);
       const a = ((el.startAngle||0) + d + frac*(sw-2*d))*Math.PI/180;
@@ -767,7 +769,7 @@
     const len = Math.hypot(el.x2-el.x1, el.y2-el.y1) || 1, f0 = Math.min(0.5, mi/len), f = f0 + frac*(1-2*f0);
     return {x: el.x1 + f*(el.x2-el.x1), y: el.y1 + f*(el.y2-el.y1), ang: Math.atan2(el.y2-el.y1, el.x2-el.x1)};
   }
-  function liveDotR(el){ return Math.max(2.5, arrowHeadSize(el)*0.42); }
+  function liveDotR(el){ return Math.max(2.5, 1.5*(el.strokeWidth||1)+0.8); }
   function markerElements(el, kind, frac, color){
     const w = el.strokeWidth||1, p = trackPoint(el, frac), hs = arrowHeadSize(el);
     if(kind==='prop'){
