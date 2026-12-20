@@ -19,7 +19,7 @@
 -- Werte: die Kennung der Datendatei und der Vorlagenname.
 -- ============================================================
 
-local VERSION = "0.6.6"
+local VERSION = "0.6.7"
 local BASE      = "/scripts/LiveBild/"
 local TPL_DIR   = BASE .. "vorlagen/"
 local DIM       = {70, 70, 70}     -- inaktiv / nicht belegt
@@ -740,6 +740,8 @@ local function paintTemplate(widget, ww, wh)
                 if kind == "prop" then
                     -- Schieber faehrt ueber die Spitze: sobald er sie erreicht, wird sie ausgeblendet
                     noS, noE = headCut(el, f)
+                    -- im Bereich der Spitze rastet der Schieber am Ende ein (sonst bliebe ein Strichstummel stehen)
+                    if noS and not noE then f = 0 elseif noE and not noS then f = 1 end
                 elseif not el.mi then
                     noS, noE = f <= 0.001, f >= 0.999
                 end

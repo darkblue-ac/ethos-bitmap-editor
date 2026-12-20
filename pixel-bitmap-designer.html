@@ -816,11 +816,13 @@
         e.fillColor = off ? (pressed ? LIVE_DIM2 : LIVE_DIM) : (pressed ? (el.fillColor||el.color) : LIVE_DIM);
         e.color = off ? LIVE_DIM : (pressed ? el.color : LIVE_DIM);
       } else if(role==='track' && (el.type==='arrow' || el.type==='line')){
-        const frac = liveFrac(kind, v);
+        let frac = liveFrac(kind, v);
         if(off) e.color = LIVE_DIM;
         // in der Endstellung ersetzt der Marker die Pfeilspitze
         if(kind==='prop'){
           const cut = liveHeadCut(el, frac); if(cut[0]) e._noStart = true; if(cut[1]) e._noEnd = true;
+          // im Bereich der Spitze rastet der Schieber am Ende ein (sonst bliebe ein Strichstummel stehen)
+          if(cut[0] && !cut[1]) frac = 0; else if(cut[1] && !cut[0]) frac = 1;
         } else {
           if(!(+L.mi > 0) && frac<=0.001) e._noStart = true;
           if(!(+L.mi > 0) && frac>=0.999) e._noEnd = true;
