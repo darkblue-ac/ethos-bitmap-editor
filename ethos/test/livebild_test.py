@@ -244,11 +244,11 @@ def main():
     S['canvas'] = Canvas(100, 228); wd.paint(w); S['canvas'].img.save(OUT + '/01_panel.png')
     T = dict(S['canvas'].texts)
     if not NOIMG: check(S.get('masks', 0) > 0 and S.get('loaded'), 'Hintergrundbild und Masken benutzt')
-    check(T.get('an') == (0, 249, 0), 'Licht "an" aktiv gruen')
+    check(T.get('an') == (255, 255, 255), 'Licht "an" aktiv weiss')
     check(T.get('aus') == (70, 70, 70), 'Licht "aus" inaktiv grau')
-    check(T.get('Scheinw.') == (255, 255, 255), 'geaenderte Ueberschrift')
+    check(T.get('Scheinw.') == (160, 160, 160), 'geaenderte Ueberschrift')
     check('Hupe' not in T, 'Hupe ohne Quelle: kein Text')
-    check(T.get('2. Gang') == (0, 249, 0) and T.get('Kriech') == (70, 70, 70), 'Getriebe Mitte aktiv')
+    check(T.get('2. Gang') == (255, 255, 255) and T.get('Kriech') == (70, 70, 70), 'Getriebe Mitte aktiv')
     check(T.get('laut') == (255, 147, 0) and T.get('leise') == (70, 70, 70), 'Lautstaerke: laut aktiv orange')
 
     # Flugphasen-Text: Phase 1 "Gelaende" -> 1. Gang heisst "Gel."
@@ -265,10 +265,10 @@ def main():
     txts[4]['args'][1]('Gel.')
     srcvals['SW:1'] = -1024; wd.wakeup(w)
     S['canvas'] = Canvas(100, 228); wd.paint(w); T = dict(S['canvas'].texts)
-    check(T.get('Gel.') == (0, 249, 0), 'Flugphasen-Text aktiv in FM1')
+    check(T.get('Gel.') == (255, 255, 255), 'Flugphasen-Text aktiv in FM1')
     fm.update({'idx': 0, 'name': 'Normal'}); wd.wakeup(w)
     S['canvas'] = Canvas(100, 228); wd.paint(w); T = dict(S['canvas'].texts)
-    check(T.get('Kriech') == (0, 249, 0), 'FM0 zeigt Modelltext')
+    check(T.get('Kriech') == (255, 255, 255), 'FM0 zeigt Modelltext')
 
     # Umkehren + ohne Funktion
     bools = [r for r in S['form'] if isinstance(r, dict) and r['kind'] == 'addBooleanField']
@@ -276,7 +276,7 @@ def main():
     bools[5]['args'][1](True)   # Getriebe ohne Funktion
     wd.wakeup(w); S['canvas'] = Canvas(100, 228); wd.paint(w); T = dict(S['canvas'].texts)
     S['canvas'].img.save(OUT + '/02_panel_inv_off.png')
-    check(T.get('aus') == (0, 249, 0), 'Umkehren: jetzt "aus" aktiv')
+    check(T.get('aus') == (255, 255, 255), 'Umkehren: jetzt "aus" aktiv')
     check('Kriech' not in T and '2. Gang' not in T, 'Ohne Funktion: keine Texte')
 
     # --- Speichern + Neustart
