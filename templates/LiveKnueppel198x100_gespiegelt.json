@@ -120,15 +120,13 @@
    }
   },
   {
-   "type": "arrow",
+   "type": "line",
    "x1": 7,
    "y1": 34,
    "x2": 90,
    "y2": 34,
    "color": "#00f900",
    "strokeWidth": 2,
-   "arrowSides": "double",
-   "headSize": 9,
    "id": 8,
    "live": {
     "ctl": "Blinker",

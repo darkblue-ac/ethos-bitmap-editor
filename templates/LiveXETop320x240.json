@@ -5,15 +5,13 @@
  "smoothEdges": true,
  "elements": [
   {
-   "type": "arrow",
+   "type": "line",
    "x1": 44,
    "y1": 17,
    "x2": 44,
    "y2": 57,
    "color": "#ffffff",
    "strokeWidth": 2,
-   "arrowSides": "double",
-   "headSize": 11,
    "id": 1,
    "live": {
     "ctl": "Licht",
@@ -87,15 +85,13 @@
    }
   },
   {
-   "type": "arrow",
+   "type": "line",
    "x1": 44,
    "y1": 87,
    "x2": 44,
    "y2": 127,
    "color": "#00f900",
    "strokeWidth": 2,
-   "arrowSides": "double",
-   "headSize": 11,
    "id": 5,
    "live": {
     "ctl": "Blinker",
@@ -169,15 +165,13 @@
    }
   },
   {
-   "type": "arrow",
+   "type": "line",
    "x1": 97,
    "y1": 17,
    "x2": 97,
    "y2": 57,
    "color": "#ffffff",
    "strokeWidth": 2,
-   "arrowSides": "double",
-   "headSize": 11,
    "id": 9,
    "live": {
     "ctl": "Gang",
@@ -252,15 +246,13 @@
    }
   },
   {
-   "type": "arrow",
+   "type": "line",
    "x1": 97,
    "y1": 87,
    "x2": 97,
    "y2": 127,
    "color": "#00f900",
    "strokeWidth": 2,
-   "arrowSides": "double",
-   "headSize": 11,
    "id": 13,
    "live": {
     "ctl": "Kipper",
@@ -334,15 +326,13 @@
    }
   },
   {
-   "type": "arrow",
+   "type": "line",
    "x1": 151,
    "y1": 17,
    "x2": 151,
    "y2": 57,
    "color": "#ffffff",
    "strokeWidth": 2,
-   "arrowSides": "double",
-   "headSize": 11,
    "id": 17,
    "live": {
     "ctl": "Kran",
@@ -416,15 +406,13 @@
    }
   },
   {
-   "type": "arrow",
+   "type": "line",
    "x1": 151,
    "y1": 87,
    "x2": 151,
    "y2": 127,
    "color": "#00f900",
    "strokeWidth": 2,
-   "arrowSides": "double",
-   "headSize": 11,
    "id": 21,
    "live": {
     "ctl": "Stütze",
@@ -498,15 +486,13 @@
    }
   },
   {
-   "type": "arrow",
+   "type": "line",
    "x1": 169,
    "y1": 17,
    "x2": 169,
    "y2": 57,
    "color": "#ffffff",
    "strokeWidth": 2,
-   "arrowSides": "double",
-   "headSize": 11,
    "id": 25,
    "live": {
     "ctl": "Sirene",
@@ -580,15 +566,13 @@
    }
   },
   {
-   "type": "arrow",
+   "type": "line",
    "x1": 169,
    "y1": 87,
    "x2": 169,
    "y2": 127,
    "color": "#00f900",
    "strokeWidth": 2,
-   "arrowSides": "double",
-   "headSize": 11,
    "id": 29,
    "live": {
     "ctl": "Seil",
@@ -662,15 +646,13 @@
    }
   },
   {
-   "type": "arrow",
+   "type": "line",
    "x1": 222,
    "y1": 17,
    "x2": 222,
    "y2": 57,
    "color": "#ffffff",
    "strokeWidth": 2,
-   "arrowSides": "double",
-   "headSize": 11,
    "id": 33,
    "live": {
     "ctl": "Warn",
@@ -744,15 +726,13 @@
    }
   },
   {
-   "type": "arrow",
+   "type": "line",
    "x1": 222,
    "y1": 87,
    "x2": 222,
    "y2": 127,
    "color": "#00f900",
    "strokeWidth": 2,
-   "arrowSides": "double",
-   "headSize": 11,
    "id": 37,
    "live": {
     "ctl": "Tür",
@@ -826,15 +806,13 @@
    }
   },
   {
-   "type": "arrow",
+   "type": "line",
    "x1": 276,
    "y1": 17,
    "x2": 276,
    "y2": 57,
    "color": "#ffffff",
    "strokeWidth": 2,
-   "arrowSides": "double",
-   "headSize": 11,
    "id": 41,
    "live": {
     "ctl": "Motor",
@@ -908,15 +886,13 @@
    }
   },
   {
-   "type": "arrow",
+   "type": "line",
    "x1": 276,
    "y1": 87,
    "x2": 276,
    "y2": 127,
    "color": "#00f900",
    "strokeWidth": 2,
-   "arrowSides": "double",
-   "headSize": 11,
    "id": 45,
    "live": {
     "ctl": "Lift",

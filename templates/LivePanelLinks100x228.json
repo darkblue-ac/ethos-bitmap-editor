@@ -5,15 +5,13 @@
  "smoothEdges": true,
  "elements": [
   {
-   "type": "arrow",
+   "type": "line",
    "x1": 11,
    "y1": 6,
    "x2": 11,
    "y2": 50,
    "color": "#ffffff",
    "strokeWidth": 2,
-   "arrowSides": "double",
-   "headSize": 9,
    "id": 1,
    "live": {
     "ctl": "Licht",
@@ -156,15 +154,13 @@
    "id": 9
   },
   {
-   "type": "arrow",
+   "type": "line",
    "x1": 11,
    "y1": 104,
    "x2": 11,
    "y2": 148,
    "color": "#ffffff",
    "strokeWidth": 2,
-   "arrowSides": "double",
-   "headSize": 9,
    "id": 10,
    "live": {
     "ctl": "Getriebe",
