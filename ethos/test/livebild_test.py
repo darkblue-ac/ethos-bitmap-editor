@@ -167,6 +167,7 @@ def make_runtime(st, srcvals, fm, mname):
 def setup_sd():
     shutil.rmtree(ROOT, ignore_errors=True)
     os.makedirs(ROOT + '/scripts/LiveBild/vorlagen')
+    os.makedirs(ROOT + '/scripts/LiveBild/modelle')
     shutil.copy(MAIN, ROOT + '/scripts/LiveBild/main.lua')
     shutil.copytree(EXDIR, ROOT + '/scripts/LiveBild/vorlagen', dirs_exist_ok=True)
 
@@ -223,7 +224,7 @@ def main():
     check(fch is not None and str(fch['args'][0][1][1]).startswith('100x228'), 'passendes Format steht oben')
     ch['args'][2](names.index('PanelRechts') + 1)
     check(w.tplName == 'PanelRechts' and w.tpl is not None, 'Vorlage geladen')
-    check(w.id is not None and os.path.exists(f'{ROOT}/scripts/LiveBild/m_{w.id}.lua'), 'Datendatei angelegt')
+    check(w.id == 'Actros_PanelRechts' and os.path.exists(f'{ROOT}/scripts/LiveBild/modelle/{w.id}.lua'), f'Datendatei modelle/<Modell>_<Vorlage>.lua angelegt ({w.id})')
     check(S['dirty'] >= 1, 'model.dirty() aufgerufen')
     panels = [r[1] for r in S['form'] if isinstance(r, tuple) and r[0] == 'panel']
     print('   Panels:', panels)
@@ -338,7 +339,7 @@ def main():
     # --- Speichern + Neustart
     st.begin_write(); wd.write(w); st.reboot()
     check(list(st.saved) == [w.id, 'PanelRechts'], f'storage = [id, vorlage] ({list(st.saved)})')
-    data = open(f'{ROOT}/scripts/LiveBild/m_{w.id}.lua').read()
+    data = open(f'{ROOT}/scripts/LiveBild/modelle/{w.id}.lua').read()
     print('   Datendatei:', len(data), 'Zeichen')
     lua2, S2 = make_runtime(st, srcvals, fm, mname)
     mod2 = lua2.eval('loadfile("/scripts/LiveBild/main.lua")')(); mod2.init()
@@ -353,7 +354,16 @@ def main():
     lua3, S3 = make_runtime(st, srcvals, fm, mname)
     mod3 = lua3.eval('loadfile("/scripts/LiveBild/main.lua")')(); mod3.init()
     wd3 = S3['widget_def']; w3 = wd3.create(); wd3.read(w3)
-    check(w3.id != w.id and os.path.exists(f'{ROOT}/scripts/LiveBild/m_{w3.id}.lua'), 'Kopie bekommt eigene Datendatei')
+    check(w3.id == 'Actros_Kopie_PanelRechts' and os.path.exists(f'{ROOT}/scripts/LiveBild/modelle/{w3.id}.lua'), f'Kopie bekommt eigene Datendatei ({w3.id})')
+    # alte Datendatei (bis 0.8.1) wird weiter gelesen
+    import shutil as _sh
+    _sh.copy(f'{ROOT}/scripts/LiveBild/modelle/{w3.id}.lua', f'{ROOT}/scripts/LiveBild/m_a1b2c3.lua')
+    st7 = Storage(); st7.saved = ['a1b2c3', 'PanelRechts']
+    lua7, S7 = make_runtime(st7, srcvals, fm, mname)
+    m7 = lua7.eval('loadfile("/scripts/LiveBild/main.lua")')(); m7.init()
+    wd7 = S7['widget_def']; w7 = wd7.create(); wd7.read(w7)
+    n7 = lua7.eval('function(w) local n = 0; for _ in pairs(w.data.txt) do n = n + 1 end; return n end')(w7)
+    check(w7.id == 'a1b2c3' and n7 > 0, f'alte Datendatei m_<id>.lua wird weiter gelesen ({w7.id}, {n7} Texte)')
     check(S3['dirty'] >= 1, 'Kopie: model.dirty() damit neue id gespeichert wird')
     mname[0] = 'Actros'
 

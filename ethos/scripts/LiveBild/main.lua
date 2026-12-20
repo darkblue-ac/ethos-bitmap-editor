@@ -19,9 +19,10 @@
 -- Werte: die Kennung der Datendatei und der Vorlagenname.
 -- ============================================================
 
-local VERSION = "0.8.1"
+local VERSION = "0.9.0"
 local BASE      = "/scripts/LiveBild/"
 local TPL_DIR   = BASE .. "vorlagen/"
+local DATA_DIR  = BASE .. "modelle/"   -- Daten je Widget: <Modell>_<Vorlage>.lua
 local DIM       = {70, 70, 70}     -- inaktiv / nicht belegt
 local DIM2      = {130, 130, 130}  -- Marker, wenn nicht belegt
 local ACTIVE    = {0, 249, 0}      -- aktive Stellung (Schalter, Taster)
@@ -112,6 +113,11 @@ end
 
 local function writeTable(path, t)
     local f = io.open(path, "w")
+    if not f and os.mkdir then
+        -- Ordner fehlt (z. B. nur main.lua kopiert): anlegen und nochmal versuchen
+        pcall(os.mkdir, DATA_DIR:sub(1, -2))
+        f = io.open(path, "w")
+    end
     if not f then return false end
     f:write("-- LiveBild Modelldaten (wird vom Widget geschrieben)\nreturn " .. serialize(t) .. "\n")
     f:close()
@@ -131,28 +137,45 @@ local function listTemplates()
     return out
 end
 
-local function newId()
-    local seed = 0
-    pcall(function() seed = os.time() end)
-    pcall(function() seed = seed + math.floor(os.clock() * 1000) end)
-    math.randomseed(seed)
-    for _ = 1, 20 do
-        local id = string.format("%06x", math.random(0, 0xFFFFFF))
-        if not fileExists(BASE .. "m_" .. id .. ".lua") then return id end
-    end
-    return string.format("%06x", math.random(0, 0xFFFFFF))
-end
-
 local function modelName()
     local ok, n = pcall(function() return model.name() end)
     if ok and type(n) == "string" then return n end
     return ""
 end
 
+-- Dateiname aus Modell und Vorlage, nur sichere Zeichen (Umlaute umschreiben)
+local function safeName(t, max)
+    t = tostring(t or "")
+    for a, b in pairs({ ["ä"] = "ae", ["ö"] = "oe", ["ü"] = "ue", ["Ä"] = "Ae", ["Ö"] = "Oe", ["Ü"] = "Ue", ["ß"] = "ss" }) do
+        t = t:gsub(a, b)
+    end
+    t = t:gsub("[^%w%-]+", "_"):gsub("^_+", ""):gsub("_+$", "")
+    if #t > max then t = t:sub(1, max) end
+    return t
+end
+
+local function newId(widget)
+    local base = safeName(modelName(), 20)
+    if base == "" then base = "Modell" end
+    local tn = safeName(widget and widget.tplName, 16)
+    if tn ~= "" then base = base .. "_" .. tn end
+    local id = base
+    for n = 2, 99 do
+        if not fileExists(DATA_DIR .. id .. ".lua") then return id end
+        id = base .. "_" .. n
+    end
+    return id
+end
+
 -- ------------------------------------------------------------
 -- Modelldaten
 -- ------------------------------------------------------------
-local function dataPath(widget) return BASE .. "m_" .. widget.id .. ".lua" end
+-- alte Widgets (bis 0.8.1): /scripts/LiveBild/m_<6 Hex>.lua, neue: modelle/<Modell>_<Vorlage>.lua
+local function dataPath(widget)
+    local id = widget.id
+    if id:match("^%x%x%x%x%x%x$") and fileExists(BASE .. "m_" .. id .. ".lua") then return BASE .. "m_" .. id .. ".lua" end
+    return DATA_DIR .. id .. ".lua"
+end
 
 local function sourceToTable(src)
     if src == nil then return false end
@@ -257,7 +280,7 @@ local function loadData(widget)
         -- nicht das Original-Modell mit veraendern.
         local cur = modelName()
         if d.model and d.model ~= "" and cur ~= "" and d.model ~= cur then
-            widget.id = newId()
+            widget.id = newId(widget)
             saveData(widget)
             pcall(function() model.dirty() end)
         end
@@ -936,7 +959,7 @@ autoPick = function(widget)
     end
     if not hit then return false end
     widget.tplName = hit
-    widget.id = newId()
+    widget.id = newId(widget)
     loadTemplate(widget)
     if not widget.tpl then widget.tplName = nil; widget.id = nil; return false end
     changed(widget)
@@ -998,7 +1021,7 @@ local function configure(widget)
             return 0
         end, function(v)
             widget.tplName = names[v]
-            if not widget.id then widget.id = newId() end
+            if not widget.id then widget.id = newId(widget) end
             loadTemplate(widget)
             changed(widget)
             pcall(function() model.dirty() end)
@@ -1152,7 +1175,7 @@ local function configure(widget)
     if ok and info then
         pcall(function() info:open(false) end)
         form.addStaticText(info:addLine(tr("version")), nil, VERSION)
-        form.addStaticText(info:addLine(tr("dataFile")), nil, widget.id and ("m_" .. widget.id .. ".lua") or "-")
+        form.addStaticText(info:addLine(tr("dataFile")), nil, widget.id and dataPath(widget):sub(#BASE + 1) or "-")
         form.addStaticText(info:addLine(""), nil, tr("varHint"))
         form.addStaticText(info:addLine(""), nil, tr("fmHint"))
         -- Rohwerte der Geber beim Oeffnen der Einstellungen (zum Pruefen der Zuordnung)
