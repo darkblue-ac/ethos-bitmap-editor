@@ -1,0 +1,22 @@
+-- LiveBild-Vorlage "KnueppelSp" (Ethos Bitmap Editor)
+-- Kopieren nach /scripts/LiveBild/vorlagen/KnueppelSp.lua
+return {
+  v=1, name="KnueppelSp", w=198, h=100, bg={0,0,0},
+  ctl={
+    {name="Gas", kind="prop"},
+    {name="Lenken", kind="prop"},
+    {name="Blinker", kind="ta"},
+  },
+  el={
+    {t="text", x=149, y=1, s="Gas", size=20, al="c", c={255,147,0}, ctl=1, role="label", dyn=true, key="t1"},
+    {t="circle", cx=149, cy=39, r=15, w=2, c={255,255,255}, fill={38,38,38}},
+    {t="arrow", x1=175, y1=58, x2=175, y2=20, heads=2, w=2, c={255,147,0}, ctl=1, role="track"},
+    {t="arrow", x1=129, y1=64, x2=169, y2=64, heads=2, w=2, c={255,255,255}, ctl=2, role="track"},
+    {t="text", x=149, y=77, s="Lenken", size=20, al="c", c={255,255,255}, ctl=2, role="label", dyn=true, key="t5"},
+    {t="line", x1=97, y1=3, x2=97, y2=96, w=1, c={255,255,255}},
+    {t="text", x=49, y=1, s="Blinker", size=20, al="c", c={255,255,255}, ctl=3, role="label", dyn=true, key="t7"},
+    {t="arrow", x1=3, y1=34, x2=94, y2=34, heads=2, w=2, c={0,249,0}, ctl=3, role="track"},
+    {t="text", x=1, y=51, s="links", size=20, al="l", c={255,255,255}, ctl=3, role="pos", pos=-1, dyn=true, key="t9"},
+    {t="text", x=96, y=77, s="rechts", size=20, al="r", c={255,255,255}, ctl=3, role="pos", pos=1, dyn=true, key="t10"},
+  },
+}

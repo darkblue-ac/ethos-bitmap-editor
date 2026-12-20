@@ -1,0 +1,733 @@
+-- ============================================================
+-- LiveBild - Live-Anzeige fuer FrSky Ethos
+--
+-- Zeigt eine "Live-Vorlage" aus dem Ethos Bitmap Editor: Grafik,
+-- Schalterstellungen (Punkt = rastet, Schieber = proportional) und
+-- Texte, die man pro Modell direkt an der Funke beschriftet.
+--
+-- Dateien auf der SD-Karte:
+--   /scripts/LiveBild/main.lua             dieses Widget
+--   /scripts/LiveBild/vorlagen/<Name>.lua  Vorlagen (Export aus dem Editor)
+--   /scripts/LiveBild/m_<id>.lua           Daten pro Modell und Widget
+--                                          (legt das Widget selbst an)
+--
+-- Warum die Modelldaten in einer Datei liegen und nicht im Widget-
+-- Speicher: storage fasst pro Widget nur ca. 200 Zeichen und ist
+-- eine Liste, kein Woerterbuch. Im storage stehen deshalb genau zwei
+-- Werte: die Kennung der Datendatei und der Vorlagenname.
+-- ============================================================
+
+local VERSION   = "0.1.0"
+local BASE      = "/scripts/LiveBild/"
+local TPL_DIR   = BASE .. "vorlagen/"
+local DIM       = {70, 70, 70}     -- inaktiv / nicht belegt
+local DIM2      = {130, 130, 130}  -- Marker, wenn nicht belegt
+local ACTIVE    = {0, 249, 0}      -- aktive Stellung (Schalter, Taster)
+local BLACK     = {0, 0, 0}
+
+-- ------------------------------------------------------------
+-- Texte (DE/EN)
+-- ------------------------------------------------------------
+local LANG = {
+    de = {
+        name = "LiveBild", template = "Vorlage", noTpl = "Vorlage wählen",
+        source = "Schalter / Geber", invert = "Richtung umkehren", unused = "Ohne Funktion (grau)",
+        textsFor = "Texte für", allFm = "Alle Flugphasen", otherTexts = "Weitere Texte",
+        label = "Beschriftung", posUp = "oben/links", posMid = "Mitte", posDown = "unten/rechts",
+        default = "Standard", info = "Info", version = "Version", dataFile = "Datendatei",
+        hintCfg = "Widget lange drücken > Konfigurieren", noFiles = "keine Vorlagen in",
+        fmHint = "Flugphasen erscheinen hier, sobald sie einmal aktiv waren.",
+    },
+    en = {
+        name = "LiveBild", template = "Template", noTpl = "Choose template",
+        source = "Switch / source", invert = "Reverse direction", unused = "No function (grey)",
+        textsFor = "Texts for", allFm = "All flight modes", otherTexts = "Other texts",
+        label = "Label", posUp = "up/left", posMid = "middle", posDown = "down/right",
+        default = "default", info = "Info", version = "Version", dataFile = "Data file",
+        hintCfg = "Long press widget > Configure", noFiles = "no templates in",
+        fmHint = "Flight modes appear here once they have been active.",
+    },
+}
+local function tr(k)
+    local ok, loc = pcall(system.getLocale)
+    local t = (ok and LANG[loc]) or LANG.en
+    return t[k] or LANG.en[k] or k
+end
+
+-- ------------------------------------------------------------
+-- Hilfsfunktionen: Dateien
+-- ------------------------------------------------------------
+local function fileExists(path)
+    local f = io.open(path, "r")
+    if f then f:close() return true end
+    return false
+end
+
+-- Liest eine Lua-Datendatei (return {...}) ohne Zugriff auf globale
+-- Funktionen. Liefert die Tabelle oder nil.
+local function loadTable(path)
+    local ok, chunk = pcall(loadfile, path, "t", {})
+    if not ok or type(chunk) ~= "function" then
+        ok, chunk = pcall(loadfile, path)  -- falls loadfile nur einen Parameter kennt
+    end
+    if not ok or type(chunk) ~= "function" then return nil end
+    local ok2, t = pcall(chunk)
+    if ok2 and type(t) == "table" then return t end
+    return nil
+end
+
+-- Schreibt Lua-Werte lesbar zurueck (nur Tabellen, Strings, Zahlen, Booleans).
+local function serialize(v, indent)
+    indent = indent or ""
+    local tv = type(v)
+    if tv == "string" then return string.format("%q", v) end
+    if tv == "number" or tv == "boolean" then return tostring(v) end
+    if tv ~= "table" then return "nil" end
+    local keys = {}
+    for k in pairs(v) do keys[#keys + 1] = k end
+    table.sort(keys, function(a, b)
+        if type(a) == type(b) then return a < b end
+        return type(a) == "number"
+    end)
+    local parts = {}
+    local inner = indent .. "  "
+    for _, k in ipairs(keys) do
+        local key
+        if type(k) == "string" and k:match("^[%a_][%w_]*$") then key = k
+        elseif type(k) == "number" then key = "[" .. k .. "]"
+        else key = "[" .. string.format("%q", tostring(k)) .. "]" end
+        parts[#parts + 1] = inner .. key .. " = " .. serialize(v[k], inner)
+    end
+    if #parts == 0 then return "{}" end
+    return "{\n" .. table.concat(parts, ",\n") .. "\n" .. indent .. "}"
+end
+
+local function writeTable(path, t)
+    local f = io.open(path, "w")
+    if not f then return false end
+    f:write("-- LiveBild Modelldaten (wird vom Widget geschrieben)\nreturn " .. serialize(t) .. "\n")
+    f:close()
+    return true
+end
+
+local function listTemplates()
+    local out = {}
+    local ok, files = pcall(system.listFiles, TPL_DIR)
+    if ok and type(files) == "table" then
+        for _, f in ipairs(files) do
+            local n = f:match("^(.+)%.lua$")
+            if n then out[#out + 1] = n end
+        end
+    end
+    table.sort(out)
+    return out
+end
+
+local function newId()
+    local seed = 0
+    pcall(function() seed = os.time() end)
+    pcall(function() seed = seed + math.floor(os.clock() * 1000) end)
+    math.randomseed(seed)
+    for _ = 1, 20 do
+        local id = string.format("%06x", math.random(0, 0xFFFFFF))
+        if not fileExists(BASE .. "m_" .. id .. ".lua") then return id end
+    end
+    return string.format("%06x", math.random(0, 0xFFFFFF))
+end
+
+local function modelName()
+    local ok, n = pcall(function() return model.name() end)
+    if ok and type(n) == "string" then return n end
+    return ""
+end
+
+-- ------------------------------------------------------------
+-- Modelldaten
+-- ------------------------------------------------------------
+local function dataPath(widget) return BASE .. "m_" .. widget.id .. ".lua" end
+
+local function sourceToTable(src)
+    if src == nil then return false end
+    local ok, t = pcall(function()
+        return { c = src:category(), m = src:member(), o = src:options() }
+    end)
+    if ok then return t end
+    return false
+end
+
+local function tableToSource(t)
+    if type(t) ~= "table" then return nil end
+    local ok, s = pcall(system.getSource, { category = t.c, member = t.m, options = t.o })
+    if ok then return s end
+    return nil
+end
+
+local function saveData(widget)
+    if not widget.id or not widget.data then return end
+    local d = widget.data
+    d.v = 1
+    d.model = modelName()
+    d.tpl = widget.tplName
+    d.src = {}
+    for name, s in pairs(widget.src) do d.src[name] = sourceToTable(s) end
+    writeTable(dataPath(widget), d)
+end
+
+local function loadTemplate(widget)
+    widget.tpl = nil
+    if widget.tplName and widget.tplName ~= "" then
+        local t = loadTable(TPL_DIR .. widget.tplName .. ".lua")
+        if t and type(t.el) == "table" and type(t.ctl) == "table" then widget.tpl = t end
+    end
+    widget.fonts = nil
+end
+
+local function loadData(widget)
+    widget.data = { txt = {}, fm = {}, inv = {}, off = {}, src = {} }
+    widget.src = {}
+    if not widget.id then return end
+    local d = loadTable(dataPath(widget))
+    if d then
+        d.txt = d.txt or {}; d.fm = d.fm or {}; d.inv = d.inv or {}; d.off = d.off or {}
+        widget.data = d
+        for name, st in pairs(d.src or {}) do widget.src[name] = tableToSource(st) end
+        -- Modell kopiert? Dann eigene Datei anlegen, damit Aenderungen
+        -- nicht das Original-Modell mit veraendern.
+        local cur = modelName()
+        if d.model and d.model ~= "" and cur ~= "" and d.model ~= cur then
+            widget.id = newId()
+            saveData(widget)
+            pcall(function() model.dirty() end)
+        end
+    end
+end
+
+-- ------------------------------------------------------------
+-- Zustand der Geber
+-- ------------------------------------------------------------
+local function posOf(v)
+    if v < -341 then return -1 elseif v > 341 then return 1 end
+    return 0
+end
+
+local function fracOf(kind, v)
+    if kind == "prop" then
+        local f = (v + 1024) / 2048
+        if f < 0 then f = 0 elseif f > 1 then f = 1 end
+        return f
+    end
+    return (posOf(v) + 1) / 2
+end
+
+-- Liefert pro Geber-Index {v, off, nosrc}
+local function readStates(widget)
+    local tpl = widget.tpl
+    local st = {}
+    for i, c in ipairs(tpl.ctl) do
+        local src = widget.src[c.name]
+        local v, nosrc = 0, true
+        if src ~= nil then
+            local ok, val = pcall(function() return src:value() end)
+            if ok and type(val) == "number" then v = val; nosrc = false end
+        end
+        if widget.data.inv[c.name] then v = -v end
+        if c.kind == "prop" then v = math.floor(v / 32 + 0.5) * 32 else v = posOf(v) * 1024 end
+        st[i] = { v = v, off = (widget.data.off[c.name] == true) or nosrc, nosrc = nosrc }
+    end
+    return st
+end
+
+local function currentFm(widget)
+    if not widget.fmSrc then
+        local ok, s = pcall(system.getSource, { category = CATEGORY_FLIGHT_VALUE, member = CURRENT_FLIGHT_MODE })
+        if ok then widget.fmSrc = s end
+    end
+    local idx, name = 0, nil
+    if widget.fmSrc then
+        local ok, v = pcall(function() return widget.fmSrc:value() end)
+        if ok and type(v) == "number" then idx = math.floor(v + 0.5) end
+        local ok2, n = pcall(function() return widget.fmSrc:stringValue() end)
+        if ok2 and type(n) == "string" and n ~= "" then name = n end
+    end
+    if name then widget.fmNames[idx] = name end
+    return idx
+end
+
+-- Text eines Elements: Flugphasen-Text > Modelltext > Vorlagentext
+local function textOf(widget, el)
+    if el.key then
+        local fmT = widget.data.fm[widget.fm]
+        if fmT and fmT[el.key] and fmT[el.key] ~= "" then return fmT[el.key] end
+        local t = widget.data.txt[el.key]
+        if t ~= nil then return t end
+    end
+    return el.s or ""
+end
+
+-- ------------------------------------------------------------
+-- Zeichnen
+-- ------------------------------------------------------------
+local colorCache = {}
+local function setColor(c)
+    local key = c[1] * 65536 + c[2] * 256 + c[3]
+    local v = colorCache[key]
+    if not v then v = lcd.RGB(c[1], c[2], c[3]); colorCache[key] = v end
+    lcd.color(v)
+end
+
+local S, OX, OY = 1, 0, 0  -- Skalierung und Versatz (Vorschau im Konfig-Menue ist kleiner)
+local function X(x) return OX + x * S end
+local function Y(y) return OY + y * S end
+
+local function tri(x1, y1, x2, y2, x3, y3)
+    lcd.drawFilledTriangle(math.floor(x1 + 0.5), math.floor(y1 + 0.5), math.floor(x2 + 0.5), math.floor(y2 + 0.5), math.floor(x3 + 0.5), math.floor(y3 + 0.5))
+end
+
+-- Linie mit Staerke w (in Vorlagen-Pixeln)
+local function thickLine(x1, y1, x2, y2, w)
+    local ww = w * S
+    if ww <= 1.5 then
+        lcd.drawLine(math.floor(X(x1) + 0.5), math.floor(Y(y1) + 0.5), math.floor(X(x2) + 0.5), math.floor(Y(y2) + 0.5))
+        return
+    end
+    local dx, dy = x2 - x1, y2 - y1
+    local len = math.sqrt(dx * dx + dy * dy)
+    if len < 0.01 then return end
+    local nx, ny = -dy / len * w / 2, dx / len * w / 2
+    local ax, ay, bx, by = X(x1 + nx), Y(y1 + ny), X(x1 - nx), Y(y1 - ny)
+    local cx, cy, ex, ey = X(x2 + nx), Y(y2 + ny), X(x2 - nx), Y(y2 - ny)
+    tri(ax, ay, bx, by, cx, cy)
+    tri(bx, by, cx, cy, ex, ey)
+end
+
+-- Pfeilspitze wie im Editor: Laenge 6+3*w, Breite 0,55*Laenge
+local function arrowHead(tipX, tipY, ang, size)
+    local wing = size * 0.55
+    local bx, by = tipX - size * math.cos(ang), tipY - size * math.sin(ang)
+    local p = ang + math.pi / 2
+    tri(X(tipX), Y(tipY), X(bx + wing * math.cos(p)), Y(by + wing * math.sin(p)), X(bx - wing * math.cos(p)), Y(by - wing * math.sin(p)))
+    return bx, by
+end
+
+local function drawArrow(el, noStart, noEnd)
+    local w = el.w or 1
+    local size = 6 + w * 3
+    local ang = math.atan(el.y2 - el.y1, el.x2 - el.x1)
+    local sx, sy, ex, ey = el.x1, el.y1, el.x2, el.y2
+    if not noEnd then ex, ey = arrowHead(el.x2, el.y2, ang, size) end
+    if (el.heads or 1) == 2 and not noStart then sx, sy = arrowHead(el.x1, el.y1, ang + math.pi, size) end
+    thickLine(sx, sy, ex, ey, w)
+end
+
+local function drawArc(el, noStart, noEnd)
+    local w = el.w or 1
+    local size = 6 + w * 3
+    local r = math.max(el.r or 1, 1)
+    local a0 = math.rad(el.a0 or 0)
+    local sweep = math.rad(el.sw or 90)
+    local a1 = a0 + sweep
+    local dir = sweep >= 0 and 1 or -1
+    local headAng = math.min(math.abs(size / r), math.abs(sweep) * 0.45)
+    local function pt(a) return el.cx + r * math.cos(a), el.cy + r * math.sin(a) end
+    local s0, s1 = a0, a1
+    if not noEnd then
+        s1 = a1 - dir * headAng
+        local tx, ty = pt(a1)
+        local fx, fy = pt(a1 - dir * 0.06)
+        arrowHead(tx, ty, math.atan(ty - fy, tx - fx), size)
+    end
+    if (el.heads or 1) == 2 and not noStart then
+        s0 = a0 + dir * headAng
+        local tx, ty = pt(a0)
+        local fx, fy = pt(a0 + dir * 0.06)
+        arrowHead(tx, ty, math.atan(ty - fy, tx - fx), size)
+    end
+    local n = math.max(6, math.floor(math.abs(s1 - s0) * r / 4))
+    local px, py = pt(s0)
+    for i = 1, n do
+        local qx, qy = pt(s0 + (s1 - s0) * i / n)
+        thickLine(px, py, qx, qy, w)
+        px, py = qx, qy
+    end
+end
+
+local function filledCircle(cx, cy, r)
+    if lcd.drawFilledCircle then
+        lcd.drawFilledCircle(math.floor(X(cx) + 0.5), math.floor(Y(cy) + 0.5), math.max(1, math.floor(r * S + 0.5)))
+    else
+        local n = 16
+        for i = 0, n - 1 do
+            local a, b = i / n * 2 * math.pi, (i + 1) / n * 2 * math.pi
+            tri(X(cx), Y(cy), X(cx + r * math.cos(a)), Y(cy + r * math.sin(a)), X(cx + r * math.cos(b)), Y(cy + r * math.sin(b)))
+        end
+    end
+end
+
+local function ringCircle(cx, cy, r, w)
+    if lcd.drawCircle and w * S <= 3 then
+        local x, y = math.floor(X(cx) + 0.5), math.floor(Y(cy) + 0.5)
+        local rr = r * S
+        local steps = math.max(1, math.floor(w * S + 0.5))
+        for k = 0, steps - 1 do
+            lcd.drawCircle(x, y, math.max(1, math.floor(rr + w * S / 2 - 0.5 - k + 0.5)))
+        end
+    else
+        local n = math.max(16, math.floor(r * S))
+        for i = 0, n - 1 do
+            local a, b = i / n * 2 * math.pi, (i + 1) / n * 2 * math.pi
+            thickLine(cx + r * math.cos(a), cy + r * math.sin(a), cx + r * math.cos(b), cy + r * math.sin(b), w)
+        end
+    end
+end
+
+local FONT_LIST = { "FONT_XXS", "FONT_XS", "FONT_S", "FONT_STD", "FONT_L", "FONT_XL", "FONT_XXL" }
+local function measureFonts(widget)
+    widget.fonts = {}
+    for _, n in ipairs(FONT_LIST) do
+        local f = _G[n]
+        if f ~= nil then
+            lcd.font(f)
+            local _, th = lcd.getTextSize("Ag")
+            widget.fonts[#widget.fonts + 1] = { f = f, h = th }
+        end
+    end
+end
+
+-- Ethos-Schrift, deren Zeilenhoehe am besten zur Editor-Schriftgroesse passt
+local function fontFor(widget, size)
+    local target = size * S * 1.2
+    local best, bd = nil, math.huge
+    for _, e in ipairs(widget.fonts) do
+        local d = math.abs(e.h - target)
+        if d < bd then best, bd = e, d end
+    end
+    return best
+end
+
+local function drawText(widget, el, txt)
+    if txt == nil or txt == "" then return end
+    local fe = fontFor(widget, el.size or 16)
+    if fe then lcd.font(fe.f) end
+    local flags = (el.al == "c" and CENTERED) or (el.al == "r" and RIGHT) or LEFT
+    if el.vert then
+        local lh = (el.size or 16) * 0.95
+        local i = 0
+        for ch in txt:gmatch("[%z\1-\127\194-\244][\128-\191]*") do
+            lcd.drawText(math.floor(X(el.x) + 0.5), math.floor(Y(el.y + i * lh) + 0.5), ch, CENTERED)
+            i = i + 1
+        end
+    else
+        lcd.drawText(math.floor(X(el.x) + 0.5), math.floor(Y(el.y) + 0.5), txt, flags)
+    end
+end
+
+-- Position eines Markers auf Pfeil, Bogen oder Linie
+local function trackPoint(el, f)
+    if el.t == "arc" then
+        local a = math.rad((el.a0 or 0) + f * (el.sw or 90))
+        return el.cx + el.r * math.cos(a), el.cy + el.r * math.sin(a), a + math.pi / 2
+    end
+    return el.x1 + f * (el.x2 - el.x1), el.y1 + f * (el.y2 - el.y1), math.atan(el.y2 - el.y1, el.x2 - el.x1)
+end
+
+local function drawMarker(el, kind, f, col)
+    local w = el.w or 1
+    local x, y, ang = trackPoint(el, f)
+    if kind == "prop" then
+        -- Schieber: Rechteck quer zum Weg, schwarz umrandet
+        local L, T = 2 * w + 3, w + 1.5
+        local ca, sa = math.cos(ang), math.sin(ang)
+        local function P(u, v) return X(x + u * ca - v * sa), Y(y + u * sa + v * ca) end
+        local ax, ay = P(-T, -L); local bx, by = P(T, -L); local cx, cy = P(T, L); local dx, dy = P(-T, L)
+        setColor(col)
+        tri(ax, ay, bx, by, cx, cy); tri(ax, ay, cx, cy, dx, dy)
+        setColor(BLACK)
+        lcd.drawLine(math.floor(ax), math.floor(ay), math.floor(bx), math.floor(by))
+        lcd.drawLine(math.floor(bx), math.floor(by), math.floor(cx), math.floor(cy))
+        lcd.drawLine(math.floor(cx), math.floor(cy), math.floor(dx), math.floor(dy))
+        lcd.drawLine(math.floor(dx), math.floor(dy), math.floor(ax), math.floor(ay))
+    else
+        setColor(col)
+        filledCircle(x, y, 1.5 * w + 2)
+    end
+end
+
+local function drawShape(el, col, fill, noStart, noEnd)
+    local t = el.t
+    if t == "line" then
+        setColor(col); thickLine(el.x1, el.y1, el.x2, el.y2, el.w or 1)
+    elseif t == "arrow" then
+        setColor(col); drawArrow(el, noStart, noEnd)
+    elseif t == "arc" then
+        setColor(col); drawArc(el, noStart, noEnd)
+    elseif t == "circle" then
+        if fill then setColor(fill); filledCircle(el.cx, el.cy, el.r) end
+        setColor(col); ringCircle(el.cx, el.cy, el.r, el.w or 1)
+    elseif t == "rect" then
+        local x, y = math.floor(X(el.x) + 0.5), math.floor(Y(el.y) + 0.5)
+        local w = math.floor((el.wd or 0) * S + 0.5)
+        local h = math.floor((el.hd or 0) * S + 0.5)
+        if fill then setColor(fill); lcd.drawFilledRectangle(x, y, w + 1, h + 1) end
+        setColor(col)
+        for k = 0, math.max(0, math.floor((el.w or 1) * S + 0.5) - 1) do
+            lcd.drawRectangle(x + k, y + k, w + 1 - 2 * k, h + 1 - 2 * k)
+        end
+    end
+end
+
+local function paintTemplate(widget, ww, wh)
+    local tpl = widget.tpl
+    S = math.min(1, ww / tpl.w, wh / tpl.h)
+    OX, OY = 0, 0
+    if not widget.fonts then measureFonts(widget) end
+    setColor(tpl.bg or BLACK)
+    lcd.drawFilledRectangle(0, 0, ww, wh)
+    local st = widget.states or readStates(widget)
+    local markers = {}
+    for _, el in ipairs(tpl.el) do
+        local col, fill = el.c or { 255, 255, 255 }, el.fill
+        local c = el.ctl and tpl.ctl[el.ctl]
+        if not c then
+            if el.t == "text" then setColor(col); drawText(widget, el, textOf(widget, el))
+            else drawShape(el, col, fill) end
+        else
+            local s = st[el.ctl]
+            local kind = c.kind or "sw"
+            local role = el.role or (el.t == "text" and "label" or "sym")
+            local v, off = s.v, s.off
+            if role == "label" then
+                if not off then setColor(col); drawText(widget, el, textOf(widget, el)) end
+            elseif role == "pos" then
+                if not off then
+                    local p = el.pos or 0
+                    local active
+                    if kind == "prop" then active = (p == 0) or (p < 0 and v < 0) or (p > 0 and v >= 0)
+                    else active = (p == posOf(v)) end
+                    setColor(active and (kind == "prop" and col or ACTIVE) or DIM)
+                    drawText(widget, el, textOf(widget, el))
+                end
+            elseif role == "press" then
+                local pressed = v > 0
+                local f
+                if off then f = pressed and DIM2 or DIM else f = pressed and (fill or col) or DIM end
+                setColor(f); filledCircle(el.cx, el.cy, el.r)
+                if not off and pressed then setColor(col); ringCircle(el.cx, el.cy, el.r, el.w or 1) end
+            elseif role == "track" then
+                local f = fracOf(kind, v)
+                drawShape(el, off and DIM or col, nil, f <= 0.001, f >= 0.999)
+                if not s.nosrc then
+                    markers[#markers + 1] = { el = el, kind = kind, f = f, col = off and DIM2 or (el.mc or col) }
+                end
+            elseif role == "needle" then
+                local a = math.rad(fracOf("prop", v) * 270 - 135)
+                local dx, dy = el.x2 - el.x1, el.y2 - el.y1
+                local n = { t = "line", x1 = el.x1, y1 = el.y1, w = el.w,
+                    x2 = el.x1 + dx * math.cos(a) - dy * math.sin(a), y2 = el.y1 + dx * math.sin(a) + dy * math.cos(a) }
+                drawShape(n, off and DIM or col)
+            else
+                local fl = fill
+                if off and fill and (fill[1] + fill[2] + fill[3]) > 0 then fl = DIM end
+                drawShape(el, off and DIM or col, fl)
+            end
+        end
+    end
+    for _, m in ipairs(markers) do drawMarker(m.el, m.kind, m.f, m.col) end
+end
+
+-- ------------------------------------------------------------
+-- Widget-Callbacks
+-- ------------------------------------------------------------
+local function create()
+    return { id = nil, tplName = nil, tpl = nil, data = { txt = {}, fm = {}, inv = {}, off = {}, src = {} },
+             src = {}, fm = 0, fmNames = {}, editFm = -1, states = nil, stateKey = "", configured = false }
+end
+
+local function paint(widget)
+    local w, h = lcd.getWindowSize()
+    if widget.tpl then
+        paintTemplate(widget, w, h)
+        return
+    end
+    lcd.color(lcd.RGB(40, 40, 40))
+    lcd.drawFilledRectangle(0, 0, w, h)
+    lcd.color(lcd.RGB(200, 200, 200))
+    lcd.font(FONT_S)
+    local _, th = lcd.getTextSize("A")
+    lcd.drawText(w / 2, h / 2 - th * 1.5, tr("name") .. ": " .. tr("noTpl"), CENTERED)
+    lcd.drawText(w / 2, h / 2 - th * 0.5, string.format("%d x %d px", w, h), CENTERED)
+    lcd.drawText(w / 2, h / 2 + th * 0.5, tr("hintCfg"), CENTERED)
+end
+
+local function wakeup(widget)
+    if not widget.tpl then return end
+    local fm = currentFm(widget)
+    local st = readStates(widget)
+    local parts = { tostring(fm) }
+    for i, s in ipairs(st) do parts[#parts + 1] = s.v .. (s.off and "o" or "") end
+    local key = table.concat(parts, ",")
+    if key ~= widget.stateKey then
+        widget.stateKey = key
+        widget.states = st
+        widget.fm = fm
+        lcd.invalidate()
+    end
+end
+
+local function changed(widget)
+    widget.configured = true
+    saveData(widget)
+    widget.stateKey = ""
+end
+
+-- Bezeichnung einer Textzeile im Konfig-Menue
+local function rowLabel(el)
+    if el.role == "pos" then
+        return (el.pos or 0) < 0 and tr("posUp") or ((el.pos or 0) > 0 and tr("posDown") or tr("posMid"))
+    end
+    return tr("label")
+end
+
+local function configure(widget)
+    -- Vorlage
+    local names = listTemplates()
+    local choices = {}
+    for i, n in ipairs(names) do choices[#choices + 1] = { n, i } end
+    local line = form.addLine(tr("template"))
+    if #choices == 0 then
+        form.addStaticText(line, nil, tr("noFiles") .. " " .. TPL_DIR)
+    else
+        form.addChoiceField(line, nil, choices, function()
+            for i, n in ipairs(names) do if n == widget.tplName then return i end end
+            return 0
+        end, function(v)
+            widget.tplName = names[v]
+            if not widget.id then widget.id = newId() end
+            loadTemplate(widget)
+            changed(widget)
+            pcall(function() model.dirty() end)
+            form.clear()
+            configure(widget)
+        end)
+    end
+    local tpl = widget.tpl
+    if not tpl then return end
+
+    -- Texte fuer: alle Flugphasen oder eine bestimmte
+    local fmChoices = { { tr("allFm"), -1 } }
+    local seen = {}
+    for idx, n in pairs(widget.fmNames) do seen[idx] = n end
+    for idx in pairs(widget.data.fm) do if not seen[idx] then seen[idx] = "FM" .. idx end end
+    local idxs = {}
+    for idx in pairs(seen) do idxs[#idxs + 1] = idx end
+    table.sort(idxs)
+    for _, idx in ipairs(idxs) do fmChoices[#fmChoices + 1] = { seen[idx], idx } end
+    local lFm = form.addLine(tr("textsFor"))
+    form.addChoiceField(lFm, nil, fmChoices, function() return widget.editFm end, function(v)
+        widget.editFm = v
+        form.clear()
+        configure(widget)
+    end)
+
+    local function textField(parent, el)
+        local label = rowLabel(el)
+        if widget.editFm >= 0 then
+            local base = widget.data.txt[el.key]
+            if base == nil then base = el.s or "" end
+            label = label .. " (" .. tr("default") .. ": " .. base .. ")"
+        end
+        local l = parent:addLine(label)
+        form.addTextField(l, nil, function()
+            if widget.editFm >= 0 then
+                local t = widget.data.fm[widget.editFm]
+                return (t and t[el.key]) or ""
+            end
+            local t = widget.data.txt[el.key]
+            if t == nil then t = el.s or "" end
+            return t
+        end, function(v)
+            if widget.editFm >= 0 then
+                local t = widget.data.fm[widget.editFm] or {}
+                if v == "" then t[el.key] = nil else t[el.key] = v end
+                if next(t) == nil then t = nil end
+                widget.data.fm[widget.editFm] = t
+            else
+                widget.data.txt[el.key] = v
+            end
+            changed(widget)
+        end)
+    end
+
+    -- je Geber ein aufklappbarer Bereich
+    for i, c in ipairs(tpl.ctl) do
+        local ok, panel = pcall(form.addExpansionPanel, c.name)
+        if ok and panel then
+            pcall(function() panel:open(false) end)
+            local l1 = panel:addLine(tr("source"))
+            form.addSourceField(l1, nil, function() return widget.src[c.name] end, function(v)
+                widget.src[c.name] = v
+                changed(widget)
+            end)
+            local l2 = panel:addLine(tr("invert"))
+            form.addBooleanField(l2, nil, function() return widget.data.inv[c.name] == true end, function(v)
+                widget.data.inv[c.name] = v or nil
+                changed(widget)
+            end)
+            local l3 = panel:addLine(tr("unused"))
+            form.addBooleanField(l3, nil, function() return widget.data.off[c.name] == true end, function(v)
+                widget.data.off[c.name] = v or nil
+                changed(widget)
+            end)
+            for _, el in ipairs(tpl.el) do
+                if el.ctl == i and el.key then textField(panel, el) end
+            end
+        end
+    end
+
+    -- Texte ohne Geber (z. B. Ueberschriften pro Modell)
+    local others = {}
+    for _, el in ipairs(tpl.el) do if not el.ctl and el.key then others[#others + 1] = el end end
+    if #others > 0 then
+        local ok, panel = pcall(form.addExpansionPanel, tr("otherTexts"))
+        if ok and panel then
+            pcall(function() panel:open(false) end)
+            for _, el in ipairs(others) do textField(panel, el) end
+        end
+    end
+
+    local ok, info = pcall(form.addExpansionPanel, tr("info"))
+    if ok and info then
+        pcall(function() info:open(false) end)
+        form.addStaticText(info:addLine(tr("version")), nil, VERSION)
+        form.addStaticText(info:addLine(tr("dataFile")), nil, widget.id and ("m_" .. widget.id .. ".lua") or "-")
+        form.addStaticText(info:addLine(""), nil, tr("fmHint"))
+    end
+end
+
+-- storage: genau zwei Werte, immer in derselben Reihenfolge
+local function read(widget)
+    local id = storage.read("id")
+    local tpl = storage.read("tpl")
+    if type(id) == "string" and id ~= "" then widget.id = id end
+    if type(tpl) == "string" and tpl ~= "" then widget.tplName = tpl end
+    widget.configured = widget.id ~= nil
+    loadTemplate(widget)
+    loadData(widget)
+    return true
+end
+
+local function write(widget)
+    -- Immer genau zwei Werte, nie nil. write() ohne vorheriges read() kommt
+    -- nur bei einem frisch eingefuegten Widget vor; dann gibt es noch nichts.
+    storage.write("id", widget.id or "")
+    storage.write("tpl", widget.tplName or "")
+    return true
+end
+
+local function init()
+    system.registerWidget({
+        key = "livebld", name = tr("name"), create = create, paint = paint, wakeup = wakeup,
+        configure = configure, read = read, write = write, title = false,
+    })
+end
+
+return { init = init }

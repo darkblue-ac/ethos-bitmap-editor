@@ -232,6 +232,7 @@
     <hr>
     <h3 id="elementsHeading">Elemente (<span id="elCount">0</span>)</h3>
     <ul id="elList"></ul>
+    <div id="liveBox"></div>
   </div>
 
 </div>
@@ -675,7 +676,7 @@
   }
   function elementColors(el){
     const cols = [el.color || '#ffffff'];
-    if((el.type==='circle' || el.type==='rect') && el.filled) cols.push(el.fillColor || el.color || '#ffffff');
+    if(((el.type==='circle' || el.type==='rect') && el.filled) || el.type==='poly') cols.push(el.fillColor || el.color || '#ffffff');
     return cols.map(hexToRgb565);
   }
   let _layer = null;
@@ -712,12 +713,248 @@
     c.putImageData(img,0,0);
   }
   // Draws all elements in the current edge mode. Background/background image are drawn by the caller.
+  // ---------- Live-Vorlagen (Widget "LiveBild") ----------
+  // Ein Element kann mit einem "Geber" (Schalter, Taster, Proportional) verknüpft sein:
+  //   el.live = {ctl:'Licht', kind:'sw'|'ta'|'prop', role:'sym'|'track'|'press'|'label'|'pos', pos:-1|0|1, dyn:bool}
+  // Die Vorschau zeigt, wie das Widget auf der Funke zeichnet (state.sim = simulierte Stellungen).
+  const LIVE_DIM = '#464646', LIVE_DIM2 = '#828282', LIVE_ACTIVE = '#00f900';
+  state.livePreview = true;
+  state.sim = {}; // ctl -> {v:-1024..1024, off:bool}
+  const LV = {
+    de: {
+      h3:'Live (Widget „LiveBild“)', ctl:'Geber', ctl_none:'– keiner (statisch) –', ctl_new:'Neuer Geber…', ctl_prompt:'Name des Gebers (z. B. Licht, Gas, Blinker):',
+      kind:'Art', kind_sw:'Schalter (rastet)', kind_ta:'Taster (federt zurück)', kind_prop:'Proportional (gleitet)',
+      role:'Rolle', role_sym:'Symbol (wird grau, wenn nicht belegt)', role_track:'Weg mit Marker (Punkt/Schieber)', role_press:'Drück-Anzeige (leuchtet beim Drücken)',
+      role_label:'Beschriftung', role_needle:'Zeiger (dreht um Punkt 1)', mcolor:'Farbe des Markers', role_pos_m1:'Stellung oben / links (−)', role_pos_0:'Stellung Mitte', role_pos_p1:'Stellung unten / rechts (+)',
+      dyn:'Text auf der Funke pro Modell änderbar', preview:'Live-Vorschau anzeigen', off:'nicht belegt',
+      export_btn:'Live-Vorlage für die Funke exportieren (.lua)', export_note:'Kopiere die Datei auf die SD-Karte nach /scripts/LiveBild/vorlagen/. Das Widget zeichnet Grafik und Texte selbst, ein BMP ist nicht nötig.',
+      none:'Noch keine Geber. Wähle ein Element und stelle rechts unter „Live“ einen Geber ein.', assign_all:'Geber für alle gewählten setzen',
+      export_name:'Name der Live-Vorlage (ohne Endung, max. 20 Zeichen):', export_warn:'Hinweis: {n} Element(e) sind gedreht. Das Widget zeichnet Text nicht gedreht.',
+      pos_m1:'−', pos_0:'●', pos_p1:'+'
+    },
+    en: {
+      h3:'Live (widget "LiveBild")', ctl:'Control', ctl_none:'– none (static) –', ctl_new:'New control…', ctl_prompt:'Name of the control (e.g. Light, Throttle):',
+      kind:'Kind', kind_sw:'Switch (latching)', kind_ta:'Momentary (springs back)', kind_prop:'Proportional (glides)',
+      role:'Role', role_sym:'Symbol (turns grey when unused)', role_track:'Track with marker (dot/slider)', role_press:'Press indicator (lights when pressed)',
+      role_label:'Label', role_needle:'Needle (turns around point 1)', mcolor:'Marker color', role_pos_m1:'Position top / left (−)', role_pos_0:'Position middle', role_pos_p1:'Position bottom / right (+)',
+      dyn:'Text can be changed per model on the radio', preview:'Show live preview', off:'unused',
+      export_btn:'Export live template for the radio (.lua)', export_note:'Copy the file to the SD card into /scripts/LiveBild/vorlagen/. The widget draws graphics and texts itself, no BMP needed.',
+      none:'No controls yet. Select an element and choose a control under "Live" on the right.', assign_all:'Set control for all selected',
+      export_name:'Name of the live template (no extension, max 20 characters):', export_warn:'Note: {n} element(s) are rotated. The widget does not draw rotated text.',
+      pos_m1:'−', pos_0:'●', pos_p1:'+'
+    }
+  };
+  function lv(k, vars){ let s = (LV[state.lang]||LV.de)[k] || LV.de[k] || k; if(vars) Object.keys(vars).forEach(v=>{ s = s.replace('{'+v+'}', vars[v]); }); return s; }
+  function liveCtls(){
+    const map = new Map();
+    state.elements.forEach(el=>{ if(el.live && el.live.ctl && !map.has(el.live.ctl)) map.set(el.live.ctl, el.live.kind||'sw'); });
+    return [...map.entries()].map(([name, kind])=>({name, kind}));
+  }
+  function simOf(ctl, kind){
+    if(!state.sim[ctl]) state.sim[ctl] = {v: kind==='sw' ? -1024 : 0, off:false};
+    return state.sim[ctl];
+  }
+  function livePosOf(v){ return v < -341 ? -1 : (v > 341 ? 1 : 0); }
+  function liveFrac(kind, v){ return kind==='prop' ? Math.max(0, Math.min(1, (v+1024)/2048)) : (livePosOf(v)+1)/2; }
+  function trackPoint(el, frac){
+    if(el.type==='arrow' && el.curved){
+      const a = ((el.startAngle||0) + frac*(el.sweepAngle||90))*Math.PI/180;
+      return {x: el.cx + el.r*Math.cos(a), y: el.cy + el.r*Math.sin(a), ang: a + Math.PI/2};
+    }
+    return {x: el.x1 + frac*(el.x2-el.x1), y: el.y1 + frac*(el.y2-el.y1), ang: Math.atan2(el.y2-el.y1, el.x2-el.x1)};
+  }
+  function markerElements(el, kind, frac, color){
+    const w = el.strokeWidth||1, p = trackPoint(el, frac);
+    if(kind==='prop'){
+      const L = 2*w+3, T = w+1.5, ca = Math.cos(p.ang), sa = Math.sin(p.ang);
+      // Schieber: Rechteck quer zum Weg (lange Seite senkrecht zur Laufrichtung)
+      const pts = [[-T,-L],[T,-L],[T,L],[-T,L]].map(([u,v])=>[p.x + u*ca - v*sa, p.y + u*sa + v*ca]);
+      return [{type:'poly', pts, color:'#000000', fillColor:color, strokeWidth:1}];
+    }
+    return [{type:'circle', cx:p.x, cy:p.y, r:1.5*w+2, filled:true, color, fillColor:color, strokeWidth:1}];
+  }
+  // Liefert die Elemente so, wie das Widget sie zeichnen würde.
+  function liveRenderList(elements){
+    if(!state.livePreview) return elements;
+    const out = [], markers = [];
+    elements.forEach(el=>{
+      const L = el.live;
+      if(!L || !L.ctl){ out.push(el); return; }
+      const kind = L.kind||'sw', s = simOf(L.ctl, kind), v = s.v, off = !!s.off;
+      const pos = livePosOf(v), role = L.role || (el.type==='text' ? 'label' : 'sym');
+      const e = Object.assign({}, el);
+      if(role==='label'){ if(off) return; }
+      else if(role==='pos'){
+        if(off) return;
+        const p = L.pos||0;
+        const active = kind==='prop' ? (p===0 || (p<0 && v<0) || (p>0 && v>=0)) : p===pos;
+        e.color = active ? (kind==='prop' ? el.color : LIVE_ACTIVE) : LIVE_DIM;
+      } else if(role==='press'){
+        const pressed = v > 0;
+        e.filled = true;
+        e.fillColor = off ? (pressed ? LIVE_DIM2 : LIVE_DIM) : (pressed ? (el.fillColor||el.color) : LIVE_DIM);
+        e.color = off ? LIVE_DIM : (pressed ? el.color : LIVE_DIM);
+      } else if(role==='track' && (el.type==='arrow' || el.type==='line')){
+        const frac = liveFrac(kind, v);
+        if(off) e.color = LIVE_DIM;
+        // in der Endstellung ersetzt der Marker die Pfeilspitze
+        if(frac<=0.001) e._noStart = true;
+        if(frac>=0.999) e._noEnd = true;
+        markers.push(...markerElements(el, kind, frac, off ? LIVE_DIM2 : (L.mcolor||el.color||'#ffffff')));
+      } else if(role==='needle' && el.type==='line'){
+        // Zeiger: dreht um (x1,y1), gezeichnet = Mittelstellung, ±135° bei Vollausschlag
+        const a = (liveFrac('prop', v)*270-135)*Math.PI/180, dx = el.x2-el.x1, dy = el.y2-el.y1;
+        e.x2 = el.x1 + dx*Math.cos(a) - dy*Math.sin(a); e.y2 = el.y1 + dx*Math.sin(a) + dy*Math.cos(a);
+        if(off) e.color = LIVE_DIM;
+      } else { // Symbol
+        if(off){ e.color = LIVE_DIM; if(e.filled && el.fillColor && el.fillColor.toLowerCase()!=='#000000') e.fillColor = LIVE_DIM; }
+      }
+      out.push(e);
+    });
+    return out.concat(markers);
+  }
+  function renderLiveSection(){
+    const box = document.getElementById('liveBox');
+    if(!box) return;
+    const ctls = liveCtls();
+    let h = `<hr><h3>${lv('h3')}</h3>
+      <div class="checkboxrow"><input type="checkbox" id="livePrev" ${state.livePreview?'checked':''}><label for="livePrev" style="margin:0">${lv('preview')}</label></div>`;
+    if(!ctls.length) h += `<div class="small">${lv('none')}</div>`;
+    ctls.forEach((c,i)=>{
+      const s = simOf(c.name, c.kind);
+      h += `<div style="background:#1d1f24;border-radius:4px;padding:6px;margin-top:6px">
+        <div style="display:flex;justify-content:space-between;gap:6px"><b>${escapeHtml(c.name)}</b><span class="small">${lv('kind_'+c.kind).replace(/ \(.*\)/,'')}</span></div>`;
+      if(c.kind==='prop') h += `<input type="range" min="-1024" max="1024" step="8" value="${s.v}" data-simv="${i}">`;
+      else h += `<div class="row3" style="margin-top:4px">${[-1024,0,1024].map(v=>`<button data-simb="${i}" data-v="${v}" class="${livePosOf(s.v)===livePosOf(v)?'active':''}">${lv(v<0?'pos_m1':v>0?'pos_p1':'pos_0')}</button>`).join('')}</div>`;
+      h += `<div class="checkboxrow"><input type="checkbox" data-simoff="${i}" ${s.off?'checked':''}><label style="margin:0">${lv('off')}</label></div></div>`;
+    });
+    h += `<button id="liveExport" style="width:100%;margin-top:10px">${lv('export_btn')}</button><div class="small" style="margin-top:4px">${lv('export_note')}</div>`;
+    box.innerHTML = h;
+    box.querySelector('#livePrev').addEventListener('change', e=>{ state.livePreview = e.target.checked; render(); });
+    box.querySelectorAll('[data-simv]').forEach(inp=>inp.addEventListener('input', ()=>{ simOf(ctls[+inp.dataset.simv].name).v = +inp.value; render(); }));
+    box.querySelectorAll('[data-simb]').forEach(b=>b.addEventListener('click', ()=>{ simOf(ctls[+b.dataset.simb].name).v = +b.dataset.v; render(); renderLiveSection(); }));
+    box.querySelectorAll('[data-simoff]').forEach(cb=>cb.addEventListener('change', ()=>{ simOf(ctls[+cb.dataset.simoff].name).off = cb.checked; render(); }));
+    box.querySelector('#liveExport').addEventListener('click', exportLiveTemplate);
+  }
+  function liveRoleOptions(el){
+    if(el.type==='text') return ['label','pos:-1','pos:0','pos:1'];
+    if(el.type==='arrow') return ['track','sym'];
+    if(el.type==='circle') return ['sym','press'];
+    if(el.type==='line') return ['sym','track','needle'];
+    return ['sym'];
+  }
+  function liveRoleKey(L){ return L.role==='pos' ? 'pos:'+(L.pos||0) : L.role; }
+  function liveRoleLabel(r){ return r.startsWith('pos:') ? lv('role_pos_'+(r==='pos:-1'?'m1':r==='pos:1'?'p1':'0')) : lv('role_'+r); }
+  function ctlSelectHtml(cur){
+    const names = liveCtls().map(c=>c.name);
+    return `<select id="liveCtl"><option value="">${lv('ctl_none')}</option>${names.map(n=>`<option ${n===cur?'selected':''}>${escapeHtml(n)}</option>`).join('')}<option value="__new">${lv('ctl_new')}</option></select>`;
+  }
+  function askNewCtl(){ const n = (prompt(lv('ctl_prompt'), '')||'').trim().slice(0,24); return n || null; }
+  function applyCtl(els, name){
+    const existing = liveCtls().find(c=>c.name===name);
+    els.forEach(el=>{
+      if(!name){ if(el.live && el.live.dyn) el.live = {dyn:true}; else delete el.live; return; }
+      const opts = liveRoleOptions(el);
+      const keep = el.live && opts.includes(liveRoleKey(el.live));
+      const role = keep ? el.live.role : (el.type==='arrow' ? 'track' : el.type==='text' ? 'label' : 'sym');
+      el.live = Object.assign({}, el.live||{}, {ctl:name, kind: existing ? existing.kind : (el.live&&el.live.kind) || 'sw', role});
+      if(role!=='pos') delete el.live.pos;
+    });
+  }
+  function livePropsHtml(el){
+    const L = el.live||{};
+    let h = `<hr><h3>Live</h3><label>${lv('ctl')}</label>${ctlSelectHtml(L.ctl)}`;
+    if(L.ctl){
+      h += `<label>${lv('kind')}</label><select id="liveKind">${['sw','ta','prop'].map(k=>`<option value="${k}" ${k===(L.kind||'sw')?'selected':''}>${lv('kind_'+k)}</option>`).join('')}</select>`;
+      h += `<label>${lv('role')}</label><select id="liveRole">${liveRoleOptions(el).map(r=>`<option value="${r}" ${r===liveRoleKey(L)?'selected':''}>${liveRoleLabel(r)}</option>`).join('')}</select>`;
+      if(L.role==='track') h += `<label>${lv('mcolor')}</label><input type="color" id="liveMcolor" value="${L.mcolor||el.color||'#ffffff'}">`;
+    }
+    if(el.type==='text') h += `<div class="checkboxrow"><input type="checkbox" id="liveDyn" ${L.dyn?'checked':''}><label for="liveDyn" style="margin:0">${lv('dyn')}</label></div>`;
+    return h;
+  }
+  function bindLiveProps(els){
+    const sel = document.getElementById('liveCtl');
+    if(sel) sel.addEventListener('change', ()=>{
+      let v = sel.value;
+      if(v==='__new'){ v = askNewCtl(); if(!v){ refreshProps(); return; } }
+      applyCtl(els, v);
+      refreshProps(); render(); renderLiveSection(); refreshList();
+    });
+    const kind = document.getElementById('liveKind');
+    if(kind) kind.addEventListener('change', ()=>{
+      const name = els[0].live.ctl;
+      state.elements.forEach(e=>{ if(e.live && e.live.ctl===name) e.live.kind = kind.value; });
+      delete state.sim[name];
+      render(); renderLiveSection();
+    });
+    const role = document.getElementById('liveRole');
+    if(role) role.addEventListener('change', ()=>{
+      const r = role.value;
+      els.forEach(el=>{
+        if(r.startsWith('pos:')){ el.live.role = 'pos'; el.live.pos = +r.slice(4); }
+        else { el.live.role = r; delete el.live.pos; }
+      });
+      render();
+    });
+    const dyn = document.getElementById('liveDyn');
+    if(dyn) dyn.addEventListener('change', ()=>{ els.forEach(el=>{ el.live = el.live||{}; el.live.dyn = dyn.checked; if(!el.live.ctl && !el.live.dyn) delete el.live; }); refreshList(); });
+    const mc = document.getElementById('liveMcolor');
+    if(mc) mc.addEventListener('input', ()=>{ els.forEach(el=>{ el.live.mcolor = mc.value; }); render(); });
+  }
+
+  // ---------- Export als Lua-Tabelle für das Widget ----------
+  function luaStr(s){ return '"' + String(s==null?'':s).replace(/\\/g,'\\\\').replace(/"/g,'\\"').replace(/\n/g,'\\n') + '"'; }
+  function luaRgb(hex){ const c = parseColor(hex||'#ffffff'); return `{${c[0]},${c[1]},${c[2]}}`; }
+  function rnd(v){ return Math.round((+v||0)*10)/10; }
+  function liveDocToLua(doc, name){
+    const els = doc.elements||[];
+    const ctlNames = [], ctls = [];
+    els.forEach(el=>{ if(el.live && el.live.ctl && !ctlNames.includes(el.live.ctl)){ ctlNames.push(el.live.ctl); ctls.push({name:el.live.ctl, kind:el.live.kind||'sw'}); } });
+    const lines = [];
+    els.forEach(el=>{
+      const p = [];
+      const L = el.live;
+      if(el.type==='line') p.push(`t="line"`, `x1=${rnd(el.x1)}`, `y1=${rnd(el.y1)}`, `x2=${rnd(el.x2)}`, `y2=${rnd(el.y2)}`);
+      else if(el.type==='arrow' && el.curved) p.push(`t="arc"`, `cx=${rnd(el.cx)}`, `cy=${rnd(el.cy)}`, `r=${rnd(el.r)}`, `a0=${rnd(el.startAngle||0)}`, `sw=${rnd(el.sweepAngle||90)}`, `heads=${el.arrowSides==='double'?2:1}`);
+      else if(el.type==='arrow') p.push(`t="arrow"`, `x1=${rnd(el.x1)}`, `y1=${rnd(el.y1)}`, `x2=${rnd(el.x2)}`, `y2=${rnd(el.y2)}`, `heads=${el.arrowSides==='double'?2:1}`);
+      else if(el.type==='circle') p.push(`t="circle"`, `cx=${rnd(el.cx)}`, `cy=${rnd(el.cy)}`, `r=${rnd(Math.abs(el.r))}`);
+      else if(el.type==='rect') p.push(`t="rect"`, `x=${rnd(Math.min(el.x1,el.x2))}`, `y=${rnd(Math.min(el.y1,el.y2))}`, `wd=${rnd(Math.abs(el.x2-el.x1))}`, `hd=${rnd(Math.abs(el.y2-el.y1))}`);
+      else if(el.type==='text'){
+        p.push(`t="text"`, `x=${rnd(el.x)}`, `y=${rnd(el.y)}`, `s=${luaStr(el.text)}`, `size=${el.fontSize||16}`, `al="${(el.align||'left')[0]}"`);
+        if(el.bold) p.push('bold=true');
+        if(el.vertical) p.push('vert=true');
+      } else return;
+      if(el.type!=='text') p.push(`w=${el.strokeWidth||1}`);
+      p.push(`c=${luaRgb(el.color)}`);
+      if((el.type==='circle'||el.type==='rect') && el.filled) p.push(`fill=${luaRgb(el.fillColor||el.color)}`);
+      if(L && L.ctl){
+        p.push(`ctl=${ctlNames.indexOf(L.ctl)+1}`, `role="${L.role||(el.type==='text'?'label':'sym')}"`);
+        if(L.role==='pos') p.push(`pos=${L.pos||0}`);
+        if(L.role==='track' && L.mcolor) p.push(`mc=${luaRgb(L.mcolor)}`);
+      }
+      if(L && el.type==='text' && L.dyn) p.push(`dyn=true`, `key="t${el.id}"`);
+      lines.push('    {' + p.join(', ') + '},');
+    });
+    return `-- LiveBild-Vorlage "${name}" (Ethos Bitmap Editor)\n-- Kopieren nach /scripts/LiveBild/vorlagen/${name}.lua\nreturn {\n  v=1, name=${luaStr(name)}, w=${doc.width}, h=${doc.height}, bg=${luaRgb(doc.bg||'#000000')},\n  ctl={\n${ctls.map(c=>`    {name=${luaStr(c.name)}, kind="${c.kind}"},`).join('\n')}\n  },\n  el={\n${lines.join('\n')}\n  },\n}\n`;
+  }
+  function docHasLive(doc){ return (doc.elements||[]).some(el=>el.live && el.live.ctl); }
+  function liveFileName(name){ return String(name||'').trim().replace(/[^A-Za-z0-9_-]/g,'_').slice(0,20); }
+  function exportLiveTemplate(){
+    const rot = state.elements.filter(el=>el.type==='text' && el.rotation).length;
+    if(rot) alert(lv('export_warn',{n:rot}));
+    const n = liveFileName(prompt(lv('export_name'), liveFileName(state.currentTemplateBaseName||'Vorlage')) || '');
+    if(!n) return;
+    const doc = {width:state.width, height:state.height, bg:state.bg, elements:state.elements};
+    downloadBlob(new Blob([liveDocToLua(doc, n)], {type:'text/plain'}), n+'.lua');
+  }
+
   function renderElementsTo(c){
+    const list = liveRenderList(state.elements);
     if(state.smoothEdges){
-      state.elements.forEach(el=>renderElement(c, el));
+      list.forEach(el=>renderElement(c, el));
       quantizeCanvas565(c);
     } else {
-      state.elements.forEach(el=>renderElementHard(c, el));
+      list.forEach(el=>renderElementHard(c, el));
     }
   }
 
@@ -734,15 +971,15 @@
       strokePath(()=>{ c.moveTo(el.x1,el.y1); c.lineTo(el.x2,el.y2); });
     } else if(el.type==='arrow' && !el.curved){
       const headSize = 6 + (el.strokeWidth||1)*3;
-      const geomEnd = arrowHeadGeom(el.x1,el.y1,el.x2,el.y2,headSize);
+      const geomEnd = el._noEnd ? null : arrowHeadGeom(el.x1,el.y1,el.x2,el.y2,headSize);
       let shaftX1=el.x1, shaftY1=el.y1;
       let geomStart = null;
-      if(el.arrowSides==='double'){
+      if(el.arrowSides==='double' && !el._noStart){
         geomStart = arrowHeadGeom(el.x2,el.y2,el.x1,el.y1,headSize);
         shaftX1 = geomStart.backX; shaftY1 = geomStart.backY;
       }
-      strokePath(()=>{ c.moveTo(shaftX1,shaftY1); c.lineTo(geomEnd.backX,geomEnd.backY); });
-      fillArrowHead(c, geomEnd, el.color);
+      strokePath(()=>{ c.moveTo(shaftX1,shaftY1); c.lineTo(geomEnd?geomEnd.backX:el.x2, geomEnd?geomEnd.backY:el.y2); });
+      if(geomEnd) fillArrowHead(c, geomEnd, el.color);
       if(geomStart) fillArrowHead(c, geomStart, el.color);
     } else if(el.type==='arrow' && el.curved){
       const headSize2 = 6 + (el.strokeWidth||1)*3;
@@ -754,9 +991,9 @@
       const angForHead = Math.min(Math.abs(headSize2/r), Math.abs(sweepRad)*0.45);
       const ptAt = (t)=>({x: el.cx+r*Math.cos(t), y: el.cy+r*Math.sin(t)});
 
-      let trimStart2 = startRad, trimEnd2 = endRad - dirSign*angForHead;
+      let trimStart2 = startRad, trimEnd2 = el._noEnd ? endRad : endRad - dirSign*angForHead;
       let geomStart2 = null;
-      if(el.arrowSides==='double'){
+      if(el.arrowSides==='double' && !el._noStart){
         trimStart2 = startRad + dirSign*angForHead;
         const sTip = ptAt(startRad), sFrom = ptAt(startRad + dirSign*0.06);
         geomStart2 = arrowHeadGeom(sFrom.x, sFrom.y, sTip.x, sTip.y, headSize2);
@@ -765,8 +1002,11 @@
       const geomEnd2 = arrowHeadGeom(eFrom.x, eFrom.y, eTip.x, eTip.y, headSize2);
 
       strokePath(()=>{ c.arc(el.cx, el.cy, r, trimStart2, trimEnd2, dirSign<0); });
-      fillArrowHead(c, geomEnd2, el.color);
+      if(!el._noEnd) fillArrowHead(c, geomEnd2, el.color);
       if(geomStart2) fillArrowHead(c, geomStart2, el.color);
+    } else if(el.type==='poly'){
+      c.beginPath(); el.pts.forEach(([x,y],i)=> i ? c.lineTo(x,y) : c.moveTo(x,y)); c.closePath();
+      c.fill(); c.lineWidth = el.strokeWidth||1; c.stroke();
     } else if(el.type==='circle'){
       if(el.filled){ c.beginPath(); c.arc(el.cx, el.cy, Math.abs(el.r), 0, Math.PI*2); c.fill(); }
       strokePath(()=>{ c.arc(el.cx, el.cy, Math.abs(el.r), 0, Math.PI*2); });
@@ -1436,6 +1676,7 @@
         document.getElementById('smoothEdges').checked = state.smoothEdges;
         state.elements = (data.elements||[]).map(roundElementCoords);
         state.nextId = Math.max(1, ...state.elements.map(el=>el.id||0)) + 1;
+        state.currentTemplateBaseName = (file.name||'').replace(/\.json$/i,'');
         const gids = state.elements.map(e=>e.groupId).filter(g=>typeof g==='number');
         state.nextGroupId = gids.length ? Math.max(...gids)+1 : 1;
         document.getElementById('cWidth').value = state.width;
@@ -1491,6 +1732,7 @@
       });
       ul.appendChild(li);
     });
+    renderLiveSection();
   }
   function refreshListSelection(){
     document.querySelectorAll('#elList li').forEach((li,i)=>{
@@ -1502,7 +1744,8 @@
     let extra = '';
     if(el.type==='text') extra = `: "${el.text.slice(0,12)}"`;
     const groupTag = el.groupId!==undefined ? ' 🔗' : '';
-    return `${names[el.type]||el.type} #${el.id}${extra}${groupTag}`;
+    const liveTag = el.live && el.live.ctl ? ` ⚡${escapeHtml(el.live.ctl)}` : '';
+    return `${names[el.type]||el.type} #${el.id}${extra}${groupTag}${liveTag}`;
   }
 
   // ---------- properties panel ----------
@@ -1544,9 +1787,11 @@
           <button data-align="distH" style="flex:1;">${t('dist_h')}</button>
           <button data-align="distV" style="flex:1;">${t('dist_v')}</button>
         </div>
+        <hr><h3>Live</h3><label>${lv('assign_all')}</label>${ctlSelectHtml((sel.every(e=>e.live&&e.live.ctl===(sel[0].live||{}).ctl)&&sel[0].live)?sel[0].live.ctl:'')}
         <button id="dupMultiBtn" style="width:100%;margin-top:14px;">${t('dup_all_btn')}</button>
         <button id="delMultiBtn" style="width:100%;margin-top:6px;background:#552;">${t('del_all_btn')}</button>
       `;
+      bindLiveProps(sel);
       box.querySelectorAll('[data-align]').forEach(btn=>{
         btn.addEventListener('click', ()=> alignSelection(btn.dataset.align));
       });
@@ -1652,11 +1897,13 @@
         <button id="rotateBtn" style="width:100%;">${t('rotate_btn')}</button>`;
       html += fieldColor(el);
     }
+    html += livePropsHtml(el);
     html += `<button id="dupBtn" style="width:100%;margin-top:10px;">${t('dup_btn')}</button>`;
     html += `<button id="delBtn" style="width:100%;margin-top:6px;background:#552;">${t('del_btn')}</button>`;
 
     box.innerHTML = html;
     bindPropInputs(el);
+    bindLiveProps([el]);
   }
 
   function fieldSingle(label, key, val){
@@ -3061,6 +3308,10 @@
       formats.set(dir, (formats.get(dir)||[]).concat([l]));
     });
     formats.forEach((lays, dir)=>files.push({path:`${dir}/main.lua`, data:layoutsLua(lays)}));
+    (P.templates||[]).filter(tp=>tp.doc && docHasLive(tp.doc)).forEach(tp=>{
+      const n = liveFileName(tp.name);
+      files.push({path:`scripts/LiveBild/vorlagen/${n}.lua`, data:liveDocToLua(tp.doc, n)});
+    });
     if(clashes.length) alert(pt('name_clash',{names:clashes.join(', ')}));
     const zipName = models.length===1 ? `${slugify(r.data.name)}_${modelShort(models[0])}_SD.zip` : `${slugify(r.data.name)}_SD.zip`;
     downloadBlob(await makeZip(files), zipName);

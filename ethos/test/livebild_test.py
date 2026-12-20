@@ -1,0 +1,304 @@
+"""Aufruf: pip install lupa pillow; python3 ethos/test/livebild_test.py
+Mock-Test fuer LiveBild main.lua mit echtem Lua 5.4 (lupa).
+- storage als positionsbasierte Liste (Schreiben erst nach "Neustart" lesbar)
+- lcd zeichnet in ein PIL-Bild
+- form zeichnet die Struktur auf, Setter koennen aufgerufen werden
+- Dateisystem unter ROOT (SD-Karte)
+"""
+import os, sys, shutil, json
+from lupa.lua54 import LuaRuntime
+from PIL import Image, ImageDraw, ImageFont
+
+ROOT = '/tmp/sd'
+HERE = os.path.dirname(os.path.abspath(__file__))
+MAIN = os.path.join(HERE, '..', 'scripts', 'LiveBild', 'main.lua')
+EXDIR = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '..', 'scripts', 'LiveBild', 'vorlagen')
+OUT = '/tmp/livebild_shots'
+FONT = '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
+FONT_PX = {'FONT_XXS': 9, 'FONT_XS': 11, 'FONT_S': 13, 'FONT_STD': 16, 'FONT_L': 20, 'FONT_XL': 26, 'FONT_XXL': 36}
+
+fails = []
+def check(cond, msg):
+    if not cond: fails.append(msg); print('FAIL', msg)
+    else: print('ok  ', msg)
+
+
+class Storage:
+    def __init__(self): self.saved = []; self.pending = None; self.pos = 0; self.nil_writes = 0; self.labels = []
+    def begin_write(self): self.pending = []; self.labels = []
+    def write(self, k, v):
+        if v is None: self.nil_writes += 1
+        self.pending.append(v); self.labels.append(k)
+    def read(self, k):
+        v = self.saved[self.pos] if self.pos < len(self.saved) else None
+        self.pos += 1; return v
+    def reboot(self):
+        if self.pending is not None: self.saved = self.pending; self.pending = None
+        self.pos = 0
+
+
+class Canvas:
+    def __init__(self, w, h):
+        self.img = Image.new('RGB', (w, h), (0, 0, 0)); self.d = ImageDraw.Draw(self.img)
+        self.col = (255, 255, 255); self.font = 'FONT_STD'; self.w = w; self.h = h; self.texts = []
+    def f(self): return ImageFont.truetype(FONT, FONT_PX[self.font])
+
+
+def make_runtime(st, srcvals, fm, mname):
+    lua = LuaRuntime(unpack_returned_tuples=True)
+    g = lua.globals()
+    state = {'canvas': None, 'widget_def': None, 'dirty': 0, 'invalid': 0, 'form': []}
+
+    # Fonts
+    for n in FONT_PX: g[n] = n
+    g.LEFT, g.CENTERED, g.RIGHT = 0, 1, 2
+    g.CATEGORY_FLIGHT_VALUE, g.CURRENT_FLIGHT_MODE = 'FV', 'CFM'
+
+    # lcd
+    def C(): return state['canvas']
+    lcd = lua.table()
+    lcd.RGB = lambda r, gg, b: (int(r) << 16) | (int(gg) << 8) | int(b)
+    def color(v): v = int(v); C().col = ((v >> 16) & 255, (v >> 8) & 255, v & 255)
+    lcd.color = color
+    def font(f): C().font = f
+    lcd.font = font
+    def gts(t):
+        bb = C().f().getbbox(str(t)); return bb[2] - bb[0], FONT_PX[C().font] + 3
+    lcd.getTextSize = gts
+    lcd.getWindowSize = lambda: (C().w, C().h)
+    def inval(*a): state['invalid'] += 1
+    lcd.invalidate = inval
+    lcd.drawFilledTriangle = lambda a, b, c, d, e, f: C().d.polygon([(a, b), (c, d), (e, f)], fill=C().col)
+    lcd.drawLine = lambda a, b, c, d: C().d.line([(a, b), (c, d)], fill=C().col)
+    lcd.drawFilledRectangle = lambda x, y, w, h: C().d.rectangle([x, y, x + w - 1, y + h - 1], fill=C().col)
+    lcd.drawRectangle = lambda x, y, w, h: C().d.rectangle([x, y, x + w - 1, y + h - 1], outline=C().col)
+    lcd.drawFilledCircle = lambda x, y, r: C().d.ellipse([x - r, y - r, x + r, y + r], fill=C().col)
+    lcd.drawCircle = lambda x, y, r: C().d.ellipse([x - r, y - r, x + r, y + r], outline=C().col)
+    def dtext(x, y, t, fl=0):
+        c = C(); f = c.f(); t = str(t); w = f.getbbox(t)[2]
+        if fl == 1: x -= w / 2
+        elif fl == 2: x -= w
+        c.d.text((x, y), t, font=f, fill=c.col); c.texts.append((t, c.col))
+    lcd.drawText = dtext
+    g.lcd = lcd
+
+    # storage
+    stg = lua.table(); stg.write = st.write; stg.read = st.read; g.storage = stg
+
+    # Quellen
+    def make_src(c, m, o):
+        s = lua.table(); key = f'{c}:{m}'
+        s.category = lambda self: c; s.member = lambda self: m; s.options = lambda self: o
+        if c == 'FV':
+            s.value = lambda self: fm['idx']; s.stringValue = lambda self: fm['name']
+        else:
+            s.value = lambda self: srcvals.get(key, 0)
+        s.key = key
+        return s
+    sysT = lua.table()
+    sysT.getLocale = lambda: 'de'
+    def listFiles(p):
+        real = ROOT + p
+        return lua.table_from(sorted(os.listdir(real)) if os.path.isdir(real) else [])
+    sysT.listFiles = listFiles
+    def getSource(t): return make_src(t['category'], t['member'], t['options'] or 0)
+    sysT.getSource = getSource
+    def reg(d): state['widget_def'] = d
+    sysT.registerWidget = reg
+    g.system = sysT
+    g._mksrc = make_src
+
+    mdl = lua.table()
+    mdl.name = lambda: mname[0]
+    def dirty(): state['dirty'] += 1
+    mdl.dirty = dirty
+    g.model = mdl
+
+    # form: Felder mitschreiben
+    form = lua.table()
+    def addLine(label, *a): ln = lua.table(); ln.label = label; state['form'].append(('line', label)); return ln
+    def field(kind):
+        def fn(line, rect, *args):
+            rec = {'kind': kind, 'label': line.label if line is not None else None, 'args': args}
+            state['form'].append(rec); return lua.table()
+        return fn
+    form.addLine = addLine
+    for k in ['addChoiceField', 'addSourceField', 'addBooleanField', 'addTextField', 'addStaticText']:
+        form[k] = field(k)
+    def addPanel(title):
+        p = lua.table(); state['form'].append(('panel', title))
+        p.addLine = lambda self, label: addLine(label); p.open = lambda self, v: None
+        return p
+    form.addExpansionPanel = addPanel
+    def clear(): state['form'].clear()
+    form.clear = clear
+    g.form = form
+
+    # Dateizugriff auf ROOT umbiegen
+    lua.execute(f'''
+      local R = "{ROOT}"
+      local _open, _loadfile = io.open, loadfile
+      io.open = function(p, m) return _open(R .. p, m) end
+      loadfile = function(p, m, e) if e then return _loadfile(R .. p, m, e) end return _loadfile(R .. p, m) end
+    ''')
+    return lua, state
+
+
+def setup_sd():
+    shutil.rmtree(ROOT, ignore_errors=True)
+    os.makedirs(ROOT + '/scripts/LiveBild/vorlagen')
+    shutil.copy(MAIN, ROOT + '/scripts/LiveBild/main.lua')
+    for f in os.listdir(EXDIR):
+        shutil.copy(os.path.join(EXDIR, f), ROOT + '/scripts/LiveBild/vorlagen/' + f)
+
+
+def find(form, kind, label=None, n=0):
+    hits = [r for r in form if isinstance(r, dict) and r['kind'] == kind and (label is None or r['label'] == label)]
+    return hits[n] if n < len(hits) else None
+
+
+def main():
+    os.makedirs(OUT, exist_ok=True)
+    setup_sd()
+    st = Storage(); srcvals = {}; fm = {'idx': 0, 'name': 'Normal'}; mname = ['Actros']
+    lua, S = make_runtime(st, srcvals, fm, mname)
+    chunk = lua.eval(f'loadfile("/scripts/LiveBild/main.lua")')
+    check(chunk is not None, 'main.lua laedt')
+    mod = chunk(); mod.init()
+    wd = S['widget_def']
+    check(wd is not None and wd.key == 'livebld', 'Widget registriert')
+
+    # --- neues Widget: create, write ohne read
+    S['canvas'] = Canvas(100, 228)
+    w = wd.create(); st.begin_write(); wd.write(w)
+    check(list(st.pending) == ['', ''] and st.nil_writes == 0, 'write ohne read: 2 leere Werte, kein nil')
+    wd.paint(w); S['canvas'].img.save(OUT + '/00_leer.png')
+
+    # --- konfigurieren: Vorlage waehlen
+    wd.configure(w)
+    ch = find(S['form'], 'addChoiceField', 'Vorlage')
+    check(ch is not None, 'Vorlagen-Auswahl vorhanden')
+    choices = ch['args'][0]
+    names = [choices[i][1] for i in range(1, len(choices) + 1)]
+    print('   Vorlagen:', names)
+    check('PanelRechts' in names, 'Vorlagen werden gelistet')
+    ch['args'][2](names.index('PanelRechts') + 1)
+    check(w.tplName == 'PanelRechts' and w.tpl is not None, 'Vorlage geladen')
+    check(w.id is not None and os.path.exists(f'{ROOT}/scripts/LiveBild/m_{w.id}.lua'), 'Datendatei angelegt')
+    check(S['dirty'] >= 1, 'model.dirty() aufgerufen')
+    panels = [r[1] for r in S['form'] if isinstance(r, tuple) and r[0] == 'panel']
+    print('   Panels:', panels)
+    check(panels[:4] == ['Licht', 'Hupe', 'Getriebe', 'Lautstärke'], 'Ein Bereich pro Geber')
+
+    # Quellen setzen: Licht = SA, Getriebe = SB, Lautstärke = S1, Hupe bleibt leer
+    srcs = [r for r in S['form'] if isinstance(r, dict) and r['kind'] == 'addSourceField']
+    srcs[0]['args'][1](lua.globals()._mksrc('SW', 0, 0))
+    srcs[2]['args'][1](lua.globals()._mksrc('SW', 1, 0))
+    srcs[3]['args'][1](lua.globals()._mksrc('POT', 0, 0))
+    # Texte aendern: Licht-Ueberschrift -> "Scheinw."; 1. Gang -> "Kriech"
+    txts = [r for r in S['form'] if isinstance(r, dict) and r['kind'] == 'addTextField']
+    print('   Textfelder:', [t['label'] for t in txts])
+    txts[1]['args'][1]('Scheinw.')
+    txts[4]['args'][1]('Kriech')
+
+    # Stellungen
+    srcvals.update({'SW:0': -1024, 'SW:1': 0, 'POT:0': 600})
+    wd.wakeup(w); check(S['invalid'] >= 1, 'wakeup invalidiert bei Aenderung')
+    inv0 = S['invalid']; wd.wakeup(w); check(S['invalid'] == inv0, 'wakeup ohne Aenderung zeichnet nicht neu')
+    S['canvas'] = Canvas(100, 228); wd.paint(w); S['canvas'].img.save(OUT + '/01_panel.png')
+    T = dict(S['canvas'].texts)
+    check(T.get('an') == (0, 249, 0), 'Licht "an" aktiv gruen')
+    check(T.get('aus') == (70, 70, 70), 'Licht "aus" inaktiv grau')
+    check(T.get('Scheinw.') == (255, 255, 255), 'geaenderte Ueberschrift')
+    check('Hupe' not in T, 'Hupe ohne Quelle: kein Text')
+    check(T.get('2. Gang') == (0, 249, 0) and T.get('Kriech') == (70, 70, 70), 'Getriebe Mitte aktiv')
+    check(T.get('laut') == (255, 147, 0) and T.get('leise') == (70, 70, 70), 'Lautstaerke: laut aktiv orange')
+
+    # Flugphasen-Text: Phase 1 "Gelaende" -> 1. Gang heisst "Gel."
+    fm.update({'idx': 1, 'name': 'Gelaende'}); wd.wakeup(w)
+    S['form'].clear(); wd.configure(w)
+    fch = find(S['form'], 'addChoiceField', 'Texte für')
+    fc = fch['args'][0]; fopts = [(fc[i][1], fc[i][2]) for i in range(1, len(fc) + 1)]
+    print('   Flugphasen-Auswahl:', fopts)
+    check(('Gelaende', 1) in fopts and ('Normal', 0) in fopts, 'Flugphasen werden gesammelt')
+    fch['args'][2](1)
+    txts = [r for r in S['form'] if isinstance(r, dict) and r['kind'] == 'addTextField']
+    print('   Textfelder FM1:', [t['label'] for t in txts][:5])
+    check(txts[4]['args'][0]() == '', 'Flugphasen-Feld startet leer (= Standard)')
+    txts[4]['args'][1]('Gel.')
+    srcvals['SW:1'] = -1024; wd.wakeup(w)
+    S['canvas'] = Canvas(100, 228); wd.paint(w); T = dict(S['canvas'].texts)
+    check(T.get('Gel.') == (0, 249, 0), 'Flugphasen-Text aktiv in FM1')
+    fm.update({'idx': 0, 'name': 'Normal'}); wd.wakeup(w)
+    S['canvas'] = Canvas(100, 228); wd.paint(w); T = dict(S['canvas'].texts)
+    check(T.get('Kriech') == (0, 249, 0), 'FM0 zeigt Modelltext')
+
+    # Umkehren + ohne Funktion
+    bools = [r for r in S['form'] if isinstance(r, dict) and r['kind'] == 'addBooleanField']
+    bools[0]['args'][1](True)   # Licht umkehren
+    bools[5]['args'][1](True)   # Getriebe ohne Funktion
+    wd.wakeup(w); S['canvas'] = Canvas(100, 228); wd.paint(w); T = dict(S['canvas'].texts)
+    S['canvas'].img.save(OUT + '/02_panel_inv_off.png')
+    check(T.get('aus') == (0, 249, 0), 'Umkehren: jetzt "aus" aktiv')
+    check('Kriech' not in T and '2. Gang' not in T, 'Ohne Funktion: keine Texte')
+
+    # --- Speichern + Neustart
+    st.begin_write(); wd.write(w); st.reboot()
+    check(list(st.saved) == [w.id, 'PanelRechts'], f'storage = [id, vorlage] ({list(st.saved)})')
+    data = open(f'{ROOT}/scripts/LiveBild/m_{w.id}.lua').read()
+    print('   Datendatei:', len(data), 'Zeichen')
+    lua2, S2 = make_runtime(st, srcvals, fm, mname)
+    mod2 = lua2.eval('loadfile("/scripts/LiveBild/main.lua")')(); mod2.init()
+    wd2 = S2['widget_def']; w2 = wd2.create(); wd2.read(w2)
+    check(w2.id == w.id and w2.tpl is not None, 'Nach Neustart: Vorlage + Daten geladen')
+    wd2.wakeup(w2); S2['canvas'] = Canvas(100, 228); wd2.paint(w2); T2 = dict(S2['canvas'].texts)
+    check(T2 == T, 'Nach Neustart gleiche Anzeige')
+    check(st.nil_writes == 0, 'nie nil geschrieben')
+
+    # --- Modell kopiert -> neue Datei
+    mname[0] = 'Actros Kopie'; st.pos = 0
+    lua3, S3 = make_runtime(st, srcvals, fm, mname)
+    mod3 = lua3.eval('loadfile("/scripts/LiveBild/main.lua")')(); mod3.init()
+    wd3 = S3['widget_def']; w3 = wd3.create(); wd3.read(w3)
+    check(w3.id != w.id and os.path.exists(f'{ROOT}/scripts/LiveBild/m_{w3.id}.lua'), 'Kopie bekommt eigene Datendatei')
+    check(S3['dirty'] >= 1, 'Kopie: model.dirty() damit neue id gespeichert wird')
+    mname[0] = 'Actros'
+
+    # --- alle Vorlagen in Originalgroesse und klein (Skalierung) rendern
+    sizes = {'PanelRechts': (100, 228), 'PanelLinks': (100, 228), 'Knueppel': (198, 100), 'KnueppelSp': (198, 100),
+             'Unten': (592, 100), 'XETop': (320, 240)}
+    for name, (W, H) in sizes.items():
+        for tag, sw in [('a', None), ('b', 'all')]:
+            sv4 = {}
+            lua4, S4 = make_runtime(Storage(), sv4, fm, mname)
+            m4 = lua4.eval('loadfile("/scripts/LiveBild/main.lua")')(); m4.init()
+            wdx = S4['widget_def']; wx = wdx.create()
+            S4['canvas'] = Canvas(W, H)
+            wdx.configure(wx); chx = find(S4['form'], 'addChoiceField', 'Vorlage')
+            chx['args'][2](names.index(name) + 1)
+            srcf = [r for r in S4['form'] if isinstance(r, dict) and r['kind'] == 'addSourceField']
+            vals = {}
+            for i, r in enumerate(srcf):
+                if sw == 'all' and i == 1: continue   # zweiter Geber ohne Quelle
+                r['args'][1](lua4.globals()._mksrc('X', i, 0))
+                vals[f'X:{i}'] = (1024 if sw == 'all' else 0) if i % 2 == 0 else (-700 if sw == 'all' else 0)
+            # Live-Werte setzen
+            S4['canvas'] = Canvas(W, H)
+            sv4.update(vals)
+            wdx.wakeup(wx); wdx.paint(wx)
+            S4['canvas'].img.save(f'{OUT}/{name}_{tag}.png')
+        print('   gerendert', name)
+    # klein: Panel in 70x160
+    lua5, S5 = make_runtime(Storage(), {}, fm, mname)
+    m5 = lua5.eval('loadfile("/scripts/LiveBild/main.lua")')(); m5.init()
+    wd5 = S5['widget_def']; w5 = wd5.create(); S5['canvas'] = Canvas(70, 160)
+    wd5.configure(w5); find(S5['form'], 'addChoiceField', 'Vorlage')['args'][2](names.index('XETop') + 1)
+    S5['canvas'] = Canvas(160, 120); wd5.paint(w5); S5['canvas'].img.save(OUT + '/XETop_klein.png')
+    check(True, 'Skalierte Darstellung ohne Fehler')
+
+    print('\nFEHLER:', len(fails))
+    for f in fails: print(' -', f)
+    sys.exit(1 if fails else 0)
+
+
+main()

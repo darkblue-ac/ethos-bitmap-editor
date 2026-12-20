@@ -1,0 +1,67 @@
+# LiveBild – Live-Anzeige für FrSky Ethos
+
+LiveBild zeigt eine Vorlage aus dem Ethos Bitmap Editor als Widget an:
+Grafik, aktuelle Schalterstellung und Texte, die man pro Modell direkt an
+der Funke beschriftet.
+
+## Ablauf
+
+1. **Vorlage im Editor bauen** (einmal pro Display und Funke)
+   - Grafik wie gewohnt zeichnen.
+   - Element wählen und rechts unter „Live“ einen **Geber** zuordnen, z. B.
+     „Licht“. Art: Schalter, Taster oder proportional.
+   - **Rolle** festlegen:
+     - Text: *Beschriftung* (Überschrift) oder *Stellung oben/links, Mitte, unten/rechts*
+     - Pfeil, Linie, Bogen: *Weg mit Marker* (Punkt = rastet,
+       Schieber = proportional) oder *Symbol* (wird grau, wenn nicht belegt)
+     - Kreis: *Symbol* oder *Drück-Anzeige* (leuchtet beim Drücken)
+     - Linie: *Zeiger* (dreht sich mit dem Wert)
+   - Haken **„Text auf der Funke pro Modell änderbar“** bei jedem Text, den man pro Modell
+     umbenennen will. Texte ohne Haken bleiben fest.
+   - Über die Vorschau unter der Elementliste kann man Stellungen und
+     „nicht belegt“ durchprobieren.
+   - **„Live-Vorlage für die Funke exportieren (.lua)“** erzeugt `<Name>.lua`.
+     Beim SD-ZIP-Export kommen alle Live-Vorlagen automatisch mit.
+
+2. **Auf die SD-Karte**
+   ```
+   /scripts/LiveBild/main.lua
+   /scripts/LiveBild/vorlagen/<Name>.lua
+   ```
+
+3. **An der Funke, pro Modell**
+   - Widget „LiveBild“ auf eine Bildschirmseite legen, Konfigurieren.
+   - Vorlage wählen.
+   - Pro Geber: Schalter/Geber zuordnen, bei Bedarf Richtung umkehren,
+     „Ohne Funktion (grau)“ wenn das Modell den Schalter nicht nutzt.
+   - Die änderbaren Texte stehen direkt darunter.
+
+## Wann wird was angezeigt?
+
+- **Die Stellung des Schalters entscheidet.** Jede Stellung hat ihren Text;
+  der aktive leuchtet grün, die anderen sind dunkelgrau. Proportionale Geber
+  bleiben in ihrer Farbe, der Schieber wandert mit.
+- **Flugphasen (optional):** Oben im Menü „Texte für“ eine Flugphase wählen.
+  Dort eingetragene Texte gelten nur in dieser Phase; ein leeres Feld heißt
+  „wie Standard“. Flugphasen erscheinen in der Liste, sobald sie einmal aktiv
+  waren.
+- Es gibt bewusst **keine kompletten Konfigurationen pro Flugphase**.
+  Wer kompliziertere Logik braucht, baut sie in Ethos (Flugphasen,
+  logische Schalter) und ordnet dem Geber den logischen Schalter zu.
+- **Nicht belegt:** kein Geber zugeordnet oder „Ohne Funktion“ → keine
+  Texte, alles grau. Mit Geber, aber „Ohne Funktion“, wird die Stellung
+  trotzdem grau angezeigt.
+
+## Speicher
+
+Der Widget-Speicher von Ethos fasst nur ca. 200 Zeichen. LiveBild legt dort
+nur zwei Werte ab (Kennung und Vorlagenname). Alles andere steht in
+`/scripts/LiveBild/m_<kennung>.lua`. Wird ein Modell kopiert, merkt das Widget
+das am Modellnamen und legt für die Kopie eine eigene Datei an.
+
+## Grenzen (Stand 0.1)
+
+- Noch nicht auf echter Hardware getestet, nur im Simulator-Test mit Lua 5.4.
+- Ethos-Schriften sind nicht Arial; die Größe wird passend gewählt, Breiten
+  weichen leicht ab.
+- Ist das Widget kleiner als die Vorlage, wird verkleinert (nicht vergrößert).
