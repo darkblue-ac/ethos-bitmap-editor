@@ -275,7 +275,7 @@
    "color": "#ff9300",
    "strokeWidth": 2,
    "arrowSides": "double",
-   "headSize": 9,
+   "headSize": 8,
    "id": 16,
    "live": {
     "ctl": "Lautstärke",

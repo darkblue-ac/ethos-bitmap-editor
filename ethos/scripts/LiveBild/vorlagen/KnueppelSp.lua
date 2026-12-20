@@ -10,8 +10,8 @@ return {
   el={
     {t="text", x=149, y=1, s="Gas", size=20, al="c", tw=37, c={255,147,0}, ctl=1, role="label", dyn=true, key="t1"},
     {t="circle", cx=149, cy=39, r=15, w=2, c={255,255,255}, fill={38,38,38}},
-    {t="arrow", x1=175, y1=58, x2=175, y2=20, heads=2, w=2, hs=9, c={255,147,0}, ctl=1, role="track", m={"e1.png",170,20}, ms={"e2.png",170,20}, me={"e3.png",170,19}},
-    {t="arrow", x1=129, y1=64, x2=169, y2=64, heads=2, w=2, hs=9, c={255,255,255}, ctl=2, role="track", m={"e4.png",129,59}, ms={"e5.png",128,59}, me={"e6.png",129,59}},
+    {t="arrow", x1=175, y1=58, x2=175, y2=20, heads=2, w=2, hs=8, c={255,147,0}, ctl=1, role="track", m={"e1.png",170,20}, ms={"e2.png",170,20}, me={"e3.png",170,19}},
+    {t="arrow", x1=129, y1=64, x2=169, y2=64, heads=2, w=2, hs=8, c={255,255,255}, ctl=2, role="track", m={"e4.png",129,59}, ms={"e5.png",128,59}, me={"e6.png",129,59}},
     {t="text", x=149, y=77, s="Lenken", size=20, al="c", tw=66, c={255,255,255}, ctl=2, role="label", dyn=true, key="t5"},
     {t="line", x1=97, y1=3, x2=97, y2=96, w=1, c={255,255,255}},
     {t="text", x=49, y=1, s="Blinker", size=20, al="c", tw=62, c={160,160,160}, ctl=3, role="label", dyn=true, key="t7"},

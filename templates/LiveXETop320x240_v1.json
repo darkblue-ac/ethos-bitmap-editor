@@ -1228,7 +1228,7 @@
    "r": 58,
    "startAngle": 153,
    "sweepAngle": 55,
-   "headSize": 9,
+   "headSize": 8,
    "id": 64,
    "live": {
     "ctl": "Seite L",
@@ -1293,7 +1293,7 @@
    "r": 58,
    "startAngle": 387,
    "sweepAngle": -55,
-   "headSize": 9,
+   "headSize": 8,
    "id": 67,
    "live": {
     "ctl": "Seite R",

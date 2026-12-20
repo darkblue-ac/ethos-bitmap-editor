@@ -24,7 +24,7 @@ return {
     {t="text", x=80, y=134, s="3. Gang", size=16, al="r", tw=57, c={255,255,255}, ctl=3, role="pos", pos=1, ac={255,255,255}, dyn=true, key="t13"},
     {t="line", x1=4, y1=156, x2=96, y2=156, w=1, c={70,70,70}},
     {t="text", x=50, y=167, s="Lautstärke", size=15, al="c", tw=71, c={255,147,0}, ctl=4, role="label", dyn=true, key="t15"},
-    {t="arrow", x1=8, y1=193, x2=92, y2=193, heads=2, w=2, hs=9, c={255,147,0}, ctl=4, role="track", m={"e8.png",8,188}, ms={"e9.png",7,188}, me={"e10.png",8,188}},
+    {t="arrow", x1=8, y1=193, x2=92, y2=193, heads=2, w=2, hs=8, c={255,147,0}, ctl=4, role="track", m={"e8.png",8,188}, ms={"e9.png",7,188}, me={"e10.png",8,188}},
     {t="text", x=5, y=204, s="leise", size=13, al="l", tw=27, c={255,147,0}, ctl=4, role="pos", pos=-1, dyn=true, key="t17"},
     {t="text", x=95, y=204, s="laut", size=13, al="r", tw=21, c={255,147,0}, ctl=4, role="pos", pos=1, dyn=true, key="t18"},
   },
