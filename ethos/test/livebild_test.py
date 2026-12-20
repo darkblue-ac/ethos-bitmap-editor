@@ -353,6 +353,17 @@ def main():
     select_tpl(wd5, w5, S5, 'XETop')
     S5['canvas'] = Canvas(160, 120); wd5.paint(w5); S5['canvas'].img.save(OUT + '/XETop_klein.png')
     check(True, 'Skalierte Darstellung ohne Fehler')
+    # Automatische Vorlagenwahl nach Widget-Groesse (0.7.1)
+    for (W, H, want) in ((592, 100, 'Unten'), (320, 240, 'XETop'), (100, 228, None), (198, 100, None)):
+        lua6, S6 = make_runtime(Storage(), {}, fm, mname)
+        m6 = lua6.eval('loadfile("/scripts/LiveBild/main.lua")')(); m6.init()
+        wd6 = S6['widget_def']; w6 = wd6.create(); S6['canvas'] = Canvas(W, H)
+        wd6.paint(w6); wd6.wakeup(w6)
+        got = w6.tplName
+        check(got == want, f'Auto-Vorlage {W}x{H}: {got} (erwartet {want})')
+        if want:
+            S6['canvas'] = Canvas(W, H); wd6.wakeup(w6); wd6.paint(w6)
+            check(w6.id is not None, f'Auto-Vorlage {W}x{H} hat Modell-Id')
 
     print('\nFEHLER:', len(fails))
     for f in fails: print(' -', f)

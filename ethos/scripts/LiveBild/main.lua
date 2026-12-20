@@ -19,7 +19,7 @@
 -- Werte: die Kennung der Datendatei und der Vorlagenname.
 -- ============================================================
 
-local VERSION = "0.7.0"
+local VERSION = "0.7.1"
 local BASE      = "/scripts/LiveBild/"
 local TPL_DIR   = BASE .. "vorlagen/"
 local DIM       = {70, 70, 70}     -- inaktiv / nicht belegt
@@ -808,8 +808,18 @@ local function paint(widget)
     lcd.drawText(w / 2, h / 2 + th * 0.5, tr("hintCfg"), CENTERED)
 end
 
+-- Neues Widget ohne Vorlage: passt genau eine Vorlage zur Widget-Groesse, wird sie
+-- automatisch genommen (z. B. Unten 592x100, XE-Top 320x240). Bei mehreren (Panel
+-- links/rechts, Knueppel normal/gespiegelt) waehlt man einmal im Konfig-Menue.
+local autoPick
 local function wakeup(widget)
-    if not widget.tpl then return end
+    if not widget.tpl then
+        if not widget.autoTried and widget.ww and not widget.id and (widget.tplName or "") == "" then
+            widget.autoTried = true
+            autoPick(widget)
+        end
+        return
+    end
     local fm = currentFm(widget)
     local st = readStates(widget)
     local parts = { tostring(fm) }
@@ -850,6 +860,30 @@ local function templateSize(name)
     return i
 end
 
+local function fitsSize(i, ww, wh)
+    return i.w <= ww + 4 and i.h <= wh + 4 and i.w >= ww - 8 and i.h >= wh - 8
+end
+
+autoPick = function(widget)
+    local hit
+    for _, n in ipairs(listTemplates()) do
+        local i = templateSize(n)
+        if i and fitsSize(i, widget.ww or 0, widget.wh or 0) then
+            if hit then return false end
+            hit = n
+        end
+    end
+    if not hit then return false end
+    widget.tplName = hit
+    widget.id = newId()
+    loadTemplate(widget)
+    if not widget.tpl then widget.tplName = nil; widget.id = nil; return false end
+    changed(widget)
+    pcall(function() model.dirty() end)
+    lcd.invalidate()
+    return true
+end
+
 local function configure(widget)
     -- 1. Format (Groesse): alle Vorlagen einer Groesse gehoeren zusammen.
     --    Das Format, das genau auf die Widget-Flaeche passt, steht oben.
@@ -864,7 +898,7 @@ local function configure(widget)
         end
     end
     local ww, wh = widget.ww or 0, widget.wh or 0
-    local function fits(f) return f.w <= ww + 4 and f.h <= wh + 4 and f.w >= ww - 8 and f.h >= wh - 8 end
+    local function fits(f) return fitsSize(f, ww, wh) end
     table.sort(fmts, function(a, b)
         local fa, fb = fits(a), fits(b)
         if fa ~= fb then return fa end
