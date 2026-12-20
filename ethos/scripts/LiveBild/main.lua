@@ -19,7 +19,7 @@
 -- Werte: die Kennung der Datendatei und der Vorlagenname.
 -- ============================================================
 
-local VERSION   = "0.2.0"
+local VERSION   = "1.1.0"
 local BASE      = "/scripts/LiveBild/"
 local TPL_DIR   = BASE .. "vorlagen/"
 local DIM       = {70, 70, 70}     -- inaktiv / nicht belegt
@@ -604,7 +604,9 @@ local function paintTemplate(widget, ww, wh)
                     local active
                     if kind == "prop" then active = (p == 0) or (p < 0 and v < 0) or (p > 0 and v >= 0)
                     else active = (p == posOf(v)) end
-                    text(widget, el, active and (kind == "prop" and col or ACTIVE) or DIM)
+                    if active or not el.only then
+                        text(widget, el, active and (kind == "prop" and col or ACTIVE) or DIM)
+                    end
                 end
             elseif role == "press" then
                 local pressed = v > 0

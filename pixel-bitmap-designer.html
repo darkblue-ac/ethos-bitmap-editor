@@ -725,7 +725,7 @@
       h3:'Live (Widget „LiveBild“)', ctl:'Geber', ctl_none:'– keiner (statisch) –', ctl_new:'Neuer Geber…', ctl_prompt:'Name des Gebers (z. B. Licht, Gas, Blinker):',
       kind:'Art', kind_sw:'Schalter (rastet)', kind_ta:'Taster (federt zurück)', kind_prop:'Proportional (gleitet)',
       role:'Rolle', role_sym:'Symbol (wird grau, wenn nicht belegt)', role_track:'Weg mit Marker (Punkt/Schieber)', role_press:'Drück-Anzeige (leuchtet beim Drücken)',
-      role_label:'Beschriftung', role_needle:'Zeiger (dreht um Punkt 1)', mcolor:'Farbe des Markers', mi:'Marker-Weg kürzen (px je Ende, 0 = Punkt deckt Spitze)', role_pos_m1:'Stellung oben / links (−)', role_pos_0:'Stellung Mitte', role_pos_p1:'Stellung unten / rechts (+)',
+      role_label:'Beschriftung', role_needle:'Zeiger (dreht um Punkt 1)', mcolor:'Farbe des Markers', only:'Nur zeigen, wenn diese Stellung aktiv ist', mi:'Marker-Weg kürzen (px je Ende, 0 = Punkt deckt Spitze)', role_pos_m1:'Stellung oben / links (−)', role_pos_0:'Stellung Mitte', role_pos_p1:'Stellung unten / rechts (+)',
       dyn:'Text auf der Funke pro Modell änderbar', mw:'Max. Breite auf der Funke (px, leer = wie jetzt)', preview:'Live-Vorschau anzeigen', off:'nicht belegt',
       export_btn:'Live-Vorlage für die Funke exportieren (ZIP)', export_note:'Den Inhalt des ZIP direkt auf die SD-Karte entpacken (landet in /scripts/LiveBild/vorlagen/). Grafik kommt als geglättetes Bild, änderbare Texte und Marker zeichnet die Funke live.',
       none:'Noch keine Geber. Wähle ein Element und stelle rechts unter „Live“ einen Geber ein.', assign_all:'Geber für alle gewählten setzen',
@@ -736,7 +736,7 @@
       h3:'Live (widget "LiveBild")', ctl:'Control', ctl_none:'– none (static) –', ctl_new:'New control…', ctl_prompt:'Name of the control (e.g. Light, Throttle):',
       kind:'Kind', kind_sw:'Switch (latching)', kind_ta:'Momentary (springs back)', kind_prop:'Proportional (glides)',
       role:'Role', role_sym:'Symbol (turns grey when unused)', role_track:'Track with marker (dot/slider)', role_press:'Press indicator (lights when pressed)',
-      role_label:'Label', role_needle:'Needle (turns around point 1)', mcolor:'Marker color', mi:'Shorten marker travel (px per end, 0 = dot covers tip)', role_pos_m1:'Position top / left (−)', role_pos_0:'Position middle', role_pos_p1:'Position bottom / right (+)',
+      role_label:'Label', role_needle:'Needle (turns around point 1)', mcolor:'Marker color', only:'Show only while this position is active', mi:'Shorten marker travel (px per end, 0 = dot covers tip)', role_pos_m1:'Position top / left (−)', role_pos_0:'Position middle', role_pos_p1:'Position bottom / right (+)',
       dyn:'Text can be changed per model on the radio', mw:'Max. width on the radio (px, empty = as now)', preview:'Show live preview', off:'unused',
       export_btn:'Export live template for the radio (ZIP)', export_note:'Unzip onto the SD card root (goes to /scripts/LiveBild/vorlagen/). Graphics come as smoothed images; editable texts and markers are drawn live by the radio.',
       none:'No controls yet. Select an element and choose a control under "Live" on the right.', assign_all:'Set control for all selected',
@@ -795,6 +795,7 @@
         if(off) return;
         const p = L.pos||0;
         const active = kind==='prop' ? (p===0 || (p<0 && v<0) || (p>0 && v>=0)) : p===pos;
+        if(L.only && !active) return;   // nur die aktive Stellung zeigen
         e.color = active ? (kind==='prop' ? el.color : LIVE_ACTIVE) : LIVE_DIM;
       } else if(role==='press'){
         const pressed = v > 0;
@@ -874,6 +875,7 @@
     if(L.ctl){
       h += `<label>${lv('kind')}</label><select id="liveKind">${['sw','ta','prop'].map(k=>`<option value="${k}" ${k===(L.kind||'sw')?'selected':''}>${lv('kind_'+k)}</option>`).join('')}</select>`;
       h += `<label>${lv('role')}</label><select id="liveRole">${liveRoleOptions(el).map(r=>`<option value="${r}" ${r===liveRoleKey(L)?'selected':''}>${liveRoleLabel(r)}</option>`).join('')}</select>`;
+      if(L.role==='pos') h += `<div class="checkboxrow"><input type="checkbox" id="liveOnly" ${L.only?'checked':''}><label for="liveOnly" style="margin:0">${lv('only')}</label></div>`;
       if(L.role==='track') h += `<label>${lv('mcolor')}</label><input type="color" id="liveMcolor" value="${L.mcolor||el.color||'#ffffff'}">`
         + `<label>${lv('mi')}</label><input type="number" id="liveMi" min="0" max="200" value="${+L.mi>0?L.mi:''}" placeholder="0">`;
     }
@@ -909,6 +911,8 @@
     if(dyn) dyn.addEventListener('change', ()=>{ els.forEach(el=>{ el.live = el.live||{}; el.live.dyn = dyn.checked; if(!el.live.ctl && !el.live.dyn) delete el.live; }); refreshList(); refreshProps(); });
     const mw = document.getElementById('liveMw');
     if(mw) mw.addEventListener('change', ()=>{ els.forEach(el=>{ if(el.live){ if(+mw.value>0) el.live.mw = +mw.value; else delete el.live.mw; } }); });
+    const only = document.getElementById('liveOnly');
+    if(only) only.addEventListener('change', ()=>{ els.forEach(el=>{ if(el.live){ if(only.checked) el.live.only = true; else delete el.live.only; } }); render(); });
     const mi = document.getElementById('liveMi');
     if(mi) mi.addEventListener('input', ()=>{ els.forEach(el=>{ if(el.live){ if(+mi.value>0) el.live.mi = +mi.value; else delete el.live.mi; } }); render(); });
     const mc = document.getElementById('liveMcolor');
@@ -946,6 +950,7 @@
       if(L && L.ctl){
         p.push(`ctl=${ctlNames.indexOf(L.ctl)+1}`, `role="${L.role||(el.type==='text'?'label':'sym')}"`);
         if(L.role==='pos') p.push(`pos=${L.pos||0}`);
+        if(L.role==='pos' && L.only) p.push('only=true');
         if(L.role==='track' && L.mcolor) p.push(`mc=${luaRgb(L.mcolor)}`);
         if(L.role==='track' && +L.mi > 0) p.push(`mi=${+L.mi}`);
       }
