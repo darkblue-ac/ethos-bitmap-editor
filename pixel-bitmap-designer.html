@@ -763,8 +763,9 @@
     // Punkt: endet bündig mit der Pfeilspitze (Mittelpunkt um den Radius nach innen)
     let mi = +(L.mi||0) + ((L.role==='track' && (L.kind||'sw')!=='prop') ? liveDotR(el) : 0);
     // Schieber (proportional) läuft nur zwischen den Pfeilspitzen; die Spitzen bleiben immer stehen
-    // Schieber (proportional) fährt bis an die Spitze; die Spitze wird ausgeblendet, sobald er sie erreicht
-    if(L.role==='track' && L.kind==='prop') mi += (el.strokeWidth||1);
+    // Schieber (proportional): an Pfeilen fährt er, bis seine hintere Kante am Fuß (breite Seite) der Spitze liegt
+    if(L.role==='track' && L.kind==='prop' && el.type==='arrow') mi += Math.max(el.strokeWidth||1, arrowHeadSize(el) - (el.strokeWidth||1));
+    else if(L.role==='track' && L.kind==='prop') mi += (el.strokeWidth||1);
     if(el.type==='arrow' && el.curved){
       const sw = el.sweepAngle||90, d = Math.min(Math.abs(sw)/2, mi/Math.max(el.r||1,1)*180/Math.PI)*Math.sign(sw);
       const a = ((el.startAngle||0) + d + frac*(sw-2*d))*Math.PI/180;
@@ -778,7 +779,7 @@
     if(el.type!=='arrow') return [false,false];
     const len = el.curved ? (el.r||1)*Math.abs((el.sweepAngle||90)*Math.PI/180) : Math.hypot(el.x2-el.x1, el.y2-el.y1);
     if(len < 1) return [false,false];
-    const w = el.strokeWidth||1, pos = w + frac*(len-2*w), reach = arrowHeadSize(el) + w - 0.5;
+    const w = el.strokeWidth||1, m = Math.max(w, arrowHeadSize(el) - w), pos = m + frac*(len-2*m), reach = arrowHeadSize(el) + w - 0.5;
     return [el.arrowSides==='double' && pos <= reach, pos >= len - reach];
   }
   function liveDotR(el){ return Math.max(2.5, 1.5*(el.strokeWidth||1)+0.8); }
@@ -821,8 +822,6 @@
         // in der Endstellung ersetzt der Marker die Pfeilspitze
         if(kind==='prop'){
           const cut = liveHeadCut(el, frac); if(cut[0]) e._noStart = true; if(cut[1]) e._noEnd = true;
-          // im Bereich der Spitze rastet der Schieber am Ende ein (sonst bliebe ein Strichstummel stehen)
-          if(cut[0] && !cut[1]) frac = 0; else if(cut[1] && !cut[0]) frac = 1;
         } else {
           if(!(+L.mi > 0) && frac<=0.001) e._noStart = true;
           if(!(+L.mi > 0) && frac>=0.999) e._noEnd = true;
@@ -1174,14 +1173,17 @@
       strokePath(()=>{ c.moveTo(el.x1,el.y1); c.lineTo(el.x2,el.y2); });
     } else if(el.type==='arrow' && !el.curved){
       const headSize = arrowHeadSize(el);
-      const geomEnd = el._noEnd ? null : arrowHeadGeom(el.x1,el.y1,el.x2,el.y2,headSize);
+      // Live: ist eine Spitze ausgeblendet (_noEnd/_noStart), endet die Linie trotzdem an ihrem Fuß
+      const gE = arrowHeadGeom(el.x1,el.y1,el.x2,el.y2,headSize);
+      const geomEnd = el._noEnd ? null : gE;
       let shaftX1=el.x1, shaftY1=el.y1;
       let geomStart = null;
-      if(el.arrowSides==='double' && !el._noStart){
-        geomStart = arrowHeadGeom(el.x2,el.y2,el.x1,el.y1,headSize);
-        shaftX1 = geomStart.backX; shaftY1 = geomStart.backY;
+      if(el.arrowSides==='double'){
+        const gS = arrowHeadGeom(el.x2,el.y2,el.x1,el.y1,headSize);
+        if(!el._noStart) geomStart = gS;
+        shaftX1 = gS.backX; shaftY1 = gS.backY;
       }
-      strokePath(()=>{ c.moveTo(shaftX1,shaftY1); c.lineTo(geomEnd?geomEnd.backX:el.x2, geomEnd?geomEnd.backY:el.y2); });
+      strokePath(()=>{ c.moveTo(shaftX1,shaftY1); c.lineTo(gE.backX, gE.backY); });
       if(geomEnd) fillArrowHead(c, geomEnd, el.color);
       if(geomStart) fillArrowHead(c, geomStart, el.color);
     } else if(el.type==='arrow' && el.curved){
@@ -1194,10 +1196,10 @@
       const angForHead = Math.min(Math.abs(headSize2/r), Math.abs(sweepRad)*0.45);
       const ptAt = (t)=>({x: el.cx+r*Math.cos(t), y: el.cy+r*Math.sin(t)});
 
-      let trimStart2 = startRad, trimEnd2 = el._noEnd ? endRad : endRad - dirSign*angForHead;
+      let trimStart2 = startRad, trimEnd2 = endRad - dirSign*angForHead;
       let geomStart2 = null;
+      if(el.arrowSides==='double') trimStart2 = startRad + dirSign*angForHead;
       if(el.arrowSides==='double' && !el._noStart){
-        trimStart2 = startRad + dirSign*angForHead;
         const sTip = ptAt(startRad), sFrom = ptAt(startRad + dirSign*0.06);
         geomStart2 = arrowHeadGeom(sFrom.x, sFrom.y, sTip.x, sTip.y, headSize2);
       }

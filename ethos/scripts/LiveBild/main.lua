@@ -19,7 +19,7 @@
 -- Werte: die Kennung der Datendatei und der Vorlagenname.
 -- ============================================================
 
-local VERSION = "0.6.7"
+local VERSION = "0.6.8"
 local BASE      = "/scripts/LiveBild/"
 local TPL_DIR   = BASE .. "vorlagen/"
 local DIM       = {70, 70, 70}     -- inaktiv / nicht belegt
@@ -400,8 +400,13 @@ local function drawArrow(el, noStart, noEnd)
     local size = headSize(el)
     local ang = math.atan(el.y2 - el.y1, el.x2 - el.x1)
     local sx, sy, ex, ey = el.x1, el.y1, el.x2, el.y2
-    if not noEnd then ex, ey = arrowHead(el.x2, el.y2, ang, size) end
-    if (el.heads or 1) == 2 and not noStart then sx, sy = arrowHead(el.x1, el.y1, ang + math.pi, size) end
+    -- ohne Spitze endet die Linie trotzdem am Fuss der Spitze (kein Strich vor dem Schieber)
+    if noEnd then ex, ey = el.x2 - size * math.cos(ang), el.y2 - size * math.sin(ang)
+    else ex, ey = arrowHead(el.x2, el.y2, ang, size) end
+    if (el.heads or 1) == 2 then
+        if noStart then sx, sy = el.x1 + size * math.cos(ang), el.y1 + size * math.sin(ang)
+        else sx, sy = arrowHead(el.x1, el.y1, ang + math.pi, size) end
+    end
     thickLine(sx, sy, ex, ey, w)
 end
 
@@ -415,9 +420,9 @@ local function drawArc(el, noStart, noEnd)
     local dir = sweep >= 0 and 1 or -1
     local headAng = math.min(math.abs(size / r), math.abs(sweep) * 0.45)
     local function pt(a) return el.cx + r * math.cos(a), el.cy + r * math.sin(a) end
-    local s0, s1 = a0, a1
+    local s0, s1 = a0, a1 - dir * headAng
+    if (el.heads or 1) == 2 then s0 = a0 + dir * headAng end
     if not noEnd then
-        s1 = a1 - dir * headAng
         local tx, ty = pt(a1)
         local fx, fy = pt(a1 - dir * 0.06)
         arrowHead(tx, ty, math.atan(ty - fy, tx - fx), size)
@@ -535,8 +540,10 @@ local function trackPoint(el, f, kind)
     local mi = el.mi or 0
     if kind and kind ~= "prop" then mi = mi + dotR(el) end
     -- Schieber (proportional) laeuft nur zwischen den Pfeilspitzen; die Spitzen bleiben immer stehen
-    -- Schieber (proportional) faehrt bis an die Spitze; das Ende des Schiebers schliesst mit der Spitze ab
-    if kind == "prop" then mi = mi + (el.w or 1) end
+    -- Schieber (proportional): an Pfeilen faehrt er, bis seine hintere Kante am Fuss (breite Seite) der Spitze liegt;
+    -- an Linien ohne Spitzen bleibt er ganz auf der Linie
+    if kind == "prop" and (el.t == "arrow" or el.t == "arc") then mi = mi + math.max(el.w or 1, headSize(el) - (el.w or 1))
+    elseif kind == "prop" then mi = mi + (el.w or 1) end
     if el.t == "arc" then
         local sw = el.sw or 90
         local d = math.min(math.abs(sw) / 2, math.deg(mi / math.max(el.r or 1, 1)))
@@ -580,8 +587,9 @@ local function headCut(el, f)
     local len = trackLen(el)
     if len < 1 then return false, false end
     local w = el.w or 1
-    local pos = w + f * (len - 2 * w)          -- Mitte des Schiebers ab Anfang (wie trackPoint)
-    local reach = headSize(el) + w - 0.5       -- Schieberrand am Fuss der Spitze
+    local m = math.max(w, headSize(el) - w)
+    local pos = m + f * (len - 2 * m)          -- Mitte des Schiebers ab Anfang (wie trackPoint)
+    local reach = headSize(el) + w - 0.5       -- vordere Kante des Schiebers erreicht den Fuss der Spitze
     local two = (el.heads or 1) == 2
     return two and pos <= reach, pos >= len - reach
 end
@@ -740,8 +748,6 @@ local function paintTemplate(widget, ww, wh)
                 if kind == "prop" then
                     -- Schieber faehrt ueber die Spitze: sobald er sie erreicht, wird sie ausgeblendet
                     noS, noE = headCut(el, f)
-                    -- im Bereich der Spitze rastet der Schieber am Ende ein (sonst bliebe ein Strichstummel stehen)
-                    if noS and not noE then f = 0 elseif noE and not noS then f = 1 end
                 elseif not el.mi then
                     noS, noE = f <= 0.001, f >= 0.999
                 end
