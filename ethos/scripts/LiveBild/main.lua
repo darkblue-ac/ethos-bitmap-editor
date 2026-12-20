@@ -19,7 +19,7 @@
 -- Werte: die Kennung der Datendatei und der Vorlagenname.
 -- ============================================================
 
-local VERSION = "0.9.5"
+local VERSION = "0.9.6"
 local BASE      = "/scripts/LiveBild/"
 local TPL_DIR   = BASE .. "vorlagen/"
 local DATA_DIR  = BASE .. "modelle/"
@@ -1102,7 +1102,7 @@ local function configure(widget)
             widget.editVar = i; rebuild(); return true
         end })
     end
-    local l0 = form.addLine((widget.editVar == 0 and "> " or "") .. tr("default") .. " (" .. tr("otherwise") .. ")")
+    local l0 = form.addLine((widget.editVar == 0 and "> " or "") .. tr("default"))
     local s0 = slotList(l0, { 150 })
     editBtn(l0, s0[1], 0)
     for i, v in ipairs(vars) do
