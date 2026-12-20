@@ -19,7 +19,7 @@
 -- Werte: die Kennung der Datendatei und der Vorlagenname.
 -- ============================================================
 
-local VERSION = "0.6.2"
+local VERSION = "0.6.3"
 local BASE      = "/scripts/LiveBild/"
 local TPL_DIR   = BASE .. "vorlagen/"
 local DIM       = {70, 70, 70}     -- inaktiv / nicht belegt
@@ -560,7 +560,16 @@ local function drawMarker(el, kind, f, col)
         local function P(u, v) return X(x + u * ca - v * sa), Y(y + u * sa + v * ca) end
         local ax, ay = P(-T, -L); local bx, by = P(T, -L); local cx, cy = P(T, L); local dx, dy = P(-T, L)
         setColor(col)
-        tri(ax, ay, bx, by, cx, cy); tri(ax, ay, cx, cy, dx, dy)
+        if (math.abs(sa) < 0.01 or math.abs(ca) < 0.01) and lcd.drawFilledRectangle then
+            -- waagrecht/senkrecht: als Rechteck mit ganzen Pixeln, genau mittig zur Linie und Pfeilspitze
+            local x0 = math.floor(math.min(ax, bx, cx, dx) + 0.5)
+            local x1 = math.floor(math.max(ax, bx, cx, dx) + 0.5)
+            local y0 = math.floor(math.min(ay, by, cy, dy) + 0.5)
+            local y1 = math.floor(math.max(ay, by, cy, dy) + 0.5)
+            lcd.drawFilledRectangle(x0, y0, math.max(1, x1 - x0), math.max(1, y1 - y0))
+        else
+            tri(ax, ay, bx, by, cx, cy); tri(ax, ay, cx, cy, dx, dy)
+        end
     else
         setColor(col)
         filledCircle(x, y, dotR(el))
