@@ -1340,8 +1340,8 @@
    "cx": 250,
    "cy": 178,
    "r": 58,
-   "startAngle": 332,
-   "sweepAngle": 55,
+   "startAngle": 387,
+   "sweepAngle": -55,
    "headSize": 9,
    "id": 67,
    "live": {

@@ -19,7 +19,7 @@
 -- Werte: die Kennung der Datendatei und der Vorlagenname.
 -- ============================================================
 
-local VERSION = "0.6.0"
+local VERSION = "0.6.1"
 local BASE      = "/scripts/LiveBild/"
 local TPL_DIR   = BASE .. "vorlagen/"
 local DIM       = {70, 70, 70}     -- inaktiv / nicht belegt
@@ -534,6 +534,8 @@ local function dotR(el) return math.max(2.5, 1.5 * (el.w or 1) + 0.8) end
 local function trackPoint(el, f, kind)
     local mi = el.mi or 0
     if kind and kind ~= "prop" then mi = mi + dotR(el) end
+    -- Schieber (proportional) laeuft nur zwischen den Pfeilspitzen; die Spitzen bleiben immer stehen
+    if kind == "prop" and (el.t == "arrow" or el.t == "arc") then mi = mi + headSize(el) + (el.w or 1) + 2 end
     if el.t == "arc" then
         local sw = el.sw or 90
         local d = math.min(math.abs(sw) / 2, math.deg(mi / math.max(el.r or 1, 1)))
@@ -553,7 +555,7 @@ local function drawMarker(el, kind, f, col)
     local x, y, ang = trackPoint(el, f, kind)
     if kind == "prop" then
         -- Schieber: Rechteck quer zum Weg
-        local L, T = math.max(w + 2, headSize(el) * 0.55), w + 1
+        local L, T = w + 2, w  -- schmaler Schieber, steht nur wenig ueber den Pfeil
         local ca, sa = math.cos(ang), math.sin(ang)
         local function P(u, v) return X(x + u * ca - v * sa), Y(y + u * sa + v * ca) end
         local ax, ay = P(-T, -L); local bx, by = P(T, -L); local cx, cy = P(T, L); local dx, dy = P(-T, L)
@@ -683,7 +685,7 @@ local function paintTemplate(widget, ww, wh)
                 end
             elseif role == "track" then
                 local f = fracOf(kind, v)
-                local tips = not el.mi  -- mit gekuerztem Marker-Weg bleiben die Spitzen sichtbar
+                local tips = not el.mi and kind ~= "prop"  -- Schieber laeuft zwischen den Spitzen, die bleiben sichtbar
                 shape(el, off and DIM or col, nil, tips and f <= 0.001, tips and f >= 0.999)
                 if not s.nosrc then
                     markers[#markers + 1] = { el = el, kind = kind, f = f, col = off and DIM2 or (el.mc or col) }

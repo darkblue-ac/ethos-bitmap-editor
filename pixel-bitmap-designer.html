@@ -761,7 +761,9 @@
   function trackPoint(el, frac){
     const L = el.live||{};
     // Punkt: endet bündig mit der Pfeilspitze (Mittelpunkt um den Radius nach innen)
-    const mi = +(L.mi||0) + ((L.role==='track' && (L.kind||'sw')!=='prop') ? liveDotR(el) : 0);
+    let mi = +(L.mi||0) + ((L.role==='track' && (L.kind||'sw')!=='prop') ? liveDotR(el) : 0);
+    // Schieber (proportional) läuft nur zwischen den Pfeilspitzen; die Spitzen bleiben immer stehen
+    if(L.role==='track' && L.kind==='prop' && el.type==='arrow') mi += arrowHeadSize(el) + (el.strokeWidth||1) + 2;
     if(el.type==='arrow' && el.curved){
       const sw = el.sweepAngle||90, d = Math.min(Math.abs(sw)/2, mi/Math.max(el.r||1,1)*180/Math.PI)*Math.sign(sw);
       const a = ((el.startAngle||0) + d + frac*(sw-2*d))*Math.PI/180;
@@ -774,7 +776,7 @@
   function markerElements(el, kind, frac, color){
     const w = el.strokeWidth||1, p = trackPoint(el, frac), hs = arrowHeadSize(el);
     if(kind==='prop'){
-      const L = Math.max(w+2, hs*0.55), T = w+1, ca = Math.cos(p.ang), sa = Math.sin(p.ang);
+      const L = w+2, T = w, ca  /* schmaler Schieber, steht nur wenig über den Pfeil */ = Math.cos(p.ang), sa = Math.sin(p.ang);
       // Schieber: Rechteck quer zum Weg (lange Seite senkrecht zur Laufrichtung)
       const pts = [[-T,-L],[T,-L],[T,L],[-T,L]].map(([u,v])=>[p.x + u*ca - v*sa, p.y + u*sa + v*ca]);
       return [{type:'poly', pts, color, fillColor:color, strokeWidth:0}];
@@ -808,8 +810,8 @@
         const frac = liveFrac(kind, v);
         if(off) e.color = LIVE_DIM;
         // in der Endstellung ersetzt der Marker die Pfeilspitze
-        if(!(+L.mi > 0) && frac<=0.001) e._noStart = true;
-        if(!(+L.mi > 0) && frac>=0.999) e._noEnd = true;
+        if(!(+L.mi > 0) && kind!=='prop' && frac<=0.001) e._noStart = true;
+        if(!(+L.mi > 0) && kind!=='prop' && frac>=0.999) e._noEnd = true;
         markers.push(...markerElements(el, kind, frac, off ? LIVE_DIM2 : (L.mcolor||el.color||'#ffffff')));
       } else if(role==='needle' && el.type==='line'){
         // Zeiger: dreht um (x1,y1), gezeichnet = Mittelstellung, ±135° bei Vollausschlag

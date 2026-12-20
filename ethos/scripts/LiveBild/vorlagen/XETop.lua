@@ -91,7 +91,7 @@ return {
     {t="arc", cx=70, cy=178, r=58, a0=153, sw=55, heads=2, w=2, hs=9, c={255,147,0}, ctl=17, role="track", m={"e29.png",10,150}, ms={"e30.png",10,150}, me={"e31.png",10,149}},
     {t="text", x=2, y=211, s="Text", size=13, al="l", tw=24, mw=58, c={255,147,0}, ctl=17, role="label", dyn=true, key="t65"},
     {t="text", x=2, y=225, s="Text", size=13, al="l", tw=24, mw=58, c={255,147,0}, ctl=17, role="label", dyn=true, key="t66"},
-    {t="arc", cx=250, cy=178, r=58, a0=332, sw=55, heads=2, w=2, hs=9, c={255,147,0}, ctl=18, role="track", m={"e32.png",300,150}, ms={"e33.png",300,149}, me={"e34.png",300,150}},
+    {t="arc", cx=250, cy=178, r=58, a0=387, sw=-55, heads=2, w=2, hs=9, c={255,147,0}, ctl=18, role="track", m={"e32.png",300,150}, ms={"e33.png",300,150}, me={"e34.png",300,149}},
     {t="text", x=318, y=211, s="Text", size=13, al="r", tw=24, mw=58, c={255,147,0}, ctl=18, role="label", dyn=true, key="t68"},
     {t="text", x=318, y=225, s="Text", size=13, al="r", tw=24, mw=58, c={255,147,0}, ctl=18, role="label", dyn=true, key="t69"},
     {t="circle", cx=80, cy=222, r=14, w=2, c={0,249,0}, ctl=19, role="sym", m={"e35.png",65,207}},
