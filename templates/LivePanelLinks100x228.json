@@ -274,7 +274,7 @@
    "y2": 193,
    "color": "#ff9300",
    "strokeWidth": 2,
-   "arrowSides": "double",
+   "arrowSides": "none",
    "headSize": 8,
    "id": 16,
    "live": {

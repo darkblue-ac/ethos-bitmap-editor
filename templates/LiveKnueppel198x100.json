@@ -43,7 +43,7 @@
    "y2": 20,
    "color": "#ff9300",
    "strokeWidth": 2,
-   "arrowSides": "double",
+   "arrowSides": "none",
    "headSize": 8,
    "id": 3,
    "live": {
@@ -60,7 +60,7 @@
    "y2": 64,
    "color": "#ffffff",
    "strokeWidth": 2,
-   "arrowSides": "double",
+   "arrowSides": "none",
    "headSize": 8,
    "id": 4,
    "live": {
