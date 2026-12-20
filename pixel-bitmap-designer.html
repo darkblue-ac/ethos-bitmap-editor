@@ -726,8 +726,8 @@
       kind:'Art', kind_sw:'Schalter (rastet)', kind_ta:'Taster (federt zurück)', kind_prop:'Proportional (gleitet)',
       role:'Rolle', role_sym:'Symbol (wird grau, wenn nicht belegt)', role_track:'Weg mit Marker (Punkt/Schieber)', role_press:'Drück-Anzeige (leuchtet beim Drücken)',
       role_label:'Beschriftung', role_needle:'Zeiger (dreht um Punkt 1)', mcolor:'Farbe des Markers', role_pos_m1:'Stellung oben / links (−)', role_pos_0:'Stellung Mitte', role_pos_p1:'Stellung unten / rechts (+)',
-      dyn:'Text auf der Funke pro Modell änderbar', preview:'Live-Vorschau anzeigen', off:'nicht belegt',
-      export_btn:'Live-Vorlage für die Funke exportieren (.lua)', export_note:'Kopiere die Datei auf die SD-Karte nach /scripts/LiveBild/vorlagen/. Das Widget zeichnet Grafik und Texte selbst, ein BMP ist nicht nötig.',
+      dyn:'Text auf der Funke pro Modell änderbar', mw:'Max. Breite auf der Funke (px, leer = wie jetzt)', preview:'Live-Vorschau anzeigen', off:'nicht belegt',
+      export_btn:'Live-Vorlage für die Funke exportieren (ZIP)', export_note:'Den Inhalt des ZIP direkt auf die SD-Karte entpacken (landet in /scripts/LiveBild/vorlagen/). Grafik kommt als geglättetes Bild, änderbare Texte und Marker zeichnet die Funke live.',
       none:'Noch keine Geber. Wähle ein Element und stelle rechts unter „Live“ einen Geber ein.', assign_all:'Geber für alle gewählten setzen',
       export_name:'Name der Live-Vorlage (ohne Endung, max. 20 Zeichen):', export_warn:'Hinweis: {n} Element(e) sind gedreht. Das Widget zeichnet Text nicht gedreht.',
       pos_m1:'−', pos_0:'●', pos_p1:'+'
@@ -737,8 +737,8 @@
       kind:'Kind', kind_sw:'Switch (latching)', kind_ta:'Momentary (springs back)', kind_prop:'Proportional (glides)',
       role:'Role', role_sym:'Symbol (turns grey when unused)', role_track:'Track with marker (dot/slider)', role_press:'Press indicator (lights when pressed)',
       role_label:'Label', role_needle:'Needle (turns around point 1)', mcolor:'Marker color', role_pos_m1:'Position top / left (−)', role_pos_0:'Position middle', role_pos_p1:'Position bottom / right (+)',
-      dyn:'Text can be changed per model on the radio', preview:'Show live preview', off:'unused',
-      export_btn:'Export live template for the radio (.lua)', export_note:'Copy the file to the SD card into /scripts/LiveBild/vorlagen/. The widget draws graphics and texts itself, no BMP needed.',
+      dyn:'Text can be changed per model on the radio', mw:'Max. width on the radio (px, empty = as now)', preview:'Show live preview', off:'unused',
+      export_btn:'Export live template for the radio (ZIP)', export_note:'Unzip onto the SD card root (goes to /scripts/LiveBild/vorlagen/). Graphics come as smoothed images; editable texts and markers are drawn live by the radio.',
       none:'No controls yet. Select an element and choose a control under "Live" on the right.', assign_all:'Set control for all selected',
       export_name:'Name of the live template (no extension, max 20 characters):', export_warn:'Note: {n} element(s) are rotated. The widget does not draw rotated text.',
       pos_m1:'−', pos_0:'●', pos_p1:'+'
@@ -870,6 +870,7 @@
       if(L.role==='track') h += `<label>${lv('mcolor')}</label><input type="color" id="liveMcolor" value="${L.mcolor||el.color||'#ffffff'}">`;
     }
     if(el.type==='text') h += `<div class="checkboxrow"><input type="checkbox" id="liveDyn" ${L.dyn?'checked':''}><label for="liveDyn" style="margin:0">${lv('dyn')}</label></div>`;
+    if(el.type==='text' && L.dyn) h += `<label>${lv('mw')}</label><input type="number" id="liveMw" min="4" max="999" value="${L.mw||''}" placeholder="${liveTextWidth(el)}">`;
     return h;
   }
   function bindLiveProps(els){
@@ -897,7 +898,9 @@
       render();
     });
     const dyn = document.getElementById('liveDyn');
-    if(dyn) dyn.addEventListener('change', ()=>{ els.forEach(el=>{ el.live = el.live||{}; el.live.dyn = dyn.checked; if(!el.live.ctl && !el.live.dyn) delete el.live; }); refreshList(); });
+    if(dyn) dyn.addEventListener('change', ()=>{ els.forEach(el=>{ el.live = el.live||{}; el.live.dyn = dyn.checked; if(!el.live.ctl && !el.live.dyn) delete el.live; }); refreshList(); refreshProps(); });
+    const mw = document.getElementById('liveMw');
+    if(mw) mw.addEventListener('change', ()=>{ els.forEach(el=>{ if(el.live){ if(+mw.value>0) el.live.mw = +mw.value; else delete el.live.mw; } }); });
     const mc = document.getElementById('liveMcolor');
     if(mc) mc.addEventListener('input', ()=>{ els.forEach(el=>{ el.live.mcolor = mc.value; }); render(); });
   }
@@ -906,7 +909,7 @@
   function luaStr(s){ return '"' + String(s==null?'':s).replace(/\\/g,'\\\\').replace(/"/g,'\\"').replace(/\n/g,'\\n') + '"'; }
   function luaRgb(hex){ const c = parseColor(hex||'#ffffff'); return `{${c[0]},${c[1]},${c[2]}}`; }
   function rnd(v){ return Math.round((+v||0)*10)/10; }
-  function liveDocToLua(doc, name){
+  function liveDocToLua(doc, name, assets, hasImg){
     const els = doc.elements||[];
     const ctlNames = [], ctls = [];
     els.forEach(el=>{ if(el.live && el.live.ctl && !ctlNames.includes(el.live.ctl)){ ctlNames.push(el.live.ctl); ctls.push({name:el.live.ctl, kind:el.live.kind||'sw'}); } });
@@ -923,6 +926,8 @@
         p.push(`t="text"`, `x=${rnd(el.x)}`, `y=${rnd(el.y)}`, `s=${luaStr(el.text)}`, `size=${el.fontSize||16}`, `al="${(el.align||'left')[0]}"`);
         if(el.bold) p.push('bold=true');
         if(el.vertical) p.push('vert=true');
+        p.push(`tw=${liveTextWidth(el)}`);
+        if(L && L.mw) p.push(`mw=${Math.round(L.mw)}`);
       } else return;
       if(el.type!=='text') p.push(`w=${el.strokeWidth||1}`);
       p.push(`c=${luaRgb(el.color)}`);
@@ -933,19 +938,100 @@
         if(L.role==='track' && L.mcolor) p.push(`mc=${luaRgb(L.mcolor)}`);
       }
       if(L && el.type==='text' && L.dyn) p.push(`dyn=true`, `key="t${el.id}"`);
+      const A = assets && assets[el.id];
+      if(A) Object.keys(A).forEach(k=>p.push(`${k}={"${A[k][0]}",${A[k][1]},${A[k][2]}}`));
       lines.push('    {' + p.join(', ') + '},');
     });
-    return `-- LiveBild-Vorlage "${name}" (Ethos Bitmap Editor)\n-- Kopieren nach /scripts/LiveBild/vorlagen/${name}.lua\nreturn {\n  v=1, name=${luaStr(name)}, w=${doc.width}, h=${doc.height}, bg=${luaRgb(doc.bg||'#000000')},\n  ctl={\n${ctls.map(c=>`    {name=${luaStr(c.name)}, kind="${c.kind}"},`).join('\n')}\n  },\n  el={\n${lines.join('\n')}\n  },\n}\n`;
+    return `-- LiveBild-Vorlage "${name}" (Ethos Bitmap Editor)\n-- Kopieren nach /scripts/LiveBild/vorlagen/${name}.lua\nreturn {\n  v=1, name=${luaStr(name)}, w=${doc.width}, h=${doc.height}, bg=${luaRgb(doc.bg||'#000000')},${hasImg?' img="bg.png",':''}\n  ctl={\n${ctls.map(c=>`    {name=${luaStr(c.name)}, kind="${c.kind}"},`).join('\n')}\n  },\n  el={\n${lines.join('\n')}\n  },\n}\n`;
   }
   function docHasLive(doc){ return (doc.elements||[]).some(el=>el.live && el.live.ctl); }
   function liveFileName(name){ return String(name||'').trim().replace(/[^A-Za-z0-9_-]/g,'_').slice(0,20); }
-  function exportLiveTemplate(){
+  // Breite eines Textes so, wie der Editor ihn zeichnet (für die Schriftwahl im Widget)
+  function liveTextWidth(el){
+    const c = document.createElement('canvas').getContext('2d');
+    c.font = `${el.bold?'bold ':''}${el.fontSize||16}px ${el.fontFamily||'Arial'}`;
+    if(el.vertical) return Math.ceil(Math.max(0, ...[...String(el.text||'')].map(ch=>c.measureText(ch).width)));
+    return Math.ceil(c.measureText(String(el.text||'')).width);
+  }
+  // Rendert mit fn auf eine transparente Fläche, schneidet zu und liefert eine Maske
+  // (Deckung in Alpha UND Helligkeit, damit Ethos sie so oder so versteht).
+  async function liveMask(W, H, fn){
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const c = cv.getContext('2d', {willReadFrequently:true}); fn(c);
+    const d = c.getImageData(0, 0, W, H).data;
+    let x0 = W, y0 = H, x1 = -1, y1 = -1;
+    for(let y=0;y<H;y++) for(let x=0;x<W;x++) if(d[(y*W+x)*4+3] > 8){ if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; }
+    if(x1 < 0) return null;
+    const w = x1-x0+1, h = y1-y0+1;
+    const out = document.createElement('canvas'); out.width = w; out.height = h;
+    const oc = out.getContext('2d'); const img = c.getImageData(x0, y0, w, h);
+    for(let i=0;i<img.data.length;i+=4){ const a = img.data[i+3] < 8 ? 0 : img.data[i+3]; img.data[i]=img.data[i+1]=img.data[i+2]=a; img.data[i+3]=a; }
+    oc.putImageData(img, 0, 0);
+    return {x:x0, y:y0, blob: livePng(out)};
+  }
+  function livePng(cv){ // toDataURL ist in Chrome deutlich schneller als toBlob
+    const b64 = cv.toDataURL('image/png').split(',')[1], bin = atob(b64), u = new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++) u[i] = bin.charCodeAt(i);
+    return u;
+  }
+  function liveIsVector(el){
+    const L = el.live;
+    if(el.type==='text') return !!(L && L.dyn);            // änderbare Texte schreibt die Funke selbst
+    if(L && L.ctl && L.role==='needle') return true;        // Zeiger dreht sich
+    return false;
+  }
+  // Baut die Bilder einer Live-Vorlage: bg.png (alles Feste, geglättet) und je
+  // Geber-Element eine Maske, die das Widget in der passenden Farbe einfärbt.
+  async function liveBuildAssets(doc, name){
+    const W = doc.width, H = doc.height, dir = `scripts/LiveBild/vorlagen/${name}`;
+    const files = [], assets = {};
+    const white = el=>Object.assign({}, el, {color:'#ffffff', fillColor:'#ffffff'});
+    // Hintergrund
+    const bg = document.createElement('canvas'); bg.width = W; bg.height = H;
+    const bc = bg.getContext('2d'); bc.fillStyle = doc.bg||'#000000'; bc.fillRect(0,0,W,H);
+    (doc.elements||[]).forEach(el=>{ if(!(el.live && el.live.ctl) && !liveIsVector(el)) renderElement(bc, el); });
+    quantizeCanvas565(bc);
+    files.push({path:`${dir}/bg.png`, data: livePng(bg)});
+    let n = 0;
+    for(const el of (doc.elements||[])){
+      const L = el.live;
+      if(!(L && L.ctl) || liveIsVector(el)) continue;
+      const A = {}, add = async (key, e)=>{
+        const m = await liveMask(W, H, c=>renderElement(c, e));
+        if(!m) return;
+        const f = `e${++n}.png`;
+        files.push({path:`${dir}/${f}`, data:m.blob}); A[key] = [f, m.x, m.y];
+      };
+      const role = L.role || (el.type==='text' ? 'label' : 'sym');
+      if((el.type==='circle'||el.type==='rect') && el.filled){
+        await add('mf', Object.assign(white(el), {filled:true}));
+        await add('m', Object.assign(white(el), {filled:false}));
+      } else await add('m', white(el));
+      if(role==='track' && el.type==='arrow'){
+        if(el.arrowSides==='double') await add('ms', Object.assign(white(el), {_noStart:true}));
+        await add('me', Object.assign(white(el), {_noEnd:true}));
+      }
+      if(role==='track' && (L.kind||'sw')!=='prop'){
+        // Punkt-Marker, Lage relativ zum Mittelpunkt
+        const r = 1.5*(el.strokeWidth||1)+2, R = Math.ceil(r)+2;
+        const m = await liveMask(2*R+1, 2*R+1, c=>{ c.fillStyle='#fff'; c.beginPath(); c.arc(R+0.5, R+0.5, r, 0, Math.PI*2); c.fill(); });
+        if(m){ const f = `e${++n}.png`; files.push({path:`${dir}/${f}`, data:m.blob}); A.md = [f, m.x-R-0.5, m.y-R-0.5]; }
+      }
+      if(Object.keys(A).length) assets[el.id] = A;
+    }
+    return {files, lua: liveDocToLua(doc, name, assets, true)};
+  }
+  async function liveTemplateFiles(doc, name){
+    const a = await liveBuildAssets(doc, name);
+    return [{path:`scripts/LiveBild/vorlagen/${name}.lua`, data:a.lua}].concat(a.files);
+  }
+  async function exportLiveTemplate(){
     const rot = state.elements.filter(el=>el.type==='text' && el.rotation).length;
     if(rot) alert(lv('export_warn',{n:rot}));
     const n = liveFileName(prompt(lv('export_name'), liveFileName(state.currentTemplateBaseName||'Vorlage')) || '');
     if(!n) return;
     const doc = {width:state.width, height:state.height, bg:state.bg, elements:state.elements};
-    downloadBlob(new Blob([liveDocToLua(doc, n)], {type:'text/plain'}), n+'.lua');
+    downloadBlob(await makeZip(await liveTemplateFiles(doc, n)), n+'_LiveBild.zip');
   }
 
   function renderElementsTo(c){
@@ -3308,10 +3394,9 @@
       formats.set(dir, (formats.get(dir)||[]).concat([l]));
     });
     formats.forEach((lays, dir)=>files.push({path:`${dir}/main.lua`, data:layoutsLua(lays)}));
-    (P.templates||[]).filter(tp=>tp.doc && docHasLive(tp.doc)).forEach(tp=>{
-      const n = liveFileName(tp.name);
-      files.push({path:`scripts/LiveBild/vorlagen/${n}.lua`, data:liveDocToLua(tp.doc, n)});
-    });
+    for(const tp of (P.templates||[]).filter(tp=>tp.doc && docHasLive(tp.doc))){
+      files.push(...await liveTemplateFiles(tp.doc, liveFileName(tp.name)));
+    }
     if(clashes.length) alert(pt('name_clash',{names:clashes.join(', ')}));
     const zipName = models.length===1 ? `${slugify(r.data.name)}_${modelShort(models[0])}_SD.zip` : `${slugify(r.data.name)}_SD.zip`;
     downloadBlob(await makeZip(files), zipName);

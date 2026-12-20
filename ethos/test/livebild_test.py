@@ -17,6 +17,7 @@ OUT = '/tmp/livebild_shots'
 FONT = '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
 FONT_PX = {'FONT_XXS': 9, 'FONT_XS': 11, 'FONT_S': 13, 'FONT_STD': 16, 'FONT_L': 20, 'FONT_XL': 26, 'FONT_XXL': 36}
 
+NOIMG = os.environ.get('NOIMG') == '1'   # 1 = Funke ohne Bildfunktionen simulieren
 fails = []
 def check(cond, msg):
     if not cond: fails.append(msg); print('FAIL', msg)
@@ -80,6 +81,22 @@ def make_runtime(st, srcvals, fm, mname):
         elif fl == 2: x -= w
         c.d.text((x, y), t, font=f, fill=c.col); c.texts.append((t, c.col))
     lcd.drawText = dtext
+    # Bilder: Bitmap in Farbe, Maske = Deckung (Alpha), wird in lcd.color eingefaerbt
+    def loadBitmap(p):
+        real = ROOT + p
+        if not os.path.exists(real): return None
+        state.setdefault('loaded', []).append(p)
+        return Image.open(real).convert('RGB')
+    def drawBitmap(x, y, bmp, *a): C().img.paste(bmp, (int(x), int(y)))
+    def loadMask(p):
+        real = ROOT + p
+        if not os.path.exists(real): return None
+        return Image.open(real).convert('RGBA').split()[3]
+    def drawMask(x, y, m):
+        col = Image.new('RGB', m.size, C().col); C().img.paste(col, (int(x), int(y)), m)
+        state['masks'] = state.get('masks', 0) + 1
+    if not NOIMG:
+        lcd.loadBitmap = loadBitmap; lcd.drawBitmap = drawBitmap; lcd.loadMask = loadMask; lcd.drawMask = drawMask
     g.lcd = lcd
 
     # storage
@@ -148,8 +165,7 @@ def setup_sd():
     shutil.rmtree(ROOT, ignore_errors=True)
     os.makedirs(ROOT + '/scripts/LiveBild/vorlagen')
     shutil.copy(MAIN, ROOT + '/scripts/LiveBild/main.lua')
-    for f in os.listdir(EXDIR):
-        shutil.copy(os.path.join(EXDIR, f), ROOT + '/scripts/LiveBild/vorlagen/' + f)
+    shutil.copytree(EXDIR, ROOT + '/scripts/LiveBild/vorlagen', dirs_exist_ok=True)
 
 
 def find(form, kind, label=None, n=0):
@@ -207,6 +223,7 @@ def main():
     inv0 = S['invalid']; wd.wakeup(w); check(S['invalid'] == inv0, 'wakeup ohne Aenderung zeichnet nicht neu')
     S['canvas'] = Canvas(100, 228); wd.paint(w); S['canvas'].img.save(OUT + '/01_panel.png')
     T = dict(S['canvas'].texts)
+    if not NOIMG: check(S.get('masks', 0) > 0 and S.get('loaded'), 'Hintergrundbild und Masken benutzt')
     check(T.get('an') == (0, 249, 0), 'Licht "an" aktiv gruen')
     check(T.get('aus') == (70, 70, 70), 'Licht "aus" inaktiv grau')
     check(T.get('Scheinw.') == (255, 255, 255), 'geaenderte Ueberschrift')
@@ -301,4 +318,5 @@ def main():
     sys.exit(1 if fails else 0)
 
 
-main()
+if __name__ == '__main__':
+    main()

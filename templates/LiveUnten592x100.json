@@ -106,7 +106,8 @@
     "ctl": "Drehen L",
     "kind": "prop",
     "role": "label",
-    "dyn": true
+    "dyn": true,
+    "mw": 128
    }
   },
   {
@@ -126,7 +127,8 @@
     "ctl": "Hoch/Runter L",
     "kind": "prop",
     "role": "label",
-    "dyn": true
+    "dyn": true,
+    "mw": 128
    }
   },
   {
@@ -146,7 +148,8 @@
     "ctl": "Links/Rechts L",
     "kind": "prop",
     "role": "label",
-    "dyn": true
+    "dyn": true,
+    "mw": 128
    }
   },
   {
@@ -251,7 +254,8 @@
     "ctl": "Drehen R",
     "kind": "prop",
     "role": "label",
-    "dyn": true
+    "dyn": true,
+    "mw": 128
    }
   },
   {
@@ -271,7 +275,8 @@
     "ctl": "Hoch/Runter R",
     "kind": "prop",
     "role": "label",
-    "dyn": true
+    "dyn": true,
+    "mw": 128
    }
   },
   {
@@ -291,7 +296,8 @@
     "ctl": "Links/Rechts R",
     "kind": "prop",
     "role": "label",
-    "dyn": true
+    "dyn": true,
+    "mw": 128
    }
   },
   {

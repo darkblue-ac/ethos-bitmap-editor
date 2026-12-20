@@ -999,7 +999,8 @@
     "ctl": "Poti 1",
     "kind": "prop",
     "role": "label",
-    "dyn": true
+    "dyn": true,
+    "mw": 70
    }
   },
   {
@@ -1050,7 +1051,8 @@
     "ctl": "Poti 2",
     "kind": "prop",
     "role": "label",
-    "dyn": true
+    "dyn": true,
+    "mw": 70
    }
   },
   {
@@ -1113,7 +1115,8 @@
     "ctl": "Poti 3",
     "kind": "prop",
     "role": "label",
-    "dyn": true
+    "dyn": true,
+    "mw": 40
    }
   },
   {
@@ -1164,7 +1167,8 @@
     "ctl": "Poti 4",
     "kind": "prop",
     "role": "label",
-    "dyn": true
+    "dyn": true,
+    "mw": 40
    }
   },
   {
@@ -1181,7 +1185,8 @@
    "vertical": false,
    "id": 63,
    "live": {
-    "dyn": true
+    "dyn": true,
+    "mw": 70
    }
   },
   {
@@ -1317,7 +1322,8 @@
     "ctl": "Taster 1",
     "kind": "ta",
     "role": "label",
-    "dyn": true
+    "dyn": true,
+    "mw": 45
    }
   },
   {
@@ -1369,7 +1375,8 @@
     "ctl": "Taster 2",
     "kind": "ta",
     "role": "label",
-    "dyn": true
+    "dyn": true,
+    "mw": 45
    }
   },
   {
@@ -1386,7 +1393,8 @@
    "vertical": false,
    "id": 74,
    "live": {
-    "dyn": true
+    "dyn": true,
+    "mw": 70
    }
   }
  ]

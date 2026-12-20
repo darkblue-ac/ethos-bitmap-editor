@@ -8,6 +8,8 @@
 -- Dateien auf der SD-Karte:
 --   /scripts/LiveBild/main.lua             dieses Widget
 --   /scripts/LiveBild/vorlagen/<Name>.lua  Vorlagen (Export aus dem Editor)
+--   /scripts/LiveBild/vorlagen/<Name>/     geglaettete Bilder dazu (bg.png,
+--                                          Masken e*.png zum Einfaerben)
 --   /scripts/LiveBild/m_<id>.lua           Daten pro Modell und Widget
 --                                          (legt das Widget selbst an)
 --
@@ -17,7 +19,7 @@
 -- Werte: die Kennung der Datendatei und der Vorlagenname.
 -- ============================================================
 
-local VERSION   = "0.1.0"
+local VERSION   = "0.2.0"
 local BASE      = "/scripts/LiveBild/"
 local TPL_DIR   = BASE .. "vorlagen/"
 local DIM       = {70, 70, 70}     -- inaktiv / nicht belegt
@@ -180,6 +182,36 @@ local function loadTemplate(widget)
         if t and type(t.el) == "table" and type(t.ctl) == "table" then widget.tpl = t end
     end
     widget.fonts = nil
+    widget.bmp = nil
+    widget.masks = {}
+end
+
+-- Bilder der Vorlage (geglaettet aus dem Editor). Fehlt etwas oder kann
+-- Ethos es nicht laden, zeichnet das Widget die Form selbst.
+local function tplFile(widget, f) return TPL_DIR .. widget.tplName .. "/" .. f end
+
+local function bgBitmap(widget)
+    if widget.bmp == nil then
+        widget.bmp = false
+        if widget.tpl.img and lcd.loadBitmap then
+            local ok, b = pcall(lcd.loadBitmap, tplFile(widget, widget.tpl.img))
+            if ok and b then widget.bmp = b end
+        end
+    end
+    return widget.bmp
+end
+
+local function getMask(widget, f)
+    local m = widget.masks[f]
+    if m == nil then
+        m = false
+        if lcd.loadMask then
+            local ok, r = pcall(lcd.loadMask, tplFile(widget, f))
+            if ok and r then m = r end
+        end
+        widget.masks[f] = m
+    end
+    return m
 end
 
 local function loadData(widget)
@@ -278,6 +310,19 @@ end
 local S, OX, OY = 1, 0, 0  -- Skalierung und Versatz (Vorschau im Konfig-Menue ist kleiner)
 local function X(x) return OX + x * S end
 local function Y(y) return OY + y * S end
+
+local useImg = false  -- true, wenn in Originalgroesse gezeichnet wird und Bilder da sind
+local curWidget = nil
+
+-- Zeichnet eine Maske m = {datei, x, y} in Farbe col. false, wenn nicht moeglich.
+local function drawM(m, col, dx, dy)
+    if not useImg or type(m) ~= "table" then return false end
+    local mk = getMask(curWidget, m[1])
+    if not mk then return false end
+    setColor(col)
+    local ok = pcall(lcd.drawMask, math.floor(X(m[2] + (dx or 0)) + 0.5), math.floor(Y(m[3] + (dy or 0)) + 0.5), mk)
+    return ok
+end
 
 local function tri(x1, y1, x2, y2, x3, y3)
     lcd.drawFilledTriangle(math.floor(x1 + 0.5), math.floor(y1 + 0.5), math.floor(x2 + 0.5), math.floor(y2 + 0.5), math.floor(x3 + 0.5), math.floor(y3 + 0.5))
@@ -393,20 +438,35 @@ local function measureFonts(widget)
     end
 end
 
--- Ethos-Schrift, deren Zeilenhoehe am besten zur Editor-Schriftgroesse passt
-local function fontFor(widget, size)
-    local target = size * S * 1.2
-    local best, bd = nil, math.huge
-    for _, e in ipairs(widget.fonts) do
-        local d = math.abs(e.h - target)
-        if d < bd then best, bd = e, d end
+-- Groesste Ethos-Schrift, die nicht hoeher als die Editor-Schrift ist und
+-- in die Breite passt, die der Text im Editor hatte (oder mw).
+local function fontFor(widget, el, txt)
+    local target = (el.size or 16) * S * 1.25 + 1
+    local maxW = math.huge
+    if el.mw then maxW = el.mw * S + 2 elseif el.tw then maxW = el.tw * 1.2 * S + 2 end  -- 20 % Luft: Ethos-Schrift ist etwas breiter
+    local smallest = widget.fonts[1]
+    for i = #widget.fonts, 1, -1 do
+        local e = widget.fonts[i]
+        if e.h <= target then
+            lcd.font(e.f)
+            local tw
+            if el.vert then
+                tw = 0
+                for ch in txt:gmatch("[%z\1-\127\194-\244][\128-\191]*") do
+                    local cw = lcd.getTextSize(ch); if cw > tw then tw = cw end
+                end
+            else
+                tw = lcd.getTextSize(txt)
+            end
+            if tw <= maxW then return e end
+        end
     end
-    return best
+    return smallest
 end
 
 local function drawText(widget, el, txt)
     if txt == nil or txt == "" then return end
-    local fe = fontFor(widget, el.size or 16)
+    local fe = fontFor(widget, el, txt)
     if fe then lcd.font(fe.f) end
     local flags = (el.al == "c" and CENTERED) or (el.al == "r" and RIGHT) or LEFT
     if el.vert then
@@ -475,46 +535,78 @@ local function drawShape(el, col, fill, noStart, noEnd)
     end
 end
 
+local function isVector(el)
+    if el.t == "text" then return el.dyn == true end
+    return el.role == "needle"
+end
+
+-- Form zeichnen: erst als Maske versuchen, sonst selbst
+local function shape(el, col, fill, noStart, noEnd)
+    local m = el.m
+    if noStart and el.ms then m = el.ms elseif noEnd and el.me then m = el.me end
+    local okF = true
+    if fill and el.mf then okF = drawM(el.mf, fill) end
+    if okF and drawM(m, col) then return end
+    drawShape(el, col, fill, noStart, noEnd)
+end
+
+local function text(widget, el, col)
+    if not el.dyn and el.m and drawM(el.m, col) then return end
+    setColor(col); drawText(widget, el, textOf(widget, el))
+end
+
 local function paintTemplate(widget, ww, wh)
     local tpl = widget.tpl
     S = math.min(1, ww / tpl.w, wh / tpl.h)
     OX, OY = 0, 0
+    curWidget = widget
     if not widget.fonts then measureFonts(widget) end
-    setColor(tpl.bg or BLACK)
-    lcd.drawFilledRectangle(0, 0, ww, wh)
+    local bmp = (S >= 0.999) and bgBitmap(widget) or false
+    useImg = bmp and true or false
+    if bmp then
+        setColor(tpl.bg or BLACK)
+        lcd.drawFilledRectangle(0, 0, ww, wh)
+        lcd.drawBitmap(0, 0, bmp)
+    else
+        setColor(tpl.bg or BLACK)
+        lcd.drawFilledRectangle(0, 0, ww, wh)
+    end
     local st = widget.states or readStates(widget)
     local markers = {}
     for _, el in ipairs(tpl.el) do
         local col, fill = el.c or { 255, 255, 255 }, el.fill
         local c = el.ctl and tpl.ctl[el.ctl]
         if not c then
-            if el.t == "text" then setColor(col); drawText(widget, el, textOf(widget, el))
-            else drawShape(el, col, fill) end
+            if not useImg or isVector(el) then
+                if el.t == "text" then setColor(col); drawText(widget, el, textOf(widget, el))
+                else drawShape(el, col, fill) end
+            end
         else
             local s = st[el.ctl]
             local kind = c.kind or "sw"
             local role = el.role or (el.t == "text" and "label" or "sym")
             local v, off = s.v, s.off
             if role == "label" then
-                if not off then setColor(col); drawText(widget, el, textOf(widget, el)) end
+                if not off then text(widget, el, col) end
             elseif role == "pos" then
                 if not off then
                     local p = el.pos or 0
                     local active
                     if kind == "prop" then active = (p == 0) or (p < 0 and v < 0) or (p > 0 and v >= 0)
                     else active = (p == posOf(v)) end
-                    setColor(active and (kind == "prop" and col or ACTIVE) or DIM)
-                    drawText(widget, el, textOf(widget, el))
+                    text(widget, el, active and (kind == "prop" and col or ACTIVE) or DIM)
                 end
             elseif role == "press" then
                 local pressed = v > 0
                 local f
                 if off then f = pressed and DIM2 or DIM else f = pressed and (fill or col) or DIM end
-                setColor(f); filledCircle(el.cx, el.cy, el.r)
-                if not off and pressed then setColor(col); ringCircle(el.cx, el.cy, el.r, el.w or 1) end
+                if not drawM(el.mf, f) then setColor(f); filledCircle(el.cx, el.cy, el.r) end
+                if not off and pressed then
+                    if not drawM(el.m, col) then setColor(col); ringCircle(el.cx, el.cy, el.r, el.w or 1) end
+                end
             elseif role == "track" then
                 local f = fracOf(kind, v)
-                drawShape(el, off and DIM or col, nil, f <= 0.001, f >= 0.999)
+                shape(el, off and DIM or col, nil, f <= 0.001, f >= 0.999)
                 if not s.nosrc then
                     markers[#markers + 1] = { el = el, kind = kind, f = f, col = off and DIM2 or (el.mc or col) }
                 end
@@ -527,11 +619,18 @@ local function paintTemplate(widget, ww, wh)
             else
                 local fl = fill
                 if off and fill and (fill[1] + fill[2] + fill[3]) > 0 then fl = DIM end
-                drawShape(el, off and DIM or col, fl)
+                shape(el, off and DIM or col, fl)
             end
         end
     end
-    for _, m in ipairs(markers) do drawMarker(m.el, m.kind, m.f, m.col) end
+    for _, m in ipairs(markers) do
+        local done = false
+        if m.kind ~= "prop" and m.el.md then
+            local x, y = trackPoint(m.el, m.f)
+            done = drawM(m.el.md, m.col, x, y)
+        end
+        if not done then drawMarker(m.el, m.kind, m.f, m.col) end
+    end
 end
 
 -- ------------------------------------------------------------
