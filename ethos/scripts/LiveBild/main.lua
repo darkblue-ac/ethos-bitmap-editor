@@ -19,7 +19,7 @@
 -- Werte: die Kennung der Datendatei und der Vorlagenname.
 -- ============================================================
 
-local VERSION = "1.2.0"
+local VERSION = "1.2.1"
 local BASE      = "/scripts/LiveBild/"
 local TPL_DIR   = BASE .. "vorlagen/"
 local DIM       = {70, 70, 70}     -- inaktiv / nicht belegt
@@ -689,7 +689,8 @@ local function paintTemplate(widget, ww, wh)
             elseif role == "needle" then
                 local a = math.rad(fracOf("prop", v) * 270 - 135)
                 local dx, dy = el.x2 - el.x1, el.y2 - el.y1
-                local n = { t = "line", x1 = el.x1, y1 = el.y1, w = el.w,
+                -- Zeiger immer 1 px: Ethos glaettet Lua-Linien nicht, breite Schraegen sehen treppig aus
+                local n = { t = "line", x1 = el.x1, y1 = el.y1, w = 1,
                     x2 = el.x1 + dx * math.cos(a) - dy * math.sin(a), y2 = el.y1 + dx * math.sin(a) + dy * math.cos(a) }
                 drawShape(n, off and DIM or col)
             else
@@ -887,7 +888,9 @@ local function configure(widget)
 
     -- je Geber ein aufklappbarer Bereich
     for i, c in ipairs(tpl.ctl) do
-        local ok, panel = pcall(form.addExpansionPanel, c.name)
+        local title = c.name
+        if type(c.src) == "string" and c.src ~= "" then title = title .. " (" .. c.src .. ")" end
+        local ok, panel = pcall(form.addExpansionPanel, title)
         if ok and panel then
             pcall(function() panel:open(false) end)
             local lbl = tr("source")
@@ -920,6 +923,18 @@ local function configure(widget)
         form.addStaticText(info:addLine(tr("version")), nil, VERSION)
         form.addStaticText(info:addLine(tr("dataFile")), nil, widget.id and ("m_" .. widget.id .. ".lua") or "-")
         form.addStaticText(info:addLine(""), nil, tr("fmHint"))
+        -- Rohwerte der Geber beim Oeffnen der Einstellungen (zum Pruefen der Zuordnung)
+        for _, c in ipairs(tpl.ctl) do
+            local src = srcOf(widget, c)
+            local txt = "-"
+            if src ~= nil then
+                local ok2, val = pcall(function() return src:value() end)
+                txt = ok2 and tostring(val) or "?"
+                local ok3, nm = pcall(function() return src:name() end)
+                if ok3 and type(nm) == "string" and nm ~= "" then txt = nm .. ": " .. txt end
+            end
+            form.addStaticText(info:addLine(c.name), nil, txt)
+        end
     end
 end
 

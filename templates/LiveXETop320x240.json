@@ -18,7 +18,7 @@
    "vertical": false,
    "id": 1,
    "live": {
-    "ctl": "Licht",
+    "ctl": "Schalter 1",
     "kind": "sw",
     "role": "label",
     "dyn": true,
@@ -36,7 +36,7 @@
    "strokeWidth": 2,
    "id": 2,
    "live": {
-    "ctl": "Licht",
+    "ctl": "Schalter 1",
     "kind": "sw",
     "role": "track"
    }
@@ -55,7 +55,7 @@
    "vertical": false,
    "id": 3,
    "live": {
-    "ctl": "Licht",
+    "ctl": "Schalter 1",
     "kind": "sw",
     "role": "pos",
     "pos": -1,
@@ -79,7 +79,7 @@
    "vertical": false,
    "id": 4,
    "live": {
-    "ctl": "Licht",
+    "ctl": "Schalter 1",
     "kind": "sw",
     "role": "pos",
     "pos": 1,
@@ -103,7 +103,7 @@
    "vertical": false,
    "id": 5,
    "live": {
-    "ctl": "Blinker",
+    "ctl": "Taster 1",
     "kind": "ta",
     "role": "label",
     "dyn": true,
@@ -121,7 +121,7 @@
    "strokeWidth": 2,
    "id": 6,
    "live": {
-    "ctl": "Blinker",
+    "ctl": "Taster 1",
     "kind": "ta",
     "role": "track"
    }
@@ -140,7 +140,7 @@
    "vertical": false,
    "id": 7,
    "live": {
-    "ctl": "Blinker",
+    "ctl": "Taster 1",
     "kind": "ta",
     "role": "pos",
     "pos": -1,
@@ -163,7 +163,7 @@
    "vertical": false,
    "id": 8,
    "live": {
-    "ctl": "Blinker",
+    "ctl": "Taster 1",
     "kind": "ta",
     "role": "pos",
     "pos": 1,
@@ -182,7 +182,7 @@
    "strokeWidth": 2,
    "id": 9,
    "live": {
-    "ctl": "Gang",
+    "ctl": "Schalter 2",
     "kind": "sw",
     "role": "track"
    }
@@ -201,7 +201,7 @@
    "vertical": false,
    "id": 10,
    "live": {
-    "ctl": "Gang",
+    "ctl": "Schalter 2",
     "kind": "sw",
     "role": "pos",
     "pos": -1,
@@ -225,7 +225,7 @@
    "vertical": false,
    "id": 11,
    "live": {
-    "ctl": "Gang",
+    "ctl": "Schalter 2",
     "kind": "sw",
     "role": "pos",
     "pos": 0,
@@ -249,7 +249,7 @@
    "vertical": false,
    "id": 12,
    "live": {
-    "ctl": "Gang",
+    "ctl": "Schalter 2",
     "kind": "sw",
     "role": "pos",
     "pos": 1,
@@ -273,7 +273,7 @@
    "vertical": false,
    "id": 13,
    "live": {
-    "ctl": "Kipper",
+    "ctl": "Taster 2",
     "kind": "ta",
     "role": "label",
     "dyn": true,
@@ -291,7 +291,7 @@
    "strokeWidth": 2,
    "id": 14,
    "live": {
-    "ctl": "Kipper",
+    "ctl": "Taster 2",
     "kind": "ta",
     "role": "track"
    }
@@ -310,7 +310,7 @@
    "vertical": false,
    "id": 15,
    "live": {
-    "ctl": "Kipper",
+    "ctl": "Taster 2",
     "kind": "ta",
     "role": "pos",
     "pos": -1,
@@ -333,7 +333,7 @@
    "vertical": false,
    "id": 16,
    "live": {
-    "ctl": "Kipper",
+    "ctl": "Taster 2",
     "kind": "ta",
     "role": "pos",
     "pos": 1,
@@ -356,7 +356,7 @@
    "vertical": false,
    "id": 17,
    "live": {
-    "ctl": "Kran",
+    "ctl": "Schalter 3",
     "kind": "sw",
     "role": "label",
     "dyn": true,
@@ -374,7 +374,7 @@
    "strokeWidth": 2,
    "id": 18,
    "live": {
-    "ctl": "Kran",
+    "ctl": "Schalter 3",
     "kind": "sw",
     "role": "track"
    }
@@ -393,7 +393,7 @@
    "vertical": false,
    "id": 19,
    "live": {
-    "ctl": "Kran",
+    "ctl": "Schalter 3",
     "kind": "sw",
     "role": "pos",
     "pos": -1,
@@ -417,7 +417,7 @@
    "vertical": false,
    "id": 20,
    "live": {
-    "ctl": "Kran",
+    "ctl": "Schalter 3",
     "kind": "sw",
     "role": "pos",
     "pos": 1,
@@ -441,7 +441,7 @@
    "vertical": false,
    "id": 21,
    "live": {
-    "ctl": "Stütze",
+    "ctl": "Taster 3",
     "kind": "ta",
     "role": "label",
     "dyn": true,
@@ -459,7 +459,7 @@
    "strokeWidth": 2,
    "id": 22,
    "live": {
-    "ctl": "Stütze",
+    "ctl": "Taster 3",
     "kind": "ta",
     "role": "track"
    }
@@ -478,7 +478,7 @@
    "vertical": false,
    "id": 23,
    "live": {
-    "ctl": "Stütze",
+    "ctl": "Taster 3",
     "kind": "ta",
     "role": "pos",
     "pos": -1,
@@ -501,7 +501,7 @@
    "vertical": false,
    "id": 24,
    "live": {
-    "ctl": "Stütze",
+    "ctl": "Taster 3",
     "kind": "ta",
     "role": "pos",
     "pos": 1,
@@ -524,7 +524,7 @@
    "vertical": false,
    "id": 25,
    "live": {
-    "ctl": "Sirene",
+    "ctl": "Schalter 4",
     "kind": "sw",
     "role": "label",
     "dyn": true,
@@ -542,7 +542,7 @@
    "strokeWidth": 2,
    "id": 26,
    "live": {
-    "ctl": "Sirene",
+    "ctl": "Schalter 4",
     "kind": "sw",
     "role": "track"
    }
@@ -561,7 +561,7 @@
    "vertical": false,
    "id": 27,
    "live": {
-    "ctl": "Sirene",
+    "ctl": "Schalter 4",
     "kind": "sw",
     "role": "pos",
     "pos": -1,
@@ -585,7 +585,7 @@
    "vertical": false,
    "id": 28,
    "live": {
-    "ctl": "Sirene",
+    "ctl": "Schalter 4",
     "kind": "sw",
     "role": "pos",
     "pos": 1,
@@ -609,7 +609,7 @@
    "vertical": false,
    "id": 29,
    "live": {
-    "ctl": "Seil",
+    "ctl": "Taster 4",
     "kind": "ta",
     "role": "label",
     "dyn": true,
@@ -627,7 +627,7 @@
    "strokeWidth": 2,
    "id": 30,
    "live": {
-    "ctl": "Seil",
+    "ctl": "Taster 4",
     "kind": "ta",
     "role": "track"
    }
@@ -646,7 +646,7 @@
    "vertical": false,
    "id": 31,
    "live": {
-    "ctl": "Seil",
+    "ctl": "Taster 4",
     "kind": "ta",
     "role": "pos",
     "pos": -1,
@@ -669,7 +669,7 @@
    "vertical": false,
    "id": 32,
    "live": {
-    "ctl": "Seil",
+    "ctl": "Taster 4",
     "kind": "ta",
     "role": "pos",
     "pos": 1,
@@ -692,7 +692,7 @@
    "vertical": false,
    "id": 33,
    "live": {
-    "ctl": "Warn",
+    "ctl": "Schalter 5",
     "kind": "sw",
     "role": "label",
     "dyn": true,
@@ -710,7 +710,7 @@
    "strokeWidth": 2,
    "id": 34,
    "live": {
-    "ctl": "Warn",
+    "ctl": "Schalter 5",
     "kind": "sw",
     "role": "track"
    }
@@ -729,7 +729,7 @@
    "vertical": false,
    "id": 35,
    "live": {
-    "ctl": "Warn",
+    "ctl": "Schalter 5",
     "kind": "sw",
     "role": "pos",
     "pos": -1,
@@ -753,7 +753,7 @@
    "vertical": false,
    "id": 36,
    "live": {
-    "ctl": "Warn",
+    "ctl": "Schalter 5",
     "kind": "sw",
     "role": "pos",
     "pos": 1,
@@ -777,7 +777,7 @@
    "vertical": false,
    "id": 37,
    "live": {
-    "ctl": "Tür",
+    "ctl": "Taster 5",
     "kind": "ta",
     "role": "label",
     "dyn": true,
@@ -795,7 +795,7 @@
    "strokeWidth": 2,
    "id": 38,
    "live": {
-    "ctl": "Tür",
+    "ctl": "Taster 5",
     "kind": "ta",
     "role": "track"
    }
@@ -814,7 +814,7 @@
    "vertical": false,
    "id": 39,
    "live": {
-    "ctl": "Tür",
+    "ctl": "Taster 5",
     "kind": "ta",
     "role": "pos",
     "pos": -1,
@@ -837,7 +837,7 @@
    "vertical": false,
    "id": 40,
    "live": {
-    "ctl": "Tür",
+    "ctl": "Taster 5",
     "kind": "ta",
     "role": "pos",
     "pos": 1,
@@ -860,7 +860,7 @@
    "vertical": false,
    "id": 41,
    "live": {
-    "ctl": "Motor",
+    "ctl": "Schalter 6",
     "kind": "sw",
     "role": "label",
     "dyn": true,
@@ -878,7 +878,7 @@
    "strokeWidth": 2,
    "id": 42,
    "live": {
-    "ctl": "Motor",
+    "ctl": "Schalter 6",
     "kind": "sw",
     "role": "track"
    }
@@ -897,7 +897,7 @@
    "vertical": false,
    "id": 43,
    "live": {
-    "ctl": "Motor",
+    "ctl": "Schalter 6",
     "kind": "sw",
     "role": "pos",
     "pos": -1,
@@ -921,7 +921,7 @@
    "vertical": false,
    "id": 44,
    "live": {
-    "ctl": "Motor",
+    "ctl": "Schalter 6",
     "kind": "sw",
     "role": "pos",
     "pos": 1,
@@ -945,7 +945,7 @@
    "vertical": false,
    "id": 45,
    "live": {
-    "ctl": "Lift",
+    "ctl": "Taster 6",
     "kind": "ta",
     "role": "label",
     "dyn": true,
@@ -963,7 +963,7 @@
    "strokeWidth": 2,
    "id": 46,
    "live": {
-    "ctl": "Lift",
+    "ctl": "Taster 6",
     "kind": "ta",
     "role": "track"
    }
@@ -982,7 +982,7 @@
    "vertical": false,
    "id": 47,
    "live": {
-    "ctl": "Lift",
+    "ctl": "Taster 6",
     "kind": "ta",
     "role": "pos",
     "pos": -1,
@@ -1005,7 +1005,7 @@
    "vertical": false,
    "id": 48,
    "live": {
-    "ctl": "Lift",
+    "ctl": "Taster 6",
     "kind": "ta",
     "role": "pos",
     "pos": 1,
@@ -1047,7 +1047,7 @@
    "x2": 65,
    "y2": 143,
    "color": "#ff9300",
-   "strokeWidth": 2,
+   "strokeWidth": 1,
    "id": 51,
    "live": {
     "ctl": "Poti 1",
@@ -1099,7 +1099,7 @@
    "x2": 255,
    "y2": 143,
    "color": "#ff9300",
-   "strokeWidth": 2,
+   "strokeWidth": 1,
    "id": 54,
    "live": {
     "ctl": "Poti 2",
@@ -1163,7 +1163,7 @@
    "x2": 65,
    "y2": 177,
    "color": "#000000",
-   "strokeWidth": 2,
+   "strokeWidth": 1,
    "id": 58,
    "live": {
     "ctl": "Poti 3",
@@ -1215,7 +1215,7 @@
    "x2": 255,
    "y2": 177,
    "color": "#000000",
-   "strokeWidth": 2,
+   "strokeWidth": 1,
    "id": 61,
    "live": {
     "ctl": "Poti 4",
@@ -1275,8 +1275,8 @@
    "cx": 70,
    "cy": 178,
    "r": 58,
-   "startAngle": 208,
-   "sweepAngle": -55,
+   "startAngle": 153,
+   "sweepAngle": 55,
    "headSize": 9,
    "id": 64,
    "live": {
@@ -1340,8 +1340,8 @@
    "cx": 250,
    "cy": 178,
    "r": 58,
-   "startAngle": 387,
-   "sweepAngle": -55,
+   "startAngle": 332,
+   "sweepAngle": 55,
    "headSize": 9,
    "id": 67,
    "live": {
@@ -1403,7 +1403,7 @@
    "fillColor": "#00f900",
    "id": 70,
    "live": {
-    "ctl": "Taster 1",
+    "ctl": "Knopf links",
     "kind": "ta",
     "role": "sym"
    }
@@ -1419,7 +1419,7 @@
    "fillColor": "#00f900",
    "id": 71,
    "live": {
-    "ctl": "Taster 1",
+    "ctl": "Knopf links",
     "kind": "ta",
     "role": "press"
    }
@@ -1438,7 +1438,7 @@
    "vertical": false,
    "id": 72,
    "live": {
-    "ctl": "Taster 1",
+    "ctl": "Knopf links",
     "kind": "ta",
     "role": "label",
     "dyn": true,
@@ -1456,7 +1456,7 @@
    "fillColor": "#00f900",
    "id": 73,
    "live": {
-    "ctl": "Taster 2",
+    "ctl": "Knopf rechts",
     "kind": "ta",
     "role": "sym"
    }
@@ -1472,7 +1472,7 @@
    "fillColor": "#00f900",
    "id": 74,
    "live": {
-    "ctl": "Taster 2",
+    "ctl": "Knopf rechts",
     "kind": "ta",
     "role": "press"
    }
@@ -1491,7 +1491,7 @@
    "vertical": false,
    "id": 75,
    "live": {
-    "ctl": "Taster 2",
+    "ctl": "Knopf rechts",
     "kind": "ta",
     "role": "label",
     "dyn": true,
