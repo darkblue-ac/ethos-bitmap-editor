@@ -7,9 +7,9 @@
   {
    "type": "arrow",
    "x1": 44,
-   "y1": 11,
+   "y1": 7,
    "x2": 44,
-   "y2": 63,
+   "y2": 69,
    "color": "#ffffff",
    "strokeWidth": 2,
    "arrowSides": "double",
@@ -23,8 +23,8 @@
   },
   {
    "type": "text",
-   "x": 37,
-   "y": 5,
+   "x": 41,
+   "y": 16,
    "text": "an",
    "fontSize": 11,
    "fontFamily": "Arial",
@@ -39,13 +39,14 @@
     "kind": "sw",
     "role": "pos",
     "pos": -1,
-    "dyn": true
+    "dyn": true,
+    "mw": 40
    }
   },
   {
    "type": "text",
    "x": 4,
-   "y": 31,
+   "y": 32,
    "text": "Licht",
    "fontSize": 11,
    "fontFamily": "Arial",
@@ -59,13 +60,14 @@
     "ctl": "Licht",
     "kind": "sw",
     "role": "label",
-    "dyn": true
+    "dyn": true,
+    "mw": 36
    }
   },
   {
    "type": "text",
-   "x": 37,
-   "y": 57,
+   "x": 41,
+   "y": 48,
    "text": "aus",
    "fontSize": 11,
    "fontFamily": "Arial",
@@ -80,15 +82,16 @@
     "kind": "sw",
     "role": "pos",
     "pos": 1,
-    "dyn": true
+    "dyn": true,
+    "mw": 40
    }
   },
   {
    "type": "arrow",
    "x1": 44,
-   "y1": 81,
+   "y1": 77,
    "x2": 44,
-   "y2": 133,
+   "y2": 139,
    "color": "#00f900",
    "strokeWidth": 2,
    "arrowSides": "double",
@@ -102,8 +105,8 @@
   },
   {
    "type": "text",
-   "x": 37,
-   "y": 75,
+   "x": 41,
+   "y": 86,
    "text": "links",
    "fontSize": 11,
    "fontFamily": "Arial",
@@ -118,13 +121,14 @@
     "kind": "ta",
     "role": "pos",
     "pos": -1,
-    "dyn": true
+    "dyn": true,
+    "mw": 40
    }
   },
   {
    "type": "text",
    "x": 4,
-   "y": 101,
+   "y": 102,
    "text": "Blinker",
    "fontSize": 11,
    "fontFamily": "Arial",
@@ -138,13 +142,14 @@
     "ctl": "Blinker",
     "kind": "ta",
     "role": "label",
-    "dyn": true
+    "dyn": true,
+    "mw": 36
    }
   },
   {
    "type": "text",
-   "x": 37,
-   "y": 127,
+   "x": 41,
+   "y": 118,
    "text": "rechts",
    "fontSize": 11,
    "fontFamily": "Arial",
@@ -159,15 +164,16 @@
     "kind": "ta",
     "role": "pos",
     "pos": 1,
-    "dyn": true
+    "dyn": true,
+    "mw": 40
    }
   },
   {
    "type": "arrow",
    "x1": 97,
-   "y1": 11,
+   "y1": 7,
    "x2": 97,
-   "y2": 63,
+   "y2": 69,
    "color": "#ffffff",
    "strokeWidth": 2,
    "arrowSides": "double",
@@ -181,8 +187,8 @@
   },
   {
    "type": "text",
-   "x": 90,
-   "y": 5,
+   "x": 94,
+   "y": 16,
    "text": "Gang 1",
    "fontSize": 11,
    "fontFamily": "Arial",
@@ -197,13 +203,14 @@
     "kind": "sw",
     "role": "pos",
     "pos": -1,
-    "dyn": true
+    "dyn": true,
+    "mw": 40
    }
   },
   {
    "type": "text",
-   "x": 90,
-   "y": 31,
+   "x": 94,
+   "y": 32,
    "text": "Gang 2",
    "fontSize": 11,
    "fontFamily": "Arial",
@@ -218,13 +225,14 @@
     "kind": "sw",
     "role": "pos",
     "pos": 0,
-    "dyn": true
+    "dyn": true,
+    "mw": 40
    }
   },
   {
    "type": "text",
-   "x": 90,
-   "y": 57,
+   "x": 94,
+   "y": 48,
    "text": "Gang 3",
    "fontSize": 11,
    "fontFamily": "Arial",
@@ -239,15 +247,16 @@
     "kind": "sw",
     "role": "pos",
     "pos": 1,
-    "dyn": true
+    "dyn": true,
+    "mw": 40
    }
   },
   {
    "type": "arrow",
    "x1": 97,
-   "y1": 81,
+   "y1": 77,
    "x2": 97,
-   "y2": 133,
+   "y2": 139,
    "color": "#00f900",
    "strokeWidth": 2,
    "arrowSides": "double",
@@ -261,8 +270,8 @@
   },
   {
    "type": "text",
-   "x": 90,
-   "y": 75,
+   "x": 94,
+   "y": 86,
    "text": "heben",
    "fontSize": 11,
    "fontFamily": "Arial",
@@ -277,13 +286,14 @@
     "kind": "ta",
     "role": "pos",
     "pos": -1,
-    "dyn": true
+    "dyn": true,
+    "mw": 40
    }
   },
   {
    "type": "text",
    "x": 57,
-   "y": 101,
+   "y": 102,
    "text": "Kipper",
    "fontSize": 11,
    "fontFamily": "Arial",
@@ -297,13 +307,14 @@
     "ctl": "Kipper",
     "kind": "ta",
     "role": "label",
-    "dyn": true
+    "dyn": true,
+    "mw": 36
    }
   },
   {
    "type": "text",
-   "x": 90,
-   "y": 127,
+   "x": 94,
+   "y": 118,
    "text": "senken",
    "fontSize": 11,
    "fontFamily": "Arial",
@@ -318,15 +329,16 @@
     "kind": "ta",
     "role": "pos",
     "pos": 1,
-    "dyn": true
+    "dyn": true,
+    "mw": 40
    }
   },
   {
    "type": "arrow",
    "x1": 151,
-   "y1": 11,
+   "y1": 7,
    "x2": 151,
-   "y2": 63,
+   "y2": 69,
    "color": "#ffffff",
    "strokeWidth": 2,
    "arrowSides": "double",
@@ -340,8 +352,8 @@
   },
   {
    "type": "text",
-   "x": 144,
-   "y": 5,
+   "x": 148,
+   "y": 16,
    "text": "hoch",
    "fontSize": 11,
    "fontFamily": "Arial",
@@ -356,13 +368,14 @@
     "kind": "sw",
     "role": "pos",
     "pos": -1,
-    "dyn": true
+    "dyn": true,
+    "mw": 40
    }
   },
   {
    "type": "text",
    "x": 111,
-   "y": 31,
+   "y": 32,
    "text": "Kran",
    "fontSize": 11,
    "fontFamily": "Arial",
@@ -376,13 +389,14 @@
     "ctl": "Kran",
     "kind": "sw",
     "role": "label",
-    "dyn": true
+    "dyn": true,
+    "mw": 36
    }
   },
   {
    "type": "text",
-   "x": 144,
-   "y": 57,
+   "x": 148,
+   "y": 48,
    "text": "runter",
    "fontSize": 11,
    "fontFamily": "Arial",
@@ -397,15 +411,16 @@
     "kind": "sw",
     "role": "pos",
     "pos": 1,
-    "dyn": true
+    "dyn": true,
+    "mw": 40
    }
   },
   {
    "type": "arrow",
    "x1": 151,
-   "y1": 81,
+   "y1": 77,
    "x2": 151,
-   "y2": 133,
+   "y2": 139,
    "color": "#00f900",
    "strokeWidth": 2,
    "arrowSides": "double",
@@ -419,8 +434,8 @@
   },
   {
    "type": "text",
-   "x": 144,
-   "y": 75,
+   "x": 148,
+   "y": 86,
    "text": "aus",
    "fontSize": 11,
    "fontFamily": "Arial",
@@ -435,13 +450,14 @@
     "kind": "ta",
     "role": "pos",
     "pos": -1,
-    "dyn": true
+    "dyn": true,
+    "mw": 40
    }
   },
   {
    "type": "text",
    "x": 111,
-   "y": 101,
+   "y": 102,
    "text": "Stütze",
    "fontSize": 11,
    "fontFamily": "Arial",
@@ -455,13 +471,14 @@
     "ctl": "Stütze",
     "kind": "ta",
     "role": "label",
-    "dyn": true
+    "dyn": true,
+    "mw": 36
    }
   },
   {
    "type": "text",
-   "x": 144,
-   "y": 127,
+   "x": 148,
+   "y": 118,
    "text": "ein",
    "fontSize": 11,
    "fontFamily": "Arial",
@@ -476,15 +493,16 @@
     "kind": "ta",
     "role": "pos",
     "pos": 1,
-    "dyn": true
+    "dyn": true,
+    "mw": 40
    }
   },
   {
    "type": "arrow",
    "x1": 169,
-   "y1": 11,
+   "y1": 7,
    "x2": 169,
-   "y2": 63,
+   "y2": 69,
    "color": "#ffffff",
    "strokeWidth": 2,
    "arrowSides": "double",
@@ -498,8 +516,8 @@
   },
   {
    "type": "text",
-   "x": 176,
-   "y": 5,
+   "x": 172,
+   "y": 16,
    "text": "an",
    "fontSize": 11,
    "fontFamily": "Arial",
@@ -514,13 +532,14 @@
     "kind": "sw",
     "role": "pos",
     "pos": -1,
-    "dyn": true
+    "dyn": true,
+    "mw": 40
    }
   },
   {
    "type": "text",
    "x": 209,
-   "y": 31,
+   "y": 32,
    "text": "Sirene",
    "fontSize": 11,
    "fontFamily": "Arial",
@@ -534,13 +553,14 @@
     "ctl": "Sirene",
     "kind": "sw",
     "role": "label",
-    "dyn": true
+    "dyn": true,
+    "mw": 36
    }
   },
   {
    "type": "text",
-   "x": 176,
-   "y": 57,
+   "x": 172,
+   "y": 48,
    "text": "aus",
    "fontSize": 11,
    "fontFamily": "Arial",
@@ -555,15 +575,16 @@
     "kind": "sw",
     "role": "pos",
     "pos": 1,
-    "dyn": true
+    "dyn": true,
+    "mw": 40
    }
   },
   {
    "type": "arrow",
    "x1": 169,
-   "y1": 81,
+   "y1": 77,
    "x2": 169,
-   "y2": 133,
+   "y2": 139,
    "color": "#00f900",
    "strokeWidth": 2,
    "arrowSides": "double",
@@ -577,8 +598,8 @@
   },
   {
    "type": "text",
-   "x": 176,
-   "y": 75,
+   "x": 172,
+   "y": 86,
    "text": "auf",
    "fontSize": 11,
    "fontFamily": "Arial",
@@ -593,13 +614,14 @@
     "kind": "ta",
     "role": "pos",
     "pos": -1,
-    "dyn": true
+    "dyn": true,
+    "mw": 40
    }
   },
   {
    "type": "text",
    "x": 209,
-   "y": 101,
+   "y": 102,
    "text": "Seil",
    "fontSize": 11,
    "fontFamily": "Arial",
@@ -613,13 +635,14 @@
     "ctl": "Seil",
     "kind": "ta",
     "role": "label",
-    "dyn": true
+    "dyn": true,
+    "mw": 36
    }
   },
   {
    "type": "text",
-   "x": 176,
-   "y": 127,
+   "x": 172,
+   "y": 118,
    "text": "ab",
    "fontSize": 11,
    "fontFamily": "Arial",
@@ -634,15 +657,16 @@
     "kind": "ta",
     "role": "pos",
     "pos": 1,
-    "dyn": true
+    "dyn": true,
+    "mw": 40
    }
   },
   {
    "type": "arrow",
    "x1": 222,
-   "y1": 11,
+   "y1": 7,
    "x2": 222,
-   "y2": 63,
+   "y2": 69,
    "color": "#ffffff",
    "strokeWidth": 2,
    "arrowSides": "double",
@@ -656,8 +680,8 @@
   },
   {
    "type": "text",
-   "x": 229,
-   "y": 5,
+   "x": 225,
+   "y": 16,
    "text": "an",
    "fontSize": 11,
    "fontFamily": "Arial",
@@ -672,13 +696,14 @@
     "kind": "sw",
     "role": "pos",
     "pos": -1,
-    "dyn": true
+    "dyn": true,
+    "mw": 40
    }
   },
   {
    "type": "text",
    "x": 262,
-   "y": 31,
+   "y": 32,
    "text": "Warn",
    "fontSize": 11,
    "fontFamily": "Arial",
@@ -692,13 +717,14 @@
     "ctl": "Warn",
     "kind": "sw",
     "role": "label",
-    "dyn": true
+    "dyn": true,
+    "mw": 36
    }
   },
   {
    "type": "text",
-   "x": 229,
-   "y": 57,
+   "x": 225,
+   "y": 48,
    "text": "aus",
    "fontSize": 11,
    "fontFamily": "Arial",
@@ -713,15 +739,16 @@
     "kind": "sw",
     "role": "pos",
     "pos": 1,
-    "dyn": true
+    "dyn": true,
+    "mw": 40
    }
   },
   {
    "type": "arrow",
    "x1": 222,
-   "y1": 81,
+   "y1": 77,
    "x2": 222,
-   "y2": 133,
+   "y2": 139,
    "color": "#00f900",
    "strokeWidth": 2,
    "arrowSides": "double",
@@ -735,8 +762,8 @@
   },
   {
    "type": "text",
-   "x": 229,
-   "y": 75,
+   "x": 225,
+   "y": 86,
    "text": "auf",
    "fontSize": 11,
    "fontFamily": "Arial",
@@ -751,13 +778,14 @@
     "kind": "ta",
     "role": "pos",
     "pos": -1,
-    "dyn": true
+    "dyn": true,
+    "mw": 40
    }
   },
   {
    "type": "text",
    "x": 262,
-   "y": 101,
+   "y": 102,
    "text": "Tür",
    "fontSize": 11,
    "fontFamily": "Arial",
@@ -771,13 +799,14 @@
     "ctl": "Tür",
     "kind": "ta",
     "role": "label",
-    "dyn": true
+    "dyn": true,
+    "mw": 36
    }
   },
   {
    "type": "text",
-   "x": 229,
-   "y": 127,
+   "x": 225,
+   "y": 118,
    "text": "zu",
    "fontSize": 11,
    "fontFamily": "Arial",
@@ -792,15 +821,16 @@
     "kind": "ta",
     "role": "pos",
     "pos": 1,
-    "dyn": true
+    "dyn": true,
+    "mw": 40
    }
   },
   {
    "type": "arrow",
    "x1": 276,
-   "y1": 11,
+   "y1": 7,
    "x2": 276,
-   "y2": 63,
+   "y2": 69,
    "color": "#ffffff",
    "strokeWidth": 2,
    "arrowSides": "double",
@@ -814,8 +844,8 @@
   },
   {
    "type": "text",
-   "x": 283,
-   "y": 5,
+   "x": 279,
+   "y": 16,
    "text": "ein",
    "fontSize": 11,
    "fontFamily": "Arial",
@@ -830,13 +860,14 @@
     "kind": "sw",
     "role": "pos",
     "pos": -1,
-    "dyn": true
+    "dyn": true,
+    "mw": 40
    }
   },
   {
    "type": "text",
    "x": 316,
-   "y": 31,
+   "y": 32,
    "text": "Motor",
    "fontSize": 11,
    "fontFamily": "Arial",
@@ -850,13 +881,14 @@
     "ctl": "Motor",
     "kind": "sw",
     "role": "label",
-    "dyn": true
+    "dyn": true,
+    "mw": 36
    }
   },
   {
    "type": "text",
-   "x": 283,
-   "y": 57,
+   "x": 279,
+   "y": 48,
    "text": "aus",
    "fontSize": 11,
    "fontFamily": "Arial",
@@ -871,15 +903,16 @@
     "kind": "sw",
     "role": "pos",
     "pos": 1,
-    "dyn": true
+    "dyn": true,
+    "mw": 40
    }
   },
   {
    "type": "arrow",
    "x1": 276,
-   "y1": 81,
+   "y1": 77,
    "x2": 276,
-   "y2": 133,
+   "y2": 139,
    "color": "#00f900",
    "strokeWidth": 2,
    "arrowSides": "double",
@@ -893,8 +926,8 @@
   },
   {
    "type": "text",
-   "x": 283,
-   "y": 75,
+   "x": 279,
+   "y": 86,
    "text": "vor",
    "fontSize": 11,
    "fontFamily": "Arial",
@@ -909,13 +942,14 @@
     "kind": "ta",
     "role": "pos",
     "pos": -1,
-    "dyn": true
+    "dyn": true,
+    "mw": 40
    }
   },
   {
    "type": "text",
    "x": 316,
-   "y": 101,
+   "y": 102,
    "text": "Lift",
    "fontSize": 11,
    "fontFamily": "Arial",
@@ -929,13 +963,14 @@
     "ctl": "Lift",
     "kind": "ta",
     "role": "label",
-    "dyn": true
+    "dyn": true,
+    "mw": 36
    }
   },
   {
    "type": "text",
-   "x": 283,
-   "y": 127,
+   "x": 279,
+   "y": 118,
    "text": "zurück",
    "fontSize": 11,
    "fontFamily": "Arial",
@@ -950,7 +985,8 @@
     "kind": "ta",
     "role": "pos",
     "pos": 1,
-    "dyn": true
+    "dyn": true,
+    "mw": 40
    }
   },
   {
