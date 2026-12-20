@@ -764,6 +764,7 @@
     let mi = +(L.mi||0) + ((L.role==='track' && (L.kind||'sw')!=='prop') ? liveDotR(el) : 0);
     // Schieber (proportional) läuft nur zwischen den Pfeilspitzen; die Spitzen bleiben immer stehen
     if(L.role==='track' && L.kind==='prop' && el.type==='arrow') mi += arrowHeadSize(el) + (el.strokeWidth||1) - 1;
+    else if(L.role==='track' && L.kind==='prop') mi += (el.strokeWidth||1); // Linie ohne Spitzen: Schieber bleibt auf der Linie
     if(el.type==='arrow' && el.curved){
       const sw = el.sweepAngle||90, d = Math.min(Math.abs(sw)/2, mi/Math.max(el.r||1,1)*180/Math.PI)*Math.sign(sw);
       const a = ((el.startAngle||0) + d + frac*(sw-2*d))*Math.PI/180;

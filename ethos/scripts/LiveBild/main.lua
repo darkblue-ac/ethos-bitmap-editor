@@ -19,7 +19,7 @@
 -- Werte: die Kennung der Datendatei und der Vorlagenname.
 -- ============================================================
 
-local VERSION = "0.6.4"
+local VERSION = "0.6.5"
 local BASE      = "/scripts/LiveBild/"
 local TPL_DIR   = BASE .. "vorlagen/"
 local DIM       = {70, 70, 70}     -- inaktiv / nicht belegt
@@ -535,7 +535,8 @@ local function trackPoint(el, f, kind)
     local mi = el.mi or 0
     if kind and kind ~= "prop" then mi = mi + dotR(el) end
     -- Schieber (proportional) laeuft nur zwischen den Pfeilspitzen; die Spitzen bleiben immer stehen
-    if kind == "prop" and (el.t == "arrow" or el.t == "arc") then mi = mi + headSize(el) + (el.w or 1) - 1 end
+    if kind == "prop" and (el.t == "arrow" or el.t == "arc") then mi = mi + headSize(el) + (el.w or 1) - 1
+    elseif kind == "prop" then mi = mi + (el.w or 1) end  -- Linie ohne Spitzen: Schieber bleibt auf der Linie
     if el.t == "arc" then
         local sw = el.sw or 90
         local d = math.min(math.abs(sw) / 2, math.deg(mi / math.max(el.r or 1, 1)))
@@ -548,6 +549,23 @@ local function trackPoint(el, f, kind)
     local f0 = math.min(0.5, mi / len)
     local g = f0 + f * (1 - 2 * f0)
     return el.x1 + g * (el.x2 - el.x1), el.y1 + g * (el.y2 - el.y1), math.atan(el.y2 - el.y1, el.x2 - el.x1)
+end
+
+-- Geglaettete Schieber-Masken (img/sl<w>_<k>.png, k = Winkel/5 Grad, 0..35), einmal geladen
+local sliderMasks = {}
+local function sliderMask(w, ang)
+    if not (lcd.loadMask and lcd.drawMask) then return nil end
+    w = math.max(1, math.min(3, math.floor(w + 0.5)))
+    local deg = math.deg(ang) % 180
+    local k = math.floor(deg / 5 + 0.5) % 36
+    local key = w * 100 + k
+    local mk = sliderMasks[key]
+    if mk == nil then
+        local ok, r = pcall(lcd.loadMask, BASE .. "img/sl" .. w .. "_" .. k .. ".png")
+        mk = (ok and r) or false
+        sliderMasks[key] = mk
+    end
+    return mk or nil
 end
 
 local function drawMarker(el, kind, f, col)
@@ -568,7 +586,13 @@ local function drawMarker(el, kind, f, col)
             local y1 = math.floor(math.max(ay, by, cy, dy) + 0.5)
             lcd.drawFilledRectangle(x0, y0, math.max(1, x1 - x0), math.max(1, y1 - y0))
         else
-            tri(ax, ay, bx, by, cx, cy); tri(ax, ay, cx, cy, dx, dy)
+            -- schraeg (z. B. Bogen): geglaettete Schieber-Maske im passenden Winkel, sonst Dreiecke
+            local mk = (S == 1) and sliderMask(w, ang) or nil
+            if mk then
+                lcd.drawMask(math.floor(X(x) + 0.5) - 6, math.floor(Y(y) + 0.5) - 6, mk)
+            else
+                tri(ax, ay, bx, by, cx, cy); tri(ax, ay, cx, cy, dx, dy)
+            end
         end
     else
         setColor(col)
