@@ -81,7 +81,8 @@ def make_runtime(st, srcvals, fm, mname):
         elif fl == 2: x -= w
         c.d.text((x, y), t, font=f, fill=c.col); c.texts.append((t, c.col))
     lcd.drawText = dtext
-    # Bilder: Bitmap in Farbe, Maske = Deckung (Alpha), wird in lcd.color eingefaerbt
+    # Bilder: Bitmap in Farbe. Maske wie auf der echten Funke: dunkle Stellen werden in lcd.color
+    # eingefaerbt (Deckung = 255 - Helligkeit, Alpha wird ignoriert; durchsichtig gespeichertes Schwarz deckt also)
     def loadBitmap(p):
         real = ROOT + p
         if not os.path.exists(real): return None
@@ -91,7 +92,7 @@ def make_runtime(st, srcvals, fm, mname):
     def loadMask(p):
         real = ROOT + p
         if not os.path.exists(real): return None
-        return Image.open(real).convert('RGBA').split()[3]
+        im = Image.open(real).convert('RGBA'); return Image.eval(Image.merge('RGB', im.split()[:3]).convert('L'), lambda v: 255 - v)
     def drawMask(x, y, m):
         col = Image.new('RGB', m.size, C().col); C().img.paste(col, (int(x), int(y)), m)
         state['masks'] = state.get('masks', 0) + 1
@@ -118,7 +119,9 @@ def make_runtime(st, srcvals, fm, mname):
         real = ROOT + p
         return lua.table_from(sorted(os.listdir(real)) if os.path.isdir(real) else [])
     sysT.listFiles = listFiles
-    def getSource(t): return make_src(t['category'], t['member'], t['options'] or 0)
+    def getSource(t):
+        if isinstance(t, str): return make_src('NAME', t, 0)   # Ethos: Quelle per Name, z. B. "SA"
+        return make_src(t['category'], t['member'], t['options'] or 0)
     sysT.getSource = getSource
     def reg(d): state['widget_def'] = d
     sysT.registerWidget = reg
@@ -270,14 +273,29 @@ def main():
     S['canvas'] = Canvas(100, 228); wd.paint(w); T = dict(S['canvas'].texts)
     check(T.get('Kriech') == (255, 255, 255), 'FM0 zeigt Modelltext')
 
-    # Umkehren + ohne Funktion
-    bools = [r for r in S['form'] if isinstance(r, dict) and r['kind'] == 'addBooleanField']
-    bools[0]['args'][1](True)   # Licht umkehren
-    bools[5]['args'][1](True)   # Getriebe ohne Funktion
+    # Ohne Funktion ergibt sich, wenn alle Texte eines Gebers leer sind
+    S['form'].clear(); wd.configure(w)
+    find(S['form'], 'addChoiceField', 'Texte für')['args'][2](-1)
+    S['form'].clear(); wd.configure(w)
+    txts = [r for r in S['form'] if isinstance(r, dict) and r['kind'] == 'addTextField']
+    check(not [r for r in S['form'] if isinstance(r, dict) and r['kind'] == 'addBooleanField'], 'keine Haken Umkehren/Ohne Funktion mehr')
+    print('   Textfelder:', [t['label'] for t in txts])
+    for k in (4, 5, 6): txts[k]['args'][1]('')   # Getriebe: alle Texte leer
+    wd.wakeup(w)
+    S['canvas'] = Canvas(100, 228); wd.paint(w); T = dict(S['canvas'].texts)
+    S['canvas'].img.save(OUT + '/02_panel_off.png')
+    check('Kriech' not in T and '2. Gang' not in T and '1. Gang' not in T, 'Texte leer = ohne Funktion (keine Texte)')
+    fm.update({'idx': 0, 'name': 'Normal'}); wd.wakeup(w)
+    S['canvas'] = Canvas(100, 228); wd.paint(w); T = dict(S['canvas'].texts)
+
+    # Schalter fest in der Vorlage (src = Name), ohne Auswahl in den Einstellungen
+    lua.execute('local w = ...; w.tpl.ctl[1].src = "SA"; w.src["Licht"] = nil; w.tsrc = nil', w)
+    srcvals['NAME:SA'] = 1024; wd.wakeup(w)
+    S['canvas'] = Canvas(100, 228); wd.paint(w); T0 = dict(S['canvas'].texts)
+    check(T0.get('aus') == (255, 255, 255) and T0.get('an') == (70, 70, 70), 'Schalter aus der Vorlage (SA) wirkt ohne Einstellung')
+    lua.execute('local w = ...; w.tpl.ctl[1].src = nil; w.tsrc = nil', w)
+    lua.execute('local w, s = ...; w.src["Licht"] = s', w, lua.globals()._mksrc('SW', 0, 0))
     wd.wakeup(w); S['canvas'] = Canvas(100, 228); wd.paint(w); T = dict(S['canvas'].texts)
-    S['canvas'].img.save(OUT + '/02_panel_inv_off.png')
-    check(T.get('aus') == (255, 255, 255), 'Umkehren: jetzt "aus" aktiv')
-    check('Kriech' not in T and '2. Gang' not in T, 'Ohne Funktion: keine Texte')
 
     # --- Speichern + Neustart
     st.begin_write(); wd.write(w); st.reboot()

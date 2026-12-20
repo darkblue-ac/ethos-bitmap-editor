@@ -19,7 +19,7 @@
 -- Werte: die Kennung der Datendatei und der Vorlagenname.
 -- ============================================================
 
-local VERSION   = "1.1.0"
+local VERSION = "1.2.0"
 local BASE      = "/scripts/LiveBild/"
 local TPL_DIR   = BASE .. "vorlagen/"
 local DIM       = {70, 70, 70}     -- inaktiv / nicht belegt
@@ -33,7 +33,7 @@ local BLACK     = {0, 0, 0}
 local LANG = {
     de = {
         name = "LiveBild", template = "Vorlage", noTpl = "Vorlage wählen", format = "Format", fits = "passt",
-        source = "Schalter / Geber", invert = "Richtung umkehren", unused = "Ohne Funktion (grau)",
+        source = "Schalter / Geber", fromTpl = "Vorlage",
         textsFor = "Texte für", allFm = "Alle Flugphasen", otherTexts = "Weitere Texte",
         label = "Beschriftung", posUp = "oben/links", posMid = "Mitte", posDown = "unten/rechts",
         default = "Standard", info = "Info", version = "Version", dataFile = "Datendatei",
@@ -42,7 +42,7 @@ local LANG = {
     },
     en = {
         name = "LiveBild", template = "Template", noTpl = "Choose template", format = "Format", fits = "fits",
-        source = "Switch / source", invert = "Reverse direction", unused = "No function (grey)",
+        source = "Switch / source", fromTpl = "template",
         textsFor = "Texts for", allFm = "All flight modes", otherTexts = "Other texts",
         label = "Label", posUp = "up/left", posMid = "middle", posDown = "down/right",
         default = "default", info = "Info", version = "Version", dataFile = "Data file",
@@ -181,6 +181,17 @@ local function loadTemplate(widget)
         local t = loadTable(TPL_DIR .. widget.tplName .. ".lua")
         if t and type(t.el) == "table" and type(t.ctl) == "table" then widget.tpl = t end
     end
+    widget.tsrc = nil
+    widget.ctlTexts = {}
+    if widget.tpl then
+        for _, el in ipairs(widget.tpl.el) do
+            if el.ctl and el.key then
+                local l = widget.ctlTexts[el.ctl] or {}
+                l[#l + 1] = el
+                widget.ctlTexts[el.ctl] = l
+            end
+        end
+    end
     widget.fonts = nil
     widget.fgKey = nil
     widget.bmp = nil
@@ -252,20 +263,54 @@ local function fracOf(kind, v)
     return (posOf(v) + 1) / 2
 end
 
+local function textOf(widget, el)
+    if el.key then
+        local fmT = widget.data.fm[widget.fm]
+        if fmT and fmT[el.key] and fmT[el.key] ~= "" then return fmT[el.key] end
+        local t = widget.data.txt[el.key]
+        if t ~= nil then return t end
+    end
+    return el.s or ""
+end
+
+-- Geber eines Eintrags: im Modell gewaehlt, sonst der in der Vorlage eingetragene Schalter (c.src, z. B. "SA")
+local function srcOf(widget, c)
+    local s = widget.src[c.name]
+    if s ~= nil then return s end
+    if type(c.src) ~= "string" or c.src == "" then return nil end
+    widget.tsrc = widget.tsrc or {}
+    local t = widget.tsrc[c.name]
+    if t == nil then
+        local ok, r = pcall(system.getSource, c.src)
+        t = (ok and r) or false
+        widget.tsrc[c.name] = t
+    end
+    return t or nil
+end
+
+-- "Ohne Funktion" ergibt sich von selbst: kein Geber oder alle Texte des Gebers leer
+local function noTexts(widget, i)
+    local list = widget.ctlTexts and widget.ctlTexts[i]
+    if not list or #list == 0 then return false end
+    for _, el in ipairs(list) do
+        if textOf(widget, el) ~= "" then return false end
+    end
+    return true
+end
+
 -- Liefert pro Geber-Index {v, off, nosrc}
 local function readStates(widget)
     local tpl = widget.tpl
     local st = {}
     for i, c in ipairs(tpl.ctl) do
-        local src = widget.src[c.name]
+        local src = srcOf(widget, c)
         local v, nosrc = 0, true
         if src ~= nil then
             local ok, val = pcall(function() return src:value() end)
             if ok and type(val) == "number" then v = val; nosrc = false end
         end
-        if widget.data.inv[c.name] then v = -v end
         if c.kind == "prop" then v = math.floor(v / 32 + 0.5) * 32 else v = posOf(v) * 1024 end
-        st[i] = { v = v, off = (widget.data.off[c.name] == true) or nosrc, nosrc = nosrc }
+        st[i] = { v = v, off = nosrc or noTexts(widget, i), nosrc = nosrc }
     end
     return st
 end
@@ -287,15 +332,6 @@ local function currentFm(widget)
 end
 
 -- Text eines Elements: Flugphasen-Text > Modelltext > Vorlagentext
-local function textOf(widget, el)
-    if el.key then
-        local fmT = widget.data.fm[widget.fm]
-        if fmT and fmT[el.key] and fmT[el.key] ~= "" then return fmT[el.key] end
-        local t = widget.data.txt[el.key]
-        if t ~= nil then return t end
-    end
-    return el.s or ""
-end
 
 -- ------------------------------------------------------------
 -- Zeichnen
@@ -854,19 +890,11 @@ local function configure(widget)
         local ok, panel = pcall(form.addExpansionPanel, c.name)
         if ok and panel then
             pcall(function() panel:open(false) end)
-            local l1 = panel:addLine(tr("source"))
-            form.addSourceField(l1, nil, function() return widget.src[c.name] end, function(v)
+            local lbl = tr("source")
+            if type(c.src) == "string" and c.src ~= "" then lbl = lbl .. " (" .. tr("fromTpl") .. ": " .. c.src .. ")" end
+            local l1 = panel:addLine(lbl)
+            form.addSourceField(l1, nil, function() return srcOf(widget, c) end, function(v)
                 widget.src[c.name] = v
-                changed(widget)
-            end)
-            local l2 = panel:addLine(tr("invert"))
-            form.addBooleanField(l2, nil, function() return widget.data.inv[c.name] == true end, function(v)
-                widget.data.inv[c.name] = v or nil
-                changed(widget)
-            end)
-            local l3 = panel:addLine(tr("unused"))
-            form.addBooleanField(l3, nil, function() return widget.data.off[c.name] == true end, function(v)
-                widget.data.off[c.name] = v or nil
                 changed(widget)
             end)
             for _, el in ipairs(tpl.el) do

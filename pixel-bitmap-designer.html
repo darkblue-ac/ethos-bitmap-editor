@@ -727,7 +727,7 @@
       role:'Rolle', role_sym:'Symbol (wird grau, wenn nicht belegt)', role_track:'Weg mit Marker (Punkt/Schieber)', role_press:'Drück-Anzeige (leuchtet beim Drücken)',
       role_label:'Beschriftung', role_needle:'Zeiger (dreht um Punkt 1)', mcolor:'Farbe des Markers', acolor:'Farbe, wenn aktiv', si:'Schriftgröße, wenn nicht aktiv (leer = gleich)', fg:'Schriftgruppe (gleicher Name = gleich große Schrift auf der Funke)', only:'Nur zeigen, wenn diese Stellung aktiv ist', mi:'Marker-Weg kürzen (px je Ende, 0 = Punkt deckt Spitze)', role_pos_m1:'Stellung oben / links (−)', role_pos_0:'Stellung Mitte', role_pos_p1:'Stellung unten / rechts (+)',
       dyn:'Text auf der Funke pro Modell änderbar', mw:'Max. Breite auf der Funke (px, leer = wie jetzt)', preview:'Live-Vorschau anzeigen', off:'nicht belegt',
-      export_btn:'Live-Vorlage für die Funke exportieren (ZIP)', blk_btn:'Schalter-Block einfügen …', blk_h:'Schalter-Block nach den Regeln', blk_note:'Der Editor setzt Überschrift, Linie, Punkt, Abstände und Farben selbst (Regeln wie XE-Top v2). Der Block ist gruppiert und lässt sich als Ganzes verschieben.', blk_ctl:'Geber (Name)', blk_kind:'Art', blk_k_sw2:'Schalter 2 Stellungen', blk_k_sw3:'Schalter 3 Stellungen', blk_k_ta3:'Taster 3-Stufen (oben / unten)', blk_side:'Linie', blk_side_r:'rechts vom Text (linke Bildhälfte)', blk_side_l:'links vom Text (rechte Bildhälfte)', blk_head:'Überschrift (leer = keine)', blk_t1:'Text oben', blk_t2:'Text Mitte', blk_t3:'Text unten', blk_w:'Breite', blk_fs:'Schriftgröße', blk_ok:'Einfügen', blk_cancel:'Abbrechen', export_note:'Den Inhalt des ZIP direkt auf die SD-Karte entpacken (landet in /scripts/LiveBild/vorlagen/). Grafik kommt als geglättetes Bild, änderbare Texte und Marker zeichnet die Funke live.',
+      export_btn:'Live-Vorlage für die Funke exportieren (ZIP)', blk_btn:'Schalter-Block einfügen …', src:'Schalter an der Funke', src_ph:'z. B. SA', blk_src:'Schalter an der Funke (z. B. SA, leer = an der Funke wählen)', blk_h:'Schalter-Block nach den Regeln', blk_note:'Der Editor setzt Überschrift, Linie, Punkt, Abstände und Farben selbst (Regeln wie XE-Top v2). Der Block ist gruppiert und lässt sich als Ganzes verschieben.', blk_ctl:'Geber (Name)', blk_kind:'Art', blk_k_sw2:'Schalter 2 Stellungen', blk_k_sw3:'Schalter 3 Stellungen', blk_k_ta3:'Taster 3-Stufen (oben / unten)', blk_side:'Linie', blk_side_r:'rechts vom Text (linke Bildhälfte)', blk_side_l:'links vom Text (rechte Bildhälfte)', blk_head:'Überschrift (leer = keine)', blk_t1:'Text oben', blk_t2:'Text Mitte', blk_t3:'Text unten', blk_w:'Breite', blk_fs:'Schriftgröße', blk_ok:'Einfügen', blk_cancel:'Abbrechen', export_note:'Den Inhalt des ZIP direkt auf die SD-Karte entpacken (landet in /scripts/LiveBild/vorlagen/). Grafik kommt als geglättetes Bild, änderbare Texte und Marker zeichnet die Funke live.',
       none:'Noch keine Geber. Wähle ein Element und stelle rechts unter „Live“ einen Geber ein.', assign_all:'Geber für alle gewählten setzen',
       export_name:'Name der Live-Vorlage (ohne Endung, max. 20 Zeichen):', export_warn:'Hinweis: {n} Element(e) sind gedreht. Das Widget zeichnet Text nicht gedreht.',
       pos_m1:'−', pos_0:'●', pos_p1:'+'
@@ -738,7 +738,7 @@
       role:'Role', role_sym:'Symbol (turns grey when unused)', role_track:'Track with marker (dot/slider)', role_press:'Press indicator (lights when pressed)',
       role_label:'Label', role_needle:'Needle (turns around point 1)', mcolor:'Marker color', acolor:'Color when active', si:'Font size when inactive (empty = same)', fg:'Font group (same name = same font size on the radio)', only:'Show only while this position is active', mi:'Shorten marker travel (px per end, 0 = dot covers tip)', role_pos_m1:'Position top / left (−)', role_pos_0:'Position middle', role_pos_p1:'Position bottom / right (+)',
       dyn:'Text can be changed per model on the radio', mw:'Max. width on the radio (px, empty = as now)', preview:'Show live preview', off:'unused',
-      export_btn:'Export live template for the radio (ZIP)', blk_btn:'Insert switch block …', blk_h:'Switch block by the rules', blk_note:'The editor sets heading, line, dot, spacing and colors itself (rules as XE-Top v2). The block is grouped and moves as a whole.', blk_ctl:'Control (name)', blk_kind:'Type', blk_k_sw2:'Switch 2 positions', blk_k_sw3:'Switch 3 positions', blk_k_ta3:'3-way button (up / down)', blk_side:'Line', blk_side_r:'right of text (left half)', blk_side_l:'left of text (right half)', blk_head:'Heading (empty = none)', blk_t1:'Text top', blk_t2:'Text middle', blk_t3:'Text bottom', blk_w:'Width', blk_fs:'Font size', blk_ok:'Insert', blk_cancel:'Cancel', export_note:'Unzip onto the SD card root (goes to /scripts/LiveBild/vorlagen/). Graphics come as smoothed images; editable texts and markers are drawn live by the radio.',
+      export_btn:'Export live template for the radio (ZIP)', blk_btn:'Insert switch block …', src:'Switch on the radio', src_ph:'e.g. SA', blk_src:'Switch on the radio (e.g. SA, empty = choose on the radio)', blk_h:'Switch block by the rules', blk_note:'The editor sets heading, line, dot, spacing and colors itself (rules as XE-Top v2). The block is grouped and moves as a whole.', blk_ctl:'Control (name)', blk_kind:'Type', blk_k_sw2:'Switch 2 positions', blk_k_sw3:'Switch 3 positions', blk_k_ta3:'3-way button (up / down)', blk_side:'Line', blk_side_r:'right of text (left half)', blk_side_l:'left of text (right half)', blk_head:'Heading (empty = none)', blk_t1:'Text top', blk_t2:'Text middle', blk_t3:'Text bottom', blk_w:'Width', blk_fs:'Font size', blk_ok:'Insert', blk_cancel:'Cancel', export_note:'Unzip onto the SD card root (goes to /scripts/LiveBild/vorlagen/). Graphics come as smoothed images; editable texts and markers are drawn live by the radio.',
       none:'No controls yet. Select an element and choose a control under "Live" on the right.', assign_all:'Set control for all selected',
       export_name:'Name of the live template (no extension, max 20 characters):', export_warn:'Note: {n} element(s) are rotated. The widget does not draw rotated text.',
       pos_m1:'−', pos_0:'●', pos_p1:'+'
@@ -750,6 +750,7 @@
     state.elements.forEach(el=>{ if(el.live && el.live.ctl && !map.has(el.live.ctl)) map.set(el.live.ctl, el.live.kind||'sw'); });
     return [...map.entries()].map(([name, kind])=>({name, kind}));
   }
+  function liveSrcOf(ctl){ const e = state.elements.find(el=>el.live && el.live.ctl===ctl && el.live.src); return e ? e.live.src : ''; }
   function simOf(ctl, kind){
     if(!state.sim[ctl]) state.sim[ctl] = {v: kind==='sw' ? -1024 : 0, off:false};
     return state.sim[ctl];
@@ -835,6 +836,7 @@
         <div style="display:flex;justify-content:space-between;gap:6px"><b>${escapeHtml(c.name)}</b><span class="small">${lv('kind_'+c.kind).replace(/ \(.*\)/,'')}</span></div>`;
       if(c.kind==='prop') h += `<input type="range" min="-1024" max="1024" step="8" value="${s.v}" data-simv="${i}">`;
       else h += `<div class="row3" style="margin-top:4px">${[-1024,0,1024].map(v=>`<button data-simb="${i}" data-v="${v}" class="${livePosOf(s.v)===livePosOf(v)?'active':''}">${lv(v<0?'pos_m1':v>0?'pos_p1':'pos_0')}</button>`).join('')}</div>`;
+      h += `<div style="display:flex;gap:6px;align-items:center;margin-top:4px"><span class="small" style="white-space:nowrap">${lv('src')}</span><input type="text" data-simsrc="${i}" maxlength="12" value="${escapeHtml(liveSrcOf(c.name))}" placeholder="${lv('src_ph')}" style="flex:1"></div>`;
       h += `<div class="checkboxrow"><input type="checkbox" data-simoff="${i}" ${s.off?'checked':''}><label style="margin:0">${lv('off')}</label></div></div>`;
     });
     h += `<button id="liveBlock" style="width:100%;margin-top:10px">${lv('blk_btn')}</button>`;
@@ -843,6 +845,7 @@
     box.querySelector('#livePrev').addEventListener('change', e=>{ state.livePreview = e.target.checked; render(); });
     box.querySelectorAll('[data-simv]').forEach(inp=>inp.addEventListener('input', ()=>{ simOf(ctls[+inp.dataset.simv].name).v = +inp.value; render(); }));
     box.querySelectorAll('[data-simb]').forEach(b=>b.addEventListener('click', ()=>{ simOf(ctls[+b.dataset.simb].name).v = +b.dataset.v; render(); renderLiveSection(); }));
+    box.querySelectorAll('[data-simsrc]').forEach(inp=>inp.addEventListener('change', ()=>{ const n = ctls[+inp.dataset.simsrc].name, v = inp.value.trim(); state.elements.forEach(el=>{ if(el.live && el.live.ctl===n){ if(v) el.live.src = v; else delete el.live.src; } }); histCommit(); }));
     box.querySelectorAll('[data-simoff]').forEach(cb=>cb.addEventListener('change', ()=>{ simOf(ctls[+cb.dataset.simoff].name).off = cb.checked; render(); }));
     box.querySelector('#liveExport').addEventListener('click', exportLiveTemplate);
     box.querySelector('#liveBlock').addEventListener('click', liveBlockDialog);
@@ -884,7 +887,7 @@
       <div>${f('bCtl', lv('blk_ctl'), 'Schalter '+n)}
       <label>${lv('blk_kind')}</label><select id="bKind"><option value="sw2">${lv('blk_k_sw2')}</option><option value="sw3">${lv('blk_k_sw3')}</option><option value="ta3">${lv('blk_k_ta3')}</option></select>
       <label>${lv('blk_side')}</label><select id="bSide"><option value="r">${lv('blk_side_r')}</option><option value="l">${lv('blk_side_l')}</option></select>
-      ${f('bHead', lv('blk_head'), 'Text')}</div>
+      ${f('bHead', lv('blk_head'), 'Text')}${f('bSrc', lv('blk_src'), '')}</div>
       <div>${f('bT1', lv('blk_t1'), 'an')}<span id="bT2w">${f('bT2', lv('blk_t2'), 'Mitte')}</span>${f('bT3', lv('blk_t3'), 'aus')}
       <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:4px">${f('bX','X',0,'number')}${f('bY','Y',0,'number')}${f('bW',lv('blk_w'),52,'number')}${f('bFs',lv('blk_fs'),LIVE_RULES.size,'number')}</div></div></div>
       <div style="display:flex;gap:6px;justify-content:flex-end;margin-top:10px"><button data-a="cancel">${lv('blk_cancel')}</button><button data-a="ok" class="active">${lv('blk_ok')}</button></div>`);
@@ -896,6 +899,7 @@
       if(a==='cancel'){ closeModal(); return; }
       const v = id=>m.querySelector('#'+id).value;
       const els = liveBlockElements({ctl:v('bCtl').trim()||('Schalter '+n), kind:v('bKind'), side:v('bSide'), head:v('bHead'), t1:v('bT1'), t2:v('bT2'), t3:v('bT3'), x:v('bX'), y:v('bY'), w:v('bW'), fs:v('bFs')});
+      const src = v('bSrc').trim(); if(src) els.forEach(el=>{ el.live.src = src; });
       const gid = state.nextGroupId++;
       els.forEach(el=>{ el.id = newId(); el.groupId = gid; });
       state.elements.push(...els);
@@ -996,7 +1000,8 @@
   function liveDocToLua(doc, name, assets, hasImg){
     const els = doc.elements||[];
     const ctlNames = [], ctls = [];
-    els.forEach(el=>{ if(el.live && el.live.ctl && !ctlNames.includes(el.live.ctl)){ ctlNames.push(el.live.ctl); ctls.push({name:el.live.ctl, kind:el.live.kind||'sw'}); } });
+    els.forEach(el=>{ if(el.live && el.live.ctl && !ctlNames.includes(el.live.ctl)){ ctlNames.push(el.live.ctl); ctls.push({name:el.live.ctl, kind:el.live.kind||'sw', src:''}); } });
+    els.forEach(el=>{ if(el.live && el.live.ctl && el.live.src){ const c = ctls[ctlNames.indexOf(el.live.ctl)]; if(c && !c.src) c.src = el.live.src; } });
     const lines = [];
     els.forEach(el=>{
       const p = [];
@@ -1032,7 +1037,7 @@
       if(A) Object.keys(A).forEach(k=>p.push(`${k}={"${A[k][0]}",${A[k][1]},${A[k][2]}}`));
       lines.push('    {' + p.join(', ') + '},');
     });
-    return `-- LiveBild-Vorlage "${name}" (Ethos Bitmap Editor)\n-- Kopieren nach /scripts/LiveBild/vorlagen/${name}.lua\nreturn {\n  v=1, name=${luaStr(name)}, w=${doc.width}, h=${doc.height}, bg=${luaRgb(doc.bg||'#000000')},${hasImg?' img="bg.png",':''}\n  ctl={\n${ctls.map(c=>`    {name=${luaStr(c.name)}, kind="${c.kind}"},`).join('\n')}\n  },\n  el={\n${lines.join('\n')}\n  },\n}\n`;
+    return `-- LiveBild-Vorlage "${name}" (Ethos Bitmap Editor)\n-- Kopieren nach /scripts/LiveBild/vorlagen/${name}.lua\nreturn {\n  v=1, name=${luaStr(name)}, w=${doc.width}, h=${doc.height}, bg=${luaRgb(doc.bg||'#000000')},${hasImg?' img="bg.png",':''}\n  ctl={\n${ctls.map(c=>`    {name=${luaStr(c.name)}, kind="${c.kind}"${c.src?`, src=${luaStr(c.src)}`:''}},`).join('\n')}\n  },\n  el={\n${lines.join('\n')}\n  },\n}\n`;
   }
   function docHasLive(doc){ return (doc.elements||[]).some(el=>el.live && el.live.ctl); }
   function liveFileName(name){ return String(name||'').trim().replace(/[^A-Za-z0-9_-]/g,'_').slice(0,20); }
@@ -1055,7 +1060,10 @@
     const w = x1-x0+1, h = y1-y0+1;
     const out = document.createElement('canvas'); out.width = w; out.height = h;
     const oc = out.getContext('2d'); const img = c.getImageData(x0, y0, w, h);
-    for(let i=0;i<img.data.length;i+=4){ const a = img.data[i+3] < 8 ? 0 : img.data[i+3]; img.data[i]=img.data[i+1]=img.data[i+2]=a; img.data[i+3]=a; }
+    // Ethos färbt eine Maske dort, wo sie DUNKEL ist (auf der Funke getestet, 2026-12-20: weiße Form auf
+    // durchsichtigem Grund kam als farbiges Rechteck mit schwarzer Form). Deshalb: Form schwarz, Rest weiß.
+    // Alpha wird zusätzlich gleich gesetzt (Form durchsichtig), so passt es auch, falls Ethos den Alphakanal umgekehrt liest.
+    for(let i=0;i<img.data.length;i+=4){ const a = img.data[i+3] < 8 ? 0 : img.data[i+3]; const v = 255 - a; img.data[i]=img.data[i+1]=img.data[i+2]=v; img.data[i+3]=v; }
     oc.putImageData(img, 0, 0);
     return {x:x0, y:y0, blob: livePng(out)};
   }
