@@ -19,7 +19,7 @@
 -- Werte: die Kennung der Datendatei und der Vorlagenname.
 -- ============================================================
 
-local VERSION = "0.6.8"
+local VERSION = "0.7.0"
 local BASE      = "/scripts/LiveBild/"
 local TPL_DIR   = BASE .. "vorlagen/"
 local DIM       = {70, 70, 70}     -- inaktiv / nicht belegt
@@ -398,6 +398,7 @@ local function headSize(el) return el.hs or (6 + (el.w or 1) * 3) end
 local function drawArrow(el, noStart, noEnd)
     local w = el.w or 1
     local size = headSize(el)
+    if (el.heads or 1) == 0 then thickLine(el.x1, el.y1, el.x2, el.y2, w) return end
     local ang = math.atan(el.y2 - el.y1, el.x2 - el.x1)
     local sx, sy, ex, ey = el.x1, el.y1, el.x2, el.y2
     -- ohne Spitze endet die Linie trotzdem am Fuss der Spitze (kein Strich vor dem Schieber)
@@ -421,8 +422,10 @@ local function drawArc(el, noStart, noEnd)
     local headAng = math.min(math.abs(size / r), math.abs(sweep) * 0.45)
     local function pt(a) return el.cx + r * math.cos(a), el.cy + r * math.sin(a) end
     local s0, s1 = a0, a1 - dir * headAng
-    if (el.heads or 1) == 2 then s0 = a0 + dir * headAng end
-    if not noEnd then
+    local heads = el.heads or 1
+    if heads == 0 then s1 = a1 end
+    if heads == 2 then s0 = a0 + dir * headAng end
+    if heads > 0 and not noEnd then
         local tx, ty = pt(a1)
         local fx, fy = pt(a1 - dir * 0.06)
         arrowHead(tx, ty, math.atan(ty - fy, tx - fx), size)
@@ -542,7 +545,7 @@ local function trackPoint(el, f, kind)
     -- Schieber (proportional) laeuft nur zwischen den Pfeilspitzen; die Spitzen bleiben immer stehen
     -- Schieber (proportional): an Pfeilen faehrt er, bis seine hintere Kante am Fuss (breite Seite) der Spitze liegt;
     -- an Linien ohne Spitzen bleibt er ganz auf der Linie
-    if kind == "prop" and (el.t == "arrow" or el.t == "arc") then mi = mi + math.max(el.w or 1, headSize(el) - (el.w or 1))
+    if kind == "prop" and (el.t == "arrow" or el.t == "arc") and (el.heads or 1) > 0 then mi = mi + math.max(el.w or 1, headSize(el) - (el.w or 1))
     elseif kind == "prop" then mi = mi + (el.w or 1) end
     if el.t == "arc" then
         local sw = el.sw or 90
@@ -584,6 +587,7 @@ end
 -- Welche Spitze verdeckt der Schieber (proportional)? Sobald sein Rand den Fuss der Spitze erreicht.
 local function headCut(el, f)
     if el.t ~= "arrow" and el.t ~= "arc" then return false, false end
+    if (el.heads or 1) == 0 then return false, false end
     local len = trackLen(el)
     if len < 1 then return false, false end
     local w = el.w or 1
