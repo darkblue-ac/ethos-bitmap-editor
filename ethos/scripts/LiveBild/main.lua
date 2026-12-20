@@ -632,7 +632,7 @@ local function paintTemplate(widget, ww, wh)
                     if kind == "prop" then active = (p == 0) or (p < 0 and v < 0) or (p > 0 and v >= 0)
                     else active = (p == posOf(v)) end
                     if active or not el.only then
-                        text(widget, el, active and (kind == "prop" and col or ACTIVE) or DIM, not active)
+                        text(widget, el, active and (kind == "prop" and col or el.ac or ACTIVE) or DIM, not active)
                     end
                 end
             elseif role == "press" then
