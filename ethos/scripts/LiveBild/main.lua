@@ -19,7 +19,7 @@
 -- Werte: die Kennung der Datendatei und der Vorlagenname.
 -- ============================================================
 
-local VERSION = "0.7.1"
+local VERSION = "0.8.0"
 local BASE      = "/scripts/LiveBild/"
 local TPL_DIR   = BASE .. "vorlagen/"
 local DIM       = {70, 70, 70}     -- inaktiv / nicht belegt
@@ -39,6 +39,9 @@ local LANG = {
         default = "Standard", info = "Info", version = "Version", dataFile = "Datendatei",
         hintCfg = "Widget lange drücken > Konfigurieren", noFiles = "keine Vorlagen in",
         fmHint = "Flugphasen erscheinen hier, sobald sie einmal aktiv waren.",
+        variant = "Variante", addVar = "+ Variante", varName = "Name", allPh = "Alle Flugphasen",
+        actBy = "Aktiviert durch", order = "Reihenfolge", del = "Variante löschen", delQ = "Variante wirklich löschen?",
+        varHint = "Oberste aktive Variante gilt. Leere Felder = Standard.",
     },
     en = {
         name = "LiveBild", template = "Template", noTpl = "Choose template", format = "Format", fits = "fits",
@@ -48,6 +51,9 @@ local LANG = {
         default = "default", info = "Info", version = "Version", dataFile = "Data file",
         hintCfg = "Long press widget > Configure", noFiles = "no templates in",
         fmHint = "Flight modes appear here once they have been active.",
+        variant = "Variant", addVar = "+ Variant", varName = "Name", allPh = "All flight modes",
+        actBy = "Activated by", order = "Order", del = "Delete variant", delQ = "Really delete variant?",
+        varHint = "Topmost active variant wins. Empty fields = default.",
     },
 }
 local function tr(k)
@@ -227,12 +233,24 @@ local function getMask(widget, f)
 end
 
 local function loadData(widget)
-    widget.data = { txt = {}, fm = {}, inv = {}, off = {}, src = {} }
+    widget.data = { txt = {}, fm = {}, inv = {}, off = {}, src = {}, var = {} }
     widget.src = {}
+    widget.swCache = setmetatable({}, { __mode = "k" })
     if not widget.id then return end
     local d = loadTable(dataPath(widget))
     if d then
         d.txt = d.txt or {}; d.fm = d.fm or {}; d.inv = d.inv or {}; d.off = d.off or {}
+        d.var = d.var or {}
+        -- alte Flugphasen-Texte (bis 0.7.1) werden zu Varianten mit Bedingung "Flugphase"
+        local idxs = {}
+        for idx in pairs(d.fm) do idxs[#idxs + 1] = idx end
+        table.sort(idxs)
+        for _, idx in ipairs(idxs) do
+            if type(d.fm[idx]) == "table" and next(d.fm[idx]) then
+                d.var[#d.var + 1] = { n = "FM" .. idx, all = false, ph = { [idx] = true }, t = d.fm[idx] }
+            end
+        end
+        d.fm = {}
         widget.data = d
         for name, st in pairs(d.src or {}) do widget.src[name] = tableToSource(st) end
         -- Modell kopiert? Dann eigene Datei anlegen, damit Aenderungen
@@ -267,8 +285,9 @@ end
 
 local function textOf(widget, el)
     if el.key then
-        local fmT = widget.data.fm[widget.fm]
-        if fmT and fmT[el.key] and fmT[el.key] ~= "" then return fmT[el.key] end
+        local v = widget.av and widget.data.var and widget.data.var[widget.av]
+        local vt = v and v.t
+        if vt and vt[el.key] and vt[el.key] ~= "" then return vt[el.key] end
         local t = widget.data.txt[el.key]
         if t ~= nil then return t end
     end
@@ -333,7 +352,42 @@ local function currentFm(widget)
     return idx
 end
 
--- Text eines Elements: Flugphasen-Text > Modelltext > Vorlagentext
+-- Schalter einer Variante (aus der Datendatei, einmal in eine Quelle umgewandelt)
+local function varSwitch(widget, v)
+    if type(v.sw) ~= "table" then return nil end
+    widget.swCache = widget.swCache or setmetatable({}, { __mode = "k" })
+    local s = widget.swCache[v]
+    if s == nil then
+        s = tableToSource(v.sw) or false
+        widget.swCache[v] = s
+    end
+    return s or nil
+end
+
+-- Aktive Variante: die oberste, deren Flugphase passt und deren Schalter an ist.
+-- Varianten ohne einen einzigen Text zaehlen nicht (frisch angelegt = noch wirkungslos).
+local function activeVariant(widget, fm)
+    for i, v in ipairs(widget.data.var or {}) do
+        local hasText = type(v.t) == "table" and next(v.t) ~= nil
+        local phaseOk = v.all ~= false or (type(v.ph) == "table" and v.ph[fm] == true)
+        if hasText and phaseOk then
+            local swOk = true
+            if type(v.sw) == "table" then
+                local s = varSwitch(widget, v)
+                if s == nil then swOk = false
+                else
+                    local ok, val = pcall(function() return s:value() end)
+                    if ok and type(val) == "number" then swOk = val > 0
+                    elseif ok and type(val) == "boolean" then swOk = val end
+                end
+            end
+            if swOk then return i end
+        end
+    end
+    return nil
+end
+
+-- Text eines Elements: aktive Variante > Modelltext > Vorlagentext
 
 -- ------------------------------------------------------------
 -- Zeichnen
@@ -787,8 +841,8 @@ end
 -- Widget-Callbacks
 -- ------------------------------------------------------------
 local function create()
-    return { id = nil, tplName = nil, tpl = nil, data = { txt = {}, fm = {}, inv = {}, off = {}, src = {} },
-             src = {}, fm = 0, fmNames = {}, editFm = -1, states = nil, stateKey = "", configured = false }
+    return { id = nil, tplName = nil, tpl = nil, data = { txt = {}, fm = {}, inv = {}, off = {}, src = {}, var = {} },
+             src = {}, fm = 0, fmNames = {}, editVar = 0, states = nil, stateKey = "", configured = false }
 end
 
 local function paint(widget)
@@ -822,13 +876,15 @@ local function wakeup(widget)
     end
     local fm = currentFm(widget)
     local st = readStates(widget)
-    local parts = { tostring(fm) }
+    local av = activeVariant(widget, fm)
+    local parts = { tostring(fm), tostring(av) }
     for i, s in ipairs(st) do parts[#parts + 1] = s.v .. (s.off and "o" or "") end
     local key = table.concat(parts, ",")
     if key ~= widget.stateKey then
         widget.stateKey = key
         widget.states = st
         widget.fm = fm
+        widget.av = av
         lcd.invalidate()
     end
 end
@@ -948,44 +1004,98 @@ local function configure(widget)
     local tpl = widget.tpl
     if not tpl then return end
 
-    -- Texte fuer: alle Flugphasen oder eine bestimmte
-    local fmChoices = { { tr("allFm"), -1 } }
-    local seen = {}
-    for idx, n in pairs(widget.fmNames) do seen[idx] = n end
-    for idx in pairs(widget.data.fm) do if not seen[idx] then seen[idx] = "FM" .. idx end end
-    local idxs = {}
-    for idx in pairs(seen) do idxs[#idxs + 1] = idx end
-    table.sort(idxs)
-    for _, idx in ipairs(idxs) do fmChoices[#fmChoices + 1] = { seen[idx], idx } end
-    local lFm = form.addLine(tr("textsFor"))
-    form.addChoiceField(lFm, nil, fmChoices, function() return widget.editFm end, function(v)
-        widget.editFm = v
-        form.clear()
-        configure(widget)
+    -- Texte fuer: Standard oder eine Variante (wie Regeln im BmpPro)
+    widget.data.var = widget.data.var or {}
+    local vars = widget.data.var
+    if widget.editVar > #vars then widget.editVar = 0 end
+    local function rebuild() form.clear(); configure(widget) end
+    local function saveVars() changed(widget); pcall(function() model.dirty() end) end
+    local vChoices = { { tr("default"), 0 } }
+    for i, v in ipairs(vars) do vChoices[#vChoices + 1] = { i .. ". " .. ((v.n and v.n ~= "") and v.n or tr("variant")), i } end
+    local lV = form.addLine(tr("textsFor"))
+    form.addChoiceField(lV, nil, vChoices, function() return widget.editVar end, function(v)
+        widget.editVar = v
+        rebuild()
     end)
+    local lAdd = form.addLine("")
+    form.addButton(lAdd, nil, { text = tr("addVar"), press = function()
+        vars[#vars + 1] = { n = tr("variant") .. " " .. (#vars + 1), all = true, ph = {}, t = {} }
+        widget.editVar = #vars
+        saveVars()
+        rebuild()
+        return true
+    end })
+    local var = widget.editVar > 0 and vars[widget.editVar] or nil
+    if var then
+        local vi = widget.editVar
+        form.addTextField(form.addLine(tr("varName")), nil, function() return var.n or "" end, function(v)
+            var.n = v; saveVars()
+        end)
+        form.addBooleanField(form.addLine(tr("allPh")), nil, function() return var.all ~= false end, function(v)
+            var.all = v; saveVars(); rebuild()
+        end)
+        if var.all == false then
+            local seen = {}
+            for idx, n in pairs(widget.fmNames) do seen[idx] = n end
+            for idx in pairs(var.ph or {}) do if not seen[idx] then seen[idx] = "FM" .. idx end end
+            local idxs = {}
+            for idx in pairs(seen) do idxs[#idxs + 1] = idx end
+            table.sort(idxs)
+            for _, idx in ipairs(idxs) do
+                form.addBooleanField(form.addLine("   " .. seen[idx]), nil, function() return (var.ph or {})[idx] == true end, function(v)
+                    var.ph = var.ph or {}
+                    var.ph[idx] = v or nil
+                    saveVars()
+                end)
+            end
+        end
+        form.addSwitchField(form.addLine(tr("actBy")), nil, function() return varSwitch(widget, var) end, function(v)
+            var.sw = sourceToTable(v) or nil
+            if widget.swCache then widget.swCache[var] = v or false end
+            saveVars()
+        end)
+        local lO = form.addLine(tr("order"))
+        local slots = nil
+        pcall(function() slots = form.getFieldSlots(lO, { 0, 0 }) end)
+        form.addButton(lO, slots and slots[0] or nil, { text = "^", press = function()
+            if vi > 1 then vars[vi], vars[vi - 1] = vars[vi - 1], vars[vi]; widget.editVar = vi - 1; saveVars(); rebuild() end
+            return true
+        end })
+        form.addButton(lO, slots and slots[1] or nil, { text = "v", press = function()
+            if vi < #vars then vars[vi], vars[vi + 1] = vars[vi + 1], vars[vi]; widget.editVar = vi + 1; saveVars(); rebuild() end
+            return true
+        end })
+        form.addButton(form.addLine(""), nil, { text = tr("del"), press = function()
+            local function doDel()
+                table.remove(vars, vi); widget.editVar = 0; saveVars(); rebuild()
+            end
+            local ok = pcall(function()
+                form.openDialog({ title = tr("del"), message = tr("delQ"), width = 400,
+                    buttons = { { label = "OK", action = function() doDel(); return true end },
+                                { label = "Abbruch", action = function() return true end } } })
+            end)
+            if not ok then doDel() end
+            return true
+        end })
+    end
 
     local function textField(parent, el)
         local label = rowLabel(el)
-        if widget.editFm >= 0 then
+        if var then
             local base = widget.data.txt[el.key]
             if base == nil then base = el.s or "" end
             label = label .. " (" .. tr("default") .. ": " .. base .. ")"
         end
         local l = parent:addLine(label)
         form.addTextField(l, nil, function()
-            if widget.editFm >= 0 then
-                local t = widget.data.fm[widget.editFm]
-                return (t and t[el.key]) or ""
-            end
+            if var then return (var.t or {})[el.key] or "" end
             local t = widget.data.txt[el.key]
             if t == nil then t = el.s or "" end
             return t
         end, function(v)
-            if widget.editFm >= 0 then
-                local t = widget.data.fm[widget.editFm] or {}
-                if v == "" then t[el.key] = nil else t[el.key] = v end
-                if next(t) == nil then t = nil end
-                widget.data.fm[widget.editFm] = t
+            if var then
+                var.t = var.t or {}
+                if v == "" then var.t[el.key] = nil else var.t[el.key] = v end
             else
                 widget.data.txt[el.key] = v
             end
@@ -1038,6 +1148,7 @@ local function configure(widget)
         pcall(function() info:open(false) end)
         form.addStaticText(info:addLine(tr("version")), nil, VERSION)
         form.addStaticText(info:addLine(tr("dataFile")), nil, widget.id and ("m_" .. widget.id .. ".lua") or "-")
+        form.addStaticText(info:addLine(""), nil, tr("varHint"))
         form.addStaticText(info:addLine(""), nil, tr("fmHint"))
         -- Rohwerte der Geber beim Oeffnen der Einstellungen (zum Pruefen der Zuordnung)
         for _, c in ipairs(tpl.ctl) do

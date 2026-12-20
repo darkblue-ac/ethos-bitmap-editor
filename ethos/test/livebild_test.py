@@ -143,7 +143,7 @@ def make_runtime(st, srcvals, fm, mname):
             state['form'].append(rec); return lua.table()
         return fn
     form.addLine = addLine
-    for k in ['addChoiceField', 'addSourceField', 'addBooleanField', 'addTextField', 'addStaticText']:
+    for k in ['addChoiceField', 'addSourceField', 'addBooleanField', 'addTextField', 'addStaticText', 'addSwitchField', 'addButton']:
         form[k] = field(k)
     def addPanel(title):
         p = lua.table(); state['form'].append(('panel', title))
@@ -258,31 +258,61 @@ def main():
     srcvals['SW:1'] = 0; wd.wakeup(w)
     check(T.get('laut') == (255, 147, 0) and T.get('leise') == (70, 70, 70), 'Lautstaerke: laut aktiv orange')
 
-    # Flugphasen-Text: Phase 1 "Gelaende" -> 1. Gang heisst "Gel."
+    # Varianten (wie BmpPro-Regeln): Standard + Varianten mit Flugphase/Schalter
+    def cfg():
+        S['form'].clear(); wd.configure(w)
+    def press(text):
+        for r in S['form']:
+            if isinstance(r, dict) and r['kind'] == 'addButton' and r['args'][0].text == text:
+                r['args'][0].press(); return True
+        raise AssertionError('Knopf fehlt: ' + text)
+    def tfields():
+        return [r for r in S['form'] if isinstance(r, dict) and r['kind'] == 'addTextField' and r['label'] != 'Name']
+    def shown():
+        wd.wakeup(w); S['canvas'] = Canvas(100, 228); wd.paint(w); return dict(S['canvas'].texts)
     fm.update({'idx': 1, 'name': 'Gelaende'}); wd.wakeup(w)
-    S['form'].clear(); wd.configure(w)
-    fch = find(S['form'], 'addChoiceField', 'Texte für')
-    fc = fch['args'][0]; fopts = [(fc[i][1], fc[i][2]) for i in range(1, len(fc) + 1)]
-    print('   Flugphasen-Auswahl:', fopts)
-    check(('Gelaende', 1) in fopts and ('Normal', 0) in fopts, 'Flugphasen werden gesammelt')
-    fch['args'][2](1)
-    txts = [r for r in S['form'] if isinstance(r, dict) and r['kind'] == 'addTextField']
-    print('   Textfelder FM1:', [t['label'] for t in txts][:5])
-    check(txts[3]['args'][0]() == '', 'Flugphasen-Feld startet leer (= Standard)')
+    cfg(); press('+ Variante')
+    check(w.editVar == 1, 'Neue Variante wird gleich bearbeitet')
+    find(S['form'], 'addBooleanField', 'Alle Flugphasen')['args'][1](False)
+    phs = [r['label'] for r in S['form'] if isinstance(r, dict) and r['kind'] == 'addBooleanField']
+    print('   Flugphasen-Haken:', phs)
+    check('   Gelaende' in phs and '   Normal' in phs, 'Flugphasen werden gesammelt')
+    find(S['form'], 'addBooleanField', '   Gelaende')['args'][1](True)
+    txts = tfields()
+    print('   Textfelder Variante:', [t['label'] for t in txts][:5])
+    check(txts[3]['args'][0]() == '', 'Varianten-Feld startet leer (= Standard)')
     txts[3]['args'][1]('Gel.')
-    srcvals['SW:1'] = -1024; wd.wakeup(w)
-    S['canvas'] = Canvas(100, 228); wd.paint(w); T = dict(S['canvas'].texts)
-    check(T.get('Gel.') == (255, 255, 255), 'Flugphasen-Text aktiv in FM1')
+    srcvals['SW:1'] = -1024
+    T = shown()
+    check(T.get('Gel.') == (255, 255, 255), 'Variante (Flugphase) aktiv in FM1')
+    fm.update({'idx': 0, 'name': 'Normal'})
+    T = shown()
+    check(T.get('Kriech') == (255, 255, 255), 'FM0 zeigt Standardtext')
+    # zweite Variante per Schalter
+    cfg(); press('+ Variante')
+    find(S['form'], 'addSwitchField', 'Aktiviert durch')['args'][1](lua.globals()._mksrc('SW', 9, 0))
+    tfields()[3]['args'][1]('Sw.')
+    srcvals['SW:9'] = -1024
+    check(shown().get('Kriech') == (255, 255, 255), 'Schalter-Variante aus: Standard')
+    srcvals['SW:9'] = 1024
+    check(shown().get('Sw.') == (255, 255, 255), 'Schalter-Variante an: eigener Text')
+    fm.update({'idx': 1, 'name': 'Gelaende'})
+    check(shown().get('Gel.') == (255, 255, 255), 'beide aktiv: oberste Variante gewinnt')
+    cfg(); press('^')
+    check(w.editVar == 1, 'Variante nach oben verschoben')
+    check(shown().get('Sw.') == (255, 255, 255), 'nach Verschieben gewinnt die Schalter-Variante')
+    cfg(); press('Variante löschen')
+    check(shown().get('Gel.') == (255, 255, 255), 'Schalter-Variante gelöscht, FM-Variante bleibt')
+    srcvals['SW:9'] = 0
     fm.update({'idx': 0, 'name': 'Normal'}); wd.wakeup(w)
-    S['canvas'] = Canvas(100, 228); wd.paint(w); T = dict(S['canvas'].texts)
-    check(T.get('Kriech') == (255, 255, 255), 'FM0 zeigt Modelltext')
 
     # Ohne Funktion ergibt sich, wenn alle Texte eines Gebers leer sind
     S['form'].clear(); wd.configure(w)
-    find(S['form'], 'addChoiceField', 'Texte für')['args'][2](-1)
+    find(S['form'], 'addChoiceField', 'Texte für')['args'][2](0)
     S['form'].clear(); wd.configure(w)
     txts = [r for r in S['form'] if isinstance(r, dict) and r['kind'] == 'addTextField']
     check(not [r for r in S['form'] if isinstance(r, dict) and r['kind'] == 'addBooleanField'], 'keine Haken Umkehren/Ohne Funktion mehr')
+    txts = [t for t in txts if t['label'] != 'Name']
     print('   Textfelder:', [t['label'] for t in txts])
     for k in (3, 4, 5): txts[k]['args'][1]('')   # Getriebe: alle Texte leer
     wd.wakeup(w)
