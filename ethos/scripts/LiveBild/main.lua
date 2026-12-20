@@ -19,7 +19,7 @@
 -- Werte: die Kennung der Datendatei und der Vorlagenname.
 -- ============================================================
 
-local VERSION = "0.9.3"
+local VERSION = "0.9.4"
 local BASE      = "/scripts/LiveBild/"
 local TPL_DIR   = BASE .. "vorlagen/"
 local DATA_DIR  = BASE .. "modelle/"
@@ -1241,25 +1241,9 @@ local function configure(widget)
     if ok and info then
         pcall(function() info:open(false) end)
         form.addStaticText(info:addLine(tr("version")), nil, VERSION)
-        form.addStaticText(info:addLine(tr("curFm")), nil, widget.fm .. ": " .. (widget.fmNames[widget.fm] or "-"))
-        local avn = tr("default")
-        if widget.av and vars[widget.av] then avn = widget.av .. ". " .. (vars[widget.av].n or "") end
-        form.addStaticText(info:addLine(tr("curVar")), nil, avn)
         form.addStaticText(info:addLine(tr("dataFile")), nil, widget.id and dataPath(widget):sub(#BASE + 1) or "-")
         form.addStaticText(info:addLine(""), nil, tr("varHint"))
         form.addStaticText(info:addLine(""), nil, tr("fmHint"))
-        -- Rohwerte der Geber beim Oeffnen der Einstellungen (zum Pruefen der Zuordnung)
-        for _, c in ipairs(tpl.ctl) do
-            local src = srcOf(widget, c)
-            local txt = "-"
-            if src ~= nil then
-                local ok2, val = pcall(function() return src:value() end)
-                txt = ok2 and tostring(val) or "?"
-                local ok3, nm = pcall(function() return src:name() end)
-                if ok3 and type(nm) == "string" and nm ~= "" then txt = nm .. ": " .. txt end
-            end
-            form.addStaticText(info:addLine(c.name), nil, txt)
-        end
     end
 end
 
