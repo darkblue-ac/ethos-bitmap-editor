@@ -1035,7 +1035,7 @@
    "fillColor": "#ff9300",
    "id": 50,
    "live": {
-    "ctl": "Poti 1",
+    "ctl": "Poti L1",
     "kind": "prop",
     "role": "sym"
    }
@@ -1050,7 +1050,7 @@
    "strokeWidth": 1,
    "id": 51,
    "live": {
-    "ctl": "Poti 1",
+    "ctl": "Poti L1",
     "kind": "prop",
     "role": "needle"
    }
@@ -1069,7 +1069,7 @@
    "vertical": false,
    "id": 52,
    "live": {
-    "ctl": "Poti 1",
+    "ctl": "Poti L1",
     "kind": "prop",
     "role": "label",
     "dyn": true,
@@ -1087,7 +1087,7 @@
    "fillColor": "#ff9300",
    "id": 53,
    "live": {
-    "ctl": "Poti 2",
+    "ctl": "Poti R1",
     "kind": "prop",
     "role": "sym"
    }
@@ -1102,7 +1102,7 @@
    "strokeWidth": 1,
    "id": 54,
    "live": {
-    "ctl": "Poti 2",
+    "ctl": "Poti R1",
     "kind": "prop",
     "role": "needle"
    }
@@ -1121,7 +1121,7 @@
    "vertical": false,
    "id": 55,
    "live": {
-    "ctl": "Poti 2",
+    "ctl": "Poti R1",
     "kind": "prop",
     "role": "label",
     "dyn": true,
@@ -1151,7 +1151,7 @@
    "fillColor": "#000000",
    "id": 57,
    "live": {
-    "ctl": "Poti 3",
+    "ctl": "Poti L2",
     "kind": "prop",
     "role": "sym"
    }
@@ -1166,7 +1166,7 @@
    "strokeWidth": 1,
    "id": 58,
    "live": {
-    "ctl": "Poti 3",
+    "ctl": "Poti L2",
     "kind": "prop",
     "role": "needle"
    }
@@ -1185,7 +1185,7 @@
    "vertical": false,
    "id": 59,
    "live": {
-    "ctl": "Poti 3",
+    "ctl": "Poti L2",
     "kind": "prop",
     "role": "label",
     "dyn": true,
@@ -1203,7 +1203,7 @@
    "fillColor": "#000000",
    "id": 60,
    "live": {
-    "ctl": "Poti 4",
+    "ctl": "Poti R2",
     "kind": "prop",
     "role": "sym"
    }
@@ -1218,7 +1218,7 @@
    "strokeWidth": 1,
    "id": 61,
    "live": {
-    "ctl": "Poti 4",
+    "ctl": "Poti R2",
     "kind": "prop",
     "role": "needle"
    }
@@ -1237,7 +1237,7 @@
    "vertical": false,
    "id": 62,
    "live": {
-    "ctl": "Poti 4",
+    "ctl": "Poti R2",
     "kind": "prop",
     "role": "label",
     "dyn": true,
