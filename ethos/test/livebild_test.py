@@ -272,7 +272,7 @@ def main():
     def shown():
         wd.wakeup(w); S['canvas'] = Canvas(100, 228); wd.paint(w); return dict(S['canvas'].texts)
     fm.update({'idx': 1, 'name': 'Gelaende'}); wd.wakeup(w)
-    cfg(); press('+ Variante')
+    cfg(); press('+')
     check(w.editVar == 1, 'Neue Variante wird gleich bearbeitet')
     find(S['form'], 'addBooleanField', 'Alle Flugphasen')['args'][1](False)
     phs = [r['label'] for r in S['form'] if isinstance(r, dict) and r['kind'] == 'addBooleanField']
@@ -290,7 +290,7 @@ def main():
     T = shown()
     check(T.get('Kriech') == (255, 255, 255), 'FM0 zeigt Standardtext')
     # zweite Variante per Schalter
-    cfg(); press('+ Variante')
+    cfg(); press('+')
     find(S['form'], 'addSwitchField', 'Aktiviert durch')['args'][1](lua.globals()._mksrc('SW', 9, 0))
     tfields()[3]['args'][1]('Sw.')
     srcvals['SW:9'] = -1024

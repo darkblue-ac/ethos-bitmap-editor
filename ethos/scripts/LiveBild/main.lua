@@ -19,7 +19,7 @@
 -- Werte: die Kennung der Datendatei und der Vorlagenname.
 -- ============================================================
 
-local VERSION = "0.9.0"
+local VERSION = "0.9.1"
 local BASE      = "/scripts/LiveBild/"
 local TPL_DIR   = BASE .. "vorlagen/"
 local DATA_DIR  = BASE .. "modelle/"   -- Daten je Widget: <Modell>_<Vorlage>.lua
@@ -43,6 +43,9 @@ local LANG = {
         variant = "Variante", addVar = "+ Variante", varName = "Name", allPh = "Alle Flugphasen",
         actBy = "Aktiviert durch", order = "Reihenfolge", del = "Variante löschen", delQ = "Variante wirklich löschen?",
         varHint = "Oberste aktive Variante gilt. Leeres Feld = Standard, - = leer.",
+        newVar = "Neue Variante", whenActive = "Aktiv bei", always = "immer", noFm = "keine Flugphase",
+        switch = "Schalter", manage = "Variante verschieben / löschen", textsHint = "Texte: leer = Standard, - = leer",
+        curFm = "Aktive Flugphase", curVar = "Aktive Variante",
     },
     en = {
         name = "LiveBild", template = "Template", noTpl = "Choose template", format = "Format", fits = "fits",
@@ -55,6 +58,9 @@ local LANG = {
         variant = "Variant", addVar = "+ Variant", varName = "Name", allPh = "All flight modes",
         actBy = "Activated by", order = "Order", del = "Delete variant", delQ = "Really delete variant?",
         varHint = "Topmost active variant wins. Empty field = default, - = blank.",
+        newVar = "New variant", whenActive = "Active when", always = "always", noFm = "no flight mode",
+        switch = "switch", manage = "Move / delete variant", textsHint = "Texts: empty = default, - = blank",
+        curFm = "Active flight mode", curVar = "Active variant",
     },
 }
 local function tr(k)
@@ -1036,17 +1042,41 @@ local function configure(widget)
     widget.data.var = widget.data.var or {}
     local vars = widget.data.var
     if widget.editVar > #vars then widget.editVar = 0 end
+    currentFm(widget)   -- aktive Flugphase gleich in die Liste aufnehmen
     local function rebuild() form.clear(); configure(widget) end
     local function saveVars() changed(widget); pcall(function() model.dirty() end) end
+    local function fmName(idx) return widget.fmNames[idx] or ("FM" .. idx) end
+    -- kurze Beschreibung, wann eine Variante gilt
+    local function condText(v)
+        local parts = {}
+        if v.all == false then
+            local ph = {}
+            for idx, on in pairs(v.ph or {}) do if on then ph[#ph + 1] = idx end end
+            table.sort(ph)
+            local names = {}
+            for _, idx in ipairs(ph) do names[#names + 1] = fmName(idx) end
+            parts[#parts + 1] = #names > 0 and table.concat(names, "/") or tr("noFm")
+        end
+        if type(v.sw) == "table" then
+            local s, nm = varSwitch(widget, v), nil
+            if s then pcall(function() nm = s:name() end) end
+            parts[#parts + 1] = (type(nm) == "string" and nm ~= "") and nm or tr("switch")
+        end
+        if #parts == 0 then return tr("always") end
+        return table.concat(parts, " + ")
+    end
     local vChoices = { { tr("default"), 0 } }
-    for i, v in ipairs(vars) do vChoices[#vChoices + 1] = { i .. ". " .. ((v.n and v.n ~= "") and v.n or tr("variant")), i } end
+    for i, v in ipairs(vars) do
+        local n = (v.n and v.n ~= "") and v.n or tr("variant")
+        vChoices[#vChoices + 1] = { i .. ". " .. n .. " (" .. condText(v) .. ")" .. (widget.av == i and " *" or ""), i }
+    end
     local lV = form.addLine(tr("textsFor"))
     form.addChoiceField(lV, nil, vChoices, function() return widget.editVar end, function(v)
         widget.editVar = v
         rebuild()
     end)
-    local lAdd = form.addLine("")
-    form.addButton(lAdd, nil, { text = tr("addVar"), press = function()
+    local lAdd = form.addLine(tr("newVar"))
+    form.addButton(lAdd, nil, { text = "+", press = function()
         vars[#vars + 1] = { n = tr("variant") .. " " .. (#vars + 1), all = true, ph = {}, t = {} }
         widget.editVar = #vars
         saveVars()
@@ -1056,10 +1086,14 @@ local function configure(widget)
     local var = widget.editVar > 0 and vars[widget.editVar] or nil
     if var then
         local vi = widget.editVar
-        form.addTextField(form.addLine(tr("varName")), nil, function() return var.n or "" end, function(v)
+        local okP, cp = pcall(form.addExpansionPanel, tr("whenActive") .. ": " .. condText(var))
+        if not okP or not cp then cp = nil end
+        local function addL(lbl) if cp then return cp:addLine(lbl) end return form.addLine(lbl) end
+        if cp then pcall(function() cp:open(true) end) end
+        form.addTextField(addL(tr("varName")), nil, function() return var.n or "" end, function(v)
             var.n = v; saveVars()
         end)
-        form.addBooleanField(form.addLine(tr("allPh")), nil, function() return var.all ~= false end, function(v)
+        form.addBooleanField(addL(tr("allPh")), nil, function() return var.all ~= false end, function(v)
             var.all = v; saveVars(); rebuild()
         end)
         if var.all == false then
@@ -1070,19 +1104,23 @@ local function configure(widget)
             for idx in pairs(seen) do idxs[#idxs + 1] = idx end
             table.sort(idxs)
             for _, idx in ipairs(idxs) do
-                form.addBooleanField(form.addLine("   " .. seen[idx]), nil, function() return (var.ph or {})[idx] == true end, function(v)
+                form.addBooleanField(addL("   " .. seen[idx]), nil, function() return (var.ph or {})[idx] == true end, function(v)
                     var.ph = var.ph or {}
                     var.ph[idx] = v or nil
                     saveVars()
                 end)
             end
         end
-        form.addSwitchField(form.addLine(tr("actBy")), nil, function() return varSwitch(widget, var) end, function(v)
+        form.addSwitchField(addL(tr("actBy")), nil, function() return varSwitch(widget, var) end, function(v)
             var.sw = sourceToTable(v) or nil
             if widget.swCache then widget.swCache[var] = v or false end
             saveVars()
         end)
-        local lO = form.addLine(tr("order"))
+        local okM, mp = pcall(form.addExpansionPanel, tr("manage"))
+        if not okM then mp = nil end
+        if mp then pcall(function() mp:open(false) end) end
+        local function addM(lbl) if mp then return mp:addLine(lbl) end return form.addLine(lbl) end
+        local lO = addM(tr("order"))
         local slots = nil
         pcall(function() slots = form.getFieldSlots(lO, { 0, 0 }) end)
         form.addButton(lO, slots and slots[0] or nil, { text = "^", press = function()
@@ -1093,7 +1131,7 @@ local function configure(widget)
             if vi < #vars then vars[vi], vars[vi + 1] = vars[vi + 1], vars[vi]; widget.editVar = vi + 1; saveVars(); rebuild() end
             return true
         end })
-        form.addButton(form.addLine(""), nil, { text = tr("del"), press = function()
+        form.addButton(addM(""), nil, { text = tr("del"), press = function()
             local function doDel()
                 table.remove(vars, vi); widget.editVar = 0; saveVars(); rebuild()
             end
@@ -1105,6 +1143,7 @@ local function configure(widget)
             if not ok then doDel() end
             return true
         end })
+        form.addStaticText(form.addLine(tr("textsHint")), nil, "")
     end
 
     local function textField(parent, el)
@@ -1175,6 +1214,10 @@ local function configure(widget)
     if ok and info then
         pcall(function() info:open(false) end)
         form.addStaticText(info:addLine(tr("version")), nil, VERSION)
+        form.addStaticText(info:addLine(tr("curFm")), nil, widget.fm .. ": " .. (widget.fmNames[widget.fm] or "-"))
+        local avn = tr("default")
+        if widget.av and vars[widget.av] then avn = widget.av .. ". " .. (vars[widget.av].n or "") end
+        form.addStaticText(info:addLine(tr("curVar")), nil, avn)
         form.addStaticText(info:addLine(tr("dataFile")), nil, widget.id and dataPath(widget):sub(#BASE + 1) or "-")
         form.addStaticText(info:addLine(""), nil, tr("varHint"))
         form.addStaticText(info:addLine(""), nil, tr("fmHint"))
