@@ -18,12 +18,13 @@
    "live": {
     "ctl": "Licht",
     "kind": "sw",
-    "role": "track"
+    "role": "track",
+    "mi": 15
    }
   },
   {
    "type": "text",
-   "x": 41,
+   "x": 38,
    "y": 16,
    "text": "an",
    "fontSize": 11,
@@ -40,7 +41,7 @@
     "role": "pos",
     "pos": -1,
     "dyn": true,
-    "mw": 40
+    "mw": 38
    }
   },
   {
@@ -66,7 +67,7 @@
   },
   {
    "type": "text",
-   "x": 41,
+   "x": 38,
    "y": 48,
    "text": "aus",
    "fontSize": 11,
@@ -83,7 +84,7 @@
     "role": "pos",
     "pos": 1,
     "dyn": true,
-    "mw": 40
+    "mw": 38
    }
   },
   {
@@ -100,12 +101,13 @@
    "live": {
     "ctl": "Blinker",
     "kind": "ta",
-    "role": "track"
+    "role": "track",
+    "mi": 15
    }
   },
   {
    "type": "text",
-   "x": 41,
+   "x": 38,
    "y": 86,
    "text": "links",
    "fontSize": 11,
@@ -122,7 +124,7 @@
     "role": "pos",
     "pos": -1,
     "dyn": true,
-    "mw": 40
+    "mw": 38
    }
   },
   {
@@ -148,7 +150,7 @@
   },
   {
    "type": "text",
-   "x": 41,
+   "x": 38,
    "y": 118,
    "text": "rechts",
    "fontSize": 11,
@@ -165,7 +167,7 @@
     "role": "pos",
     "pos": 1,
     "dyn": true,
-    "mw": 40
+    "mw": 38
    }
   },
   {
@@ -182,12 +184,13 @@
    "live": {
     "ctl": "Gang",
     "kind": "sw",
-    "role": "track"
+    "role": "track",
+    "mi": 15
    }
   },
   {
    "type": "text",
-   "x": 94,
+   "x": 91,
    "y": 16,
    "text": "Gang 1",
    "fontSize": 11,
@@ -204,12 +207,12 @@
     "role": "pos",
     "pos": -1,
     "dyn": true,
-    "mw": 40
+    "mw": 38
    }
   },
   {
    "type": "text",
-   "x": 94,
+   "x": 91,
    "y": 32,
    "text": "Gang 2",
    "fontSize": 11,
@@ -226,12 +229,12 @@
     "role": "pos",
     "pos": 0,
     "dyn": true,
-    "mw": 40
+    "mw": 38
    }
   },
   {
    "type": "text",
-   "x": 94,
+   "x": 91,
    "y": 48,
    "text": "Gang 3",
    "fontSize": 11,
@@ -248,7 +251,7 @@
     "role": "pos",
     "pos": 1,
     "dyn": true,
-    "mw": 40
+    "mw": 38
    }
   },
   {
@@ -265,12 +268,13 @@
    "live": {
     "ctl": "Kipper",
     "kind": "ta",
-    "role": "track"
+    "role": "track",
+    "mi": 15
    }
   },
   {
    "type": "text",
-   "x": 94,
+   "x": 91,
    "y": 86,
    "text": "heben",
    "fontSize": 11,
@@ -287,7 +291,7 @@
     "role": "pos",
     "pos": -1,
     "dyn": true,
-    "mw": 40
+    "mw": 38
    }
   },
   {
@@ -313,7 +317,7 @@
   },
   {
    "type": "text",
-   "x": 94,
+   "x": 91,
    "y": 118,
    "text": "senken",
    "fontSize": 11,
@@ -330,7 +334,7 @@
     "role": "pos",
     "pos": 1,
     "dyn": true,
-    "mw": 40
+    "mw": 38
    }
   },
   {
@@ -347,12 +351,13 @@
    "live": {
     "ctl": "Kran",
     "kind": "sw",
-    "role": "track"
+    "role": "track",
+    "mi": 15
    }
   },
   {
    "type": "text",
-   "x": 148,
+   "x": 145,
    "y": 16,
    "text": "hoch",
    "fontSize": 11,
@@ -369,7 +374,7 @@
     "role": "pos",
     "pos": -1,
     "dyn": true,
-    "mw": 40
+    "mw": 38
    }
   },
   {
@@ -395,7 +400,7 @@
   },
   {
    "type": "text",
-   "x": 148,
+   "x": 145,
    "y": 48,
    "text": "runter",
    "fontSize": 11,
@@ -412,7 +417,7 @@
     "role": "pos",
     "pos": 1,
     "dyn": true,
-    "mw": 40
+    "mw": 38
    }
   },
   {
@@ -429,12 +434,13 @@
    "live": {
     "ctl": "Stütze",
     "kind": "ta",
-    "role": "track"
+    "role": "track",
+    "mi": 15
    }
   },
   {
    "type": "text",
-   "x": 148,
+   "x": 145,
    "y": 86,
    "text": "aus",
    "fontSize": 11,
@@ -451,7 +457,7 @@
     "role": "pos",
     "pos": -1,
     "dyn": true,
-    "mw": 40
+    "mw": 38
    }
   },
   {
@@ -477,7 +483,7 @@
   },
   {
    "type": "text",
-   "x": 148,
+   "x": 145,
    "y": 118,
    "text": "ein",
    "fontSize": 11,
@@ -494,7 +500,7 @@
     "role": "pos",
     "pos": 1,
     "dyn": true,
-    "mw": 40
+    "mw": 38
    }
   },
   {
@@ -511,12 +517,13 @@
    "live": {
     "ctl": "Sirene",
     "kind": "sw",
-    "role": "track"
+    "role": "track",
+    "mi": 15
    }
   },
   {
    "type": "text",
-   "x": 172,
+   "x": 175,
    "y": 16,
    "text": "an",
    "fontSize": 11,
@@ -533,7 +540,7 @@
     "role": "pos",
     "pos": -1,
     "dyn": true,
-    "mw": 40
+    "mw": 38
    }
   },
   {
@@ -559,7 +566,7 @@
   },
   {
    "type": "text",
-   "x": 172,
+   "x": 175,
    "y": 48,
    "text": "aus",
    "fontSize": 11,
@@ -576,7 +583,7 @@
     "role": "pos",
     "pos": 1,
     "dyn": true,
-    "mw": 40
+    "mw": 38
    }
   },
   {
@@ -593,12 +600,13 @@
    "live": {
     "ctl": "Seil",
     "kind": "ta",
-    "role": "track"
+    "role": "track",
+    "mi": 15
    }
   },
   {
    "type": "text",
-   "x": 172,
+   "x": 175,
    "y": 86,
    "text": "auf",
    "fontSize": 11,
@@ -615,7 +623,7 @@
     "role": "pos",
     "pos": -1,
     "dyn": true,
-    "mw": 40
+    "mw": 38
    }
   },
   {
@@ -641,7 +649,7 @@
   },
   {
    "type": "text",
-   "x": 172,
+   "x": 175,
    "y": 118,
    "text": "ab",
    "fontSize": 11,
@@ -658,7 +666,7 @@
     "role": "pos",
     "pos": 1,
     "dyn": true,
-    "mw": 40
+    "mw": 38
    }
   },
   {
@@ -675,12 +683,13 @@
    "live": {
     "ctl": "Warn",
     "kind": "sw",
-    "role": "track"
+    "role": "track",
+    "mi": 15
    }
   },
   {
    "type": "text",
-   "x": 225,
+   "x": 228,
    "y": 16,
    "text": "an",
    "fontSize": 11,
@@ -697,7 +706,7 @@
     "role": "pos",
     "pos": -1,
     "dyn": true,
-    "mw": 40
+    "mw": 38
    }
   },
   {
@@ -723,7 +732,7 @@
   },
   {
    "type": "text",
-   "x": 225,
+   "x": 228,
    "y": 48,
    "text": "aus",
    "fontSize": 11,
@@ -740,7 +749,7 @@
     "role": "pos",
     "pos": 1,
     "dyn": true,
-    "mw": 40
+    "mw": 38
    }
   },
   {
@@ -757,12 +766,13 @@
    "live": {
     "ctl": "Tür",
     "kind": "ta",
-    "role": "track"
+    "role": "track",
+    "mi": 15
    }
   },
   {
    "type": "text",
-   "x": 225,
+   "x": 228,
    "y": 86,
    "text": "auf",
    "fontSize": 11,
@@ -779,7 +789,7 @@
     "role": "pos",
     "pos": -1,
     "dyn": true,
-    "mw": 40
+    "mw": 38
    }
   },
   {
@@ -805,7 +815,7 @@
   },
   {
    "type": "text",
-   "x": 225,
+   "x": 228,
    "y": 118,
    "text": "zu",
    "fontSize": 11,
@@ -822,7 +832,7 @@
     "role": "pos",
     "pos": 1,
     "dyn": true,
-    "mw": 40
+    "mw": 38
    }
   },
   {
@@ -839,12 +849,13 @@
    "live": {
     "ctl": "Motor",
     "kind": "sw",
-    "role": "track"
+    "role": "track",
+    "mi": 15
    }
   },
   {
    "type": "text",
-   "x": 279,
+   "x": 282,
    "y": 16,
    "text": "ein",
    "fontSize": 11,
@@ -861,7 +872,7 @@
     "role": "pos",
     "pos": -1,
     "dyn": true,
-    "mw": 40
+    "mw": 38
    }
   },
   {
@@ -887,7 +898,7 @@
   },
   {
    "type": "text",
-   "x": 279,
+   "x": 282,
    "y": 48,
    "text": "aus",
    "fontSize": 11,
@@ -904,7 +915,7 @@
     "role": "pos",
     "pos": 1,
     "dyn": true,
-    "mw": 40
+    "mw": 38
    }
   },
   {
@@ -921,12 +932,13 @@
    "live": {
     "ctl": "Lift",
     "kind": "ta",
-    "role": "track"
+    "role": "track",
+    "mi": 15
    }
   },
   {
    "type": "text",
-   "x": 279,
+   "x": 282,
    "y": 86,
    "text": "vor",
    "fontSize": 11,
@@ -943,7 +955,7 @@
     "role": "pos",
     "pos": -1,
     "dyn": true,
-    "mw": 40
+    "mw": 38
    }
   },
   {
@@ -969,7 +981,7 @@
   },
   {
    "type": "text",
-   "x": 279,
+   "x": 282,
    "y": 118,
    "text": "zurück",
    "fontSize": 11,
@@ -986,7 +998,7 @@
     "role": "pos",
     "pos": 1,
     "dyn": true,
-    "mw": 40
+    "mw": 38
    }
   },
   {

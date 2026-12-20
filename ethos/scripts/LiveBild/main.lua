@@ -484,12 +484,21 @@ local function drawText(widget, el, txt)
 end
 
 -- Position eines Markers auf Pfeil, Bogen oder Linie
+-- mi = Marker-Weg an beiden Enden um mi px gekuerzt (wie im Editor)
 local function trackPoint(el, f)
+    local mi = el.mi or 0
     if el.t == "arc" then
-        local a = math.rad((el.a0 or 0) + f * (el.sw or 90))
+        local sw = el.sw or 90
+        local d = math.min(math.abs(sw) / 2, math.deg(mi / math.max(el.r or 1, 1)))
+        if sw < 0 then d = -d end
+        local a = math.rad((el.a0 or 0) + d + f * (sw - 2 * d))
         return el.cx + el.r * math.cos(a), el.cy + el.r * math.sin(a), a + math.pi / 2
     end
-    return el.x1 + f * (el.x2 - el.x1), el.y1 + f * (el.y2 - el.y1), math.atan(el.y2 - el.y1, el.x2 - el.x1)
+    local len = math.sqrt((el.x2 - el.x1) ^ 2 + (el.y2 - el.y1) ^ 2)
+    if len < 0.01 then len = 1 end
+    local f0 = math.min(0.5, mi / len)
+    local g = f0 + f * (1 - 2 * f0)
+    return el.x1 + g * (el.x2 - el.x1), el.y1 + g * (el.y2 - el.y1), math.atan(el.y2 - el.y1, el.x2 - el.x1)
 end
 
 local function drawMarker(el, kind, f, col)
@@ -603,7 +612,8 @@ local function paintTemplate(widget, ww, wh)
                 end
             elseif role == "track" then
                 local f = fracOf(kind, v)
-                shape(el, off and DIM or col, nil, f <= 0.001, f >= 0.999)
+                local tips = not el.mi  -- mit gekuerztem Marker-Weg bleiben die Spitzen sichtbar
+                shape(el, off and DIM or col, nil, tips and f <= 0.001, tips and f >= 0.999)
                 if not s.nosrc then
                     markers[#markers + 1] = { el = el, kind = kind, f = f, col = off and DIM2 or (el.mc or col) }
                 end
