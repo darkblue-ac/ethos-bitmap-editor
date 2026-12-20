@@ -44,6 +44,7 @@
    "color": "#ff9300",
    "strokeWidth": 2,
    "arrowSides": "double",
+   "headSize": 9,
    "id": 3,
    "live": {
     "ctl": "Gas",
@@ -60,6 +61,7 @@
    "color": "#ffffff",
    "strokeWidth": 2,
    "arrowSides": "double",
+   "headSize": 9,
    "id": 4,
    "live": {
     "ctl": "Lenken",
@@ -126,6 +128,7 @@
    "color": "#00f900",
    "strokeWidth": 2,
    "arrowSides": "double",
+   "headSize": 9,
    "id": 8,
    "live": {
     "ctl": "Blinker",

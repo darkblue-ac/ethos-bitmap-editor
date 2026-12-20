@@ -19,6 +19,7 @@
    "r": 36,
    "startAngle": 204,
    "sweepAngle": 132,
+   "headSize": 9,
    "id": 1,
    "live": {
     "ctl": "Drehen L",
@@ -46,6 +47,7 @@
    "color": "#00f900",
    "strokeWidth": 2,
    "arrowSides": "double",
+   "headSize": 9,
    "id": 3,
    "live": {
     "ctl": "Hoch/Runter L",
@@ -62,6 +64,7 @@
    "color": "#ffffff",
    "strokeWidth": 2,
    "arrowSides": "double",
+   "headSize": 9,
    "id": 4,
    "live": {
     "ctl": "Links/Rechts L",
@@ -167,6 +170,7 @@
    "r": 36,
    "startAngle": 204,
    "sweepAngle": 132,
+   "headSize": 9,
    "id": 10,
    "live": {
     "ctl": "Drehen R",
@@ -194,6 +198,7 @@
    "color": "#00f900",
    "strokeWidth": 2,
    "arrowSides": "double",
+   "headSize": 9,
    "id": 12,
    "live": {
     "ctl": "Hoch/Runter R",
@@ -210,6 +215,7 @@
    "color": "#ffffff",
    "strokeWidth": 2,
    "arrowSides": "double",
+   "headSize": 9,
    "id": 13,
    "live": {
     "ctl": "Links/Rechts R",

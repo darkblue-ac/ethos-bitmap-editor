@@ -354,9 +354,11 @@ local function arrowHead(tipX, tipY, ang, size)
     return bx, by
 end
 
+local function headSize(el) return el.hs or (6 + (el.w or 1) * 3) end
+
 local function drawArrow(el, noStart, noEnd)
     local w = el.w or 1
-    local size = 6 + w * 3
+    local size = headSize(el)
     local ang = math.atan(el.y2 - el.y1, el.x2 - el.x1)
     local sx, sy, ex, ey = el.x1, el.y1, el.x2, el.y2
     if not noEnd then ex, ey = arrowHead(el.x2, el.y2, ang, size) end
@@ -366,7 +368,7 @@ end
 
 local function drawArc(el, noStart, noEnd)
     local w = el.w or 1
-    local size = 6 + w * 3
+    local size = headSize(el)
     local r = math.max(el.r or 1, 1)
     local a0 = math.rad(el.a0 or 0)
     local sweep = math.rad(el.sw or 90)
@@ -494,21 +496,16 @@ local function drawMarker(el, kind, f, col)
     local w = el.w or 1
     local x, y, ang = trackPoint(el, f)
     if kind == "prop" then
-        -- Schieber: Rechteck quer zum Weg, schwarz umrandet
-        local L, T = 2 * w + 3, w + 1.5
+        -- Schieber: Rechteck quer zum Weg
+        local L, T = math.max(w + 2, headSize(el) * 0.55), w + 1
         local ca, sa = math.cos(ang), math.sin(ang)
         local function P(u, v) return X(x + u * ca - v * sa), Y(y + u * sa + v * ca) end
         local ax, ay = P(-T, -L); local bx, by = P(T, -L); local cx, cy = P(T, L); local dx, dy = P(-T, L)
         setColor(col)
         tri(ax, ay, bx, by, cx, cy); tri(ax, ay, cx, cy, dx, dy)
-        setColor(BLACK)
-        lcd.drawLine(math.floor(ax), math.floor(ay), math.floor(bx), math.floor(by))
-        lcd.drawLine(math.floor(bx), math.floor(by), math.floor(cx), math.floor(cy))
-        lcd.drawLine(math.floor(cx), math.floor(cy), math.floor(dx), math.floor(dy))
-        lcd.drawLine(math.floor(dx), math.floor(dy), math.floor(ax), math.floor(ay))
     else
         setColor(col)
-        filledCircle(x, y, 1.5 * w + 2)
+        filledCircle(x, y, math.max(2.5, headSize(el) * 0.42))
     end
 end
 

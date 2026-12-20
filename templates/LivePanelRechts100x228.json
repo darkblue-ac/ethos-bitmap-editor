@@ -13,6 +13,7 @@
    "color": "#ffffff",
    "strokeWidth": 2,
    "arrowSides": "double",
+   "headSize": 9,
    "id": 1,
    "live": {
     "ctl": "Licht",
@@ -163,6 +164,7 @@
    "color": "#ffffff",
    "strokeWidth": 2,
    "arrowSides": "double",
+   "headSize": 9,
    "id": 10,
    "live": {
     "ctl": "Getriebe",
@@ -272,6 +274,7 @@
    "color": "#ff9300",
    "strokeWidth": 2,
    "arrowSides": "double",
+   "headSize": 9,
    "id": 16,
    "live": {
     "ctl": "Lautstärke",

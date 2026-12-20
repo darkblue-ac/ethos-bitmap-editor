@@ -311,7 +311,7 @@
       label_x: 'X', label_y: 'Y', mid_x_label: 'Mitte X', mid_y_label: 'Mitte Y',
       radius_label: 'Radius', start_angle_label: 'Startwinkel (°)', sweep_angle_label: 'Bogenlänge (°)',
       arc_note: '0° = rechts, 90° = unten, negative Bogenlänge = gegen den Uhrzeigersinn.',
-      stroke_width_label: 'Strichstärke', arrowheads_label: 'Pfeilspitzen',
+      stroke_width_label: 'Strichstärke', arrowheads_label: 'Pfeilspitzen', headsize_label: 'Größe der Spitze (px, leer = automatisch)',
       arrow_single: 'Einseitig (nur Ende)', arrow_double: 'Beidseitig',
       curved_checkbox: 'Gebogen (Kreisbogen)', color_label_default: 'Farbe',
       fill_checkbox: 'Fläche füllen (mit Füllfarbe unten)',
@@ -368,7 +368,7 @@
       label_x: 'X', label_y: 'Y', mid_x_label: 'Center X', mid_y_label: 'Center Y',
       radius_label: 'Radius', start_angle_label: 'Start angle (°)', sweep_angle_label: 'Arc length (°)',
       arc_note: '0° = right, 90° = down, negative arc length = counter-clockwise.',
-      stroke_width_label: 'Stroke width', arrowheads_label: 'Arrowheads',
+      stroke_width_label: 'Stroke width', arrowheads_label: 'Arrowheads', headsize_label: 'Head size (px, empty = automatic)',
       arrow_single: 'Single (end only)', arrow_double: 'Double',
       curved_checkbox: 'Curved (circular arc)', color_label_default: 'Color',
       fill_checkbox: 'Fill shape (using fill color below)',
@@ -763,15 +763,16 @@
     }
     return {x: el.x1 + frac*(el.x2-el.x1), y: el.y1 + frac*(el.y2-el.y1), ang: Math.atan2(el.y2-el.y1, el.x2-el.x1)};
   }
+  function liveDotR(el){ return Math.max(2.5, arrowHeadSize(el)*0.42); }
   function markerElements(el, kind, frac, color){
-    const w = el.strokeWidth||1, p = trackPoint(el, frac);
+    const w = el.strokeWidth||1, p = trackPoint(el, frac), hs = arrowHeadSize(el);
     if(kind==='prop'){
-      const L = 2*w+3, T = w+1.5, ca = Math.cos(p.ang), sa = Math.sin(p.ang);
+      const L = Math.max(w+2, hs*0.55), T = w+1, ca = Math.cos(p.ang), sa = Math.sin(p.ang);
       // Schieber: Rechteck quer zum Weg (lange Seite senkrecht zur Laufrichtung)
       const pts = [[-T,-L],[T,-L],[T,L],[-T,L]].map(([u,v])=>[p.x + u*ca - v*sa, p.y + u*sa + v*ca]);
-      return [{type:'poly', pts, color:'#000000', fillColor:color, strokeWidth:1}];
+      return [{type:'poly', pts, color, fillColor:color, strokeWidth:0}];
     }
-    return [{type:'circle', cx:p.x, cy:p.y, r:1.5*w+2, filled:true, color, fillColor:color, strokeWidth:1}];
+    return [{type:'circle', cx:p.x, cy:p.y, r:liveDotR(el), filled:true, color, fillColor:color, strokeWidth:1}];
   }
   // Liefert die Elemente so, wie das Widget sie zeichnen würde.
   function liveRenderList(elements){
@@ -930,6 +931,7 @@
         if(L && L.mw) p.push(`mw=${Math.round(L.mw)}`);
       } else return;
       if(el.type!=='text') p.push(`w=${el.strokeWidth||1}`);
+      if(el.type==='arrow' && +el.headSize>0) p.push(`hs=${+el.headSize}`);
       p.push(`c=${luaRgb(el.color)}`);
       if((el.type==='circle'||el.type==='rect') && el.filled) p.push(`fill=${luaRgb(el.fillColor||el.color)}`);
       if(L && L.ctl){
@@ -1013,7 +1015,7 @@
       }
       if(role==='track' && (L.kind||'sw')!=='prop'){
         // Punkt-Marker, Lage relativ zum Mittelpunkt
-        const r = 1.5*(el.strokeWidth||1)+2, R = Math.ceil(r)+2;
+        const r = liveDotR(el), R = Math.ceil(r)+2;
         const m = await liveMask(2*R+1, 2*R+1, c=>{ c.fillStyle='#fff'; c.beginPath(); c.arc(R+0.5, R+0.5, r, 0, Math.PI*2); c.fill(); });
         if(m){ const f = `e${++n}.png`; files.push({path:`${dir}/${f}`, data:m.blob}); A.md = [f, m.x-R-0.5, m.y-R-0.5]; }
       }
@@ -1044,6 +1046,8 @@
     }
   }
 
+  // Länge der Pfeilspitze: eigener Wert oder automatisch aus der Strichstärke
+  function arrowHeadSize(el){ return (+el.headSize > 0) ? +el.headSize : 6 + (el.strokeWidth||1)*3; }
   function renderElement(c, el, hard){
     // In hard mode odd stroke widths are shifted by half a pixel so the stroke lies
     // exactly on pixel centers instead of being smeared over two pixel rows.
@@ -1056,7 +1060,7 @@
     if(el.type==='line'){
       strokePath(()=>{ c.moveTo(el.x1,el.y1); c.lineTo(el.x2,el.y2); });
     } else if(el.type==='arrow' && !el.curved){
-      const headSize = 6 + (el.strokeWidth||1)*3;
+      const headSize = arrowHeadSize(el);
       const geomEnd = el._noEnd ? null : arrowHeadGeom(el.x1,el.y1,el.x2,el.y2,headSize);
       let shaftX1=el.x1, shaftY1=el.y1;
       let geomStart = null;
@@ -1068,7 +1072,7 @@
       if(geomEnd) fillArrowHead(c, geomEnd, el.color);
       if(geomStart) fillArrowHead(c, geomStart, el.color);
     } else if(el.type==='arrow' && el.curved){
-      const headSize2 = 6 + (el.strokeWidth||1)*3;
+      const headSize2 = arrowHeadSize(el);
       const r = Math.max(el.r||1, 1);
       const startRad = (el.startAngle||0)*Math.PI/180;
       const sweepRad = (el.sweepAngle||90)*Math.PI/180;
@@ -1092,7 +1096,7 @@
       if(geomStart2) fillArrowHead(c, geomStart2, el.color);
     } else if(el.type==='poly'){
       c.beginPath(); el.pts.forEach(([x,y],i)=> i ? c.lineTo(x,y) : c.moveTo(x,y)); c.closePath();
-      c.fill(); c.lineWidth = el.strokeWidth||1; c.stroke();
+      c.fill(); if(el.strokeWidth){ c.lineWidth = el.strokeWidth; c.stroke(); }
     } else if(el.type==='circle'){
       if(el.filled){ c.beginPath(); c.arc(el.cx, el.cy, Math.abs(el.r), 0, Math.PI*2); c.fill(); }
       strokePath(()=>{ c.arc(el.cx, el.cy, Math.abs(el.r), 0, Math.PI*2); });
@@ -1950,6 +1954,7 @@
           <option value="single" ${el.arrowSides!=='double'?'selected':''}>${t('arrow_single')}</option>
           <option value="double" ${el.arrowSides==='double'?'selected':''}>${t('arrow_double')}</option>
         </select>`;
+        html += `<label>${t('headsize_label')}</label><input type="number" data-k="headSize" min="0" max="60" value="${+el.headSize>0?el.headSize:''}" placeholder="${6+(el.strokeWidth||1)*3} (auto)">`;
         html += `<div class="checkboxrow"><input type="checkbox" id="curvedToggle" ${el.curved?'checked':''}><label style="margin:0">${t('curved_checkbox')}</label></div>`;
       }
       html += fieldColor(el);

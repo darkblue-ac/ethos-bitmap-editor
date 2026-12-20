@@ -13,6 +13,7 @@
    "color": "#ffffff",
    "strokeWidth": 2,
    "arrowSides": "double",
+   "headSize": 9,
    "id": 1,
    "live": {
     "ctl": "Licht",
@@ -91,6 +92,7 @@
    "color": "#00f900",
    "strokeWidth": 2,
    "arrowSides": "double",
+   "headSize": 9,
    "id": 5,
    "live": {
     "ctl": "Blinker",
@@ -169,6 +171,7 @@
    "color": "#ffffff",
    "strokeWidth": 2,
    "arrowSides": "double",
+   "headSize": 9,
    "id": 9,
    "live": {
     "ctl": "Gang",
@@ -248,6 +251,7 @@
    "color": "#00f900",
    "strokeWidth": 2,
    "arrowSides": "double",
+   "headSize": 9,
    "id": 13,
    "live": {
     "ctl": "Kipper",
@@ -326,6 +330,7 @@
    "color": "#ffffff",
    "strokeWidth": 2,
    "arrowSides": "double",
+   "headSize": 9,
    "id": 17,
    "live": {
     "ctl": "Kran",
@@ -404,6 +409,7 @@
    "color": "#00f900",
    "strokeWidth": 2,
    "arrowSides": "double",
+   "headSize": 9,
    "id": 21,
    "live": {
     "ctl": "Stütze",
@@ -482,6 +488,7 @@
    "color": "#ffffff",
    "strokeWidth": 2,
    "arrowSides": "double",
+   "headSize": 9,
    "id": 25,
    "live": {
     "ctl": "Sirene",
@@ -560,6 +567,7 @@
    "color": "#00f900",
    "strokeWidth": 2,
    "arrowSides": "double",
+   "headSize": 9,
    "id": 29,
    "live": {
     "ctl": "Seil",
@@ -638,6 +646,7 @@
    "color": "#ffffff",
    "strokeWidth": 2,
    "arrowSides": "double",
+   "headSize": 9,
    "id": 33,
    "live": {
     "ctl": "Warn",
@@ -716,6 +725,7 @@
    "color": "#00f900",
    "strokeWidth": 2,
    "arrowSides": "double",
+   "headSize": 9,
    "id": 37,
    "live": {
     "ctl": "Tür",
@@ -794,6 +804,7 @@
    "color": "#ffffff",
    "strokeWidth": 2,
    "arrowSides": "double",
+   "headSize": 9,
    "id": 41,
    "live": {
     "ctl": "Motor",
@@ -872,6 +883,7 @@
    "color": "#00f900",
    "strokeWidth": 2,
    "arrowSides": "double",
+   "headSize": 9,
    "id": 45,
    "live": {
     "ctl": "Lift",
@@ -1204,6 +1216,7 @@
    "r": 59,
    "startAngle": 213,
    "sweepAngle": -65,
+   "headSize": 9,
    "id": 64,
    "live": {
     "ctl": "Seite L",
@@ -1246,6 +1259,7 @@
    "r": 59,
    "startAngle": 393,
    "sweepAngle": -65,
+   "headSize": 9,
    "id": 66,
    "live": {
     "ctl": "Seite R",
