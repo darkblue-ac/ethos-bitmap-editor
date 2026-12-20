@@ -168,6 +168,24 @@ def setup_sd():
     shutil.copytree(EXDIR, ROOT + '/scripts/LiveBild/vorlagen', dirs_exist_ok=True)
 
 
+def select_tpl(wd, w, S, name):
+    """Format der Vorlage waehlen, dann die Vorlage (wie ein Nutzer im Menue)."""
+    import re
+    txt = open(f'{ROOT}/scripts/LiveBild/vorlagen/{name}.lua', encoding='utf-8').read()
+    m = re.search(r'w=(\d+), h=(\d+)', txt)
+    S['form'].clear(); wd.configure(w)
+    fch = find(S['form'], 'addChoiceField', 'Format')
+    if fch:
+        fc = fch['args'][0]
+        keys = [str(fc[i][1]).split(' ')[0] for i in range(1, len(fc) + 1)]
+        fch['args'][2](keys.index(f'{m.group(1)}x{m.group(2)}') + 1)
+    ch = find(S['form'], 'addChoiceField', 'Vorlage')
+    c = ch['args'][0]
+    names = [c[i][1] for i in range(1, len(c) + 1)]
+    ch['args'][2](names.index(name) + 1)
+    return names
+
+
 def find(form, kind, label=None, n=0):
     hits = [r for r in form if isinstance(r, dict) and r['kind'] == kind and (label is None or r['label'] == label)]
     return hits[n] if n < len(hits) else None
@@ -197,7 +215,9 @@ def main():
     choices = ch['args'][0]
     names = [choices[i][1] for i in range(1, len(choices) + 1)]
     print('   Vorlagen:', names)
-    check('PanelRechts' in names, 'Vorlagen werden gelistet')
+    check('PanelRechts' in names and 'PanelLinks' in names and 'XETop' not in names, 'nur passende Vorlagen (100x228) gelistet')
+    fch = find(S['form'], 'addChoiceField', 'Format')
+    check(fch is not None and str(fch['args'][0][1][1]).startswith('100x228'), 'passendes Format steht oben')
     ch['args'][2](names.index('PanelRechts') + 1)
     check(w.tplName == 'PanelRechts' and w.tpl is not None, 'Vorlage geladen')
     check(w.id is not None and os.path.exists(f'{ROOT}/scripts/LiveBild/m_{w.id}.lua'), 'Datendatei angelegt')
@@ -291,8 +311,7 @@ def main():
             m4 = lua4.eval('loadfile("/scripts/LiveBild/main.lua")')(); m4.init()
             wdx = S4['widget_def']; wx = wdx.create()
             S4['canvas'] = Canvas(W, H)
-            wdx.configure(wx); chx = find(S4['form'], 'addChoiceField', 'Vorlage')
-            chx['args'][2](names.index(name) + 1)
+            select_tpl(wdx, wx, S4, name)
             srcf = [r for r in S4['form'] if isinstance(r, dict) and r['kind'] == 'addSourceField']
             vals = {}
             for i, r in enumerate(srcf):
@@ -309,7 +328,7 @@ def main():
     lua5, S5 = make_runtime(Storage(), {}, fm, mname)
     m5 = lua5.eval('loadfile("/scripts/LiveBild/main.lua")')(); m5.init()
     wd5 = S5['widget_def']; w5 = wd5.create(); S5['canvas'] = Canvas(70, 160)
-    wd5.configure(w5); find(S5['form'], 'addChoiceField', 'Vorlage')['args'][2](names.index('XETop') + 1)
+    select_tpl(wd5, w5, S5, 'XETop')
     S5['canvas'] = Canvas(160, 120); wd5.paint(w5); S5['canvas'].img.save(OUT + '/XETop_klein.png')
     check(True, 'Skalierte Darstellung ohne Fehler')
 

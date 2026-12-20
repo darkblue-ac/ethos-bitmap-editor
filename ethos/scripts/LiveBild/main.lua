@@ -32,7 +32,7 @@ local BLACK     = {0, 0, 0}
 -- ------------------------------------------------------------
 local LANG = {
     de = {
-        name = "LiveBild", template = "Vorlage", noTpl = "Vorlage wählen",
+        name = "LiveBild", template = "Vorlage", noTpl = "Vorlage wählen", format = "Format", fits = "passt",
         source = "Schalter / Geber", invert = "Richtung umkehren", unused = "Ohne Funktion (grau)",
         textsFor = "Texte für", allFm = "Alle Flugphasen", otherTexts = "Weitere Texte",
         label = "Beschriftung", posUp = "oben/links", posMid = "Mitte", posDown = "unten/rechts",
@@ -41,7 +41,7 @@ local LANG = {
         fmHint = "Flugphasen erscheinen hier, sobald sie einmal aktiv waren.",
     },
     en = {
-        name = "LiveBild", template = "Template", noTpl = "Choose template",
+        name = "LiveBild", template = "Template", noTpl = "Choose template", format = "Format", fits = "fits",
         source = "Switch / source", invert = "Reverse direction", unused = "No function (grey)",
         textsFor = "Texts for", allFm = "All flight modes", otherTexts = "Other texts",
         label = "Label", posUp = "up/left", posMid = "middle", posDown = "down/right",
@@ -654,6 +654,7 @@ end
 
 local function paint(widget)
     local w, h = lcd.getWindowSize()
+    widget.ww, widget.wh = w, h  -- fuer die Formatwahl im Konfig-Menue
     if widget.tpl then
         paintTemplate(widget, w, h)
         return
@@ -697,9 +698,60 @@ local function rowLabel(el)
     return tr("label")
 end
 
+-- Groesse jeder Vorlage (einmal gelesen, dann gemerkt)
+local tplInfo = {}
+local function templateSize(name)
+    local i = tplInfo[name]
+    if i == nil then
+        local t = loadTable(TPL_DIR .. name .. ".lua")
+        i = t and { w = t.w or 0, h = t.h or 0 } or false
+        tplInfo[name] = i
+    end
+    return i
+end
+
 local function configure(widget)
-    -- Vorlage
-    local names = listTemplates()
+    -- 1. Format (Groesse): alle Vorlagen einer Groesse gehoeren zusammen.
+    --    Das Format, das genau auf die Widget-Flaeche passt, steht oben.
+    local all = listTemplates()
+    local fmts, byFmt = {}, {}
+    for _, n in ipairs(all) do
+        local i = templateSize(n)
+        if i then
+            local key = i.w .. "x" .. i.h
+            if not byFmt[key] then byFmt[key] = {}; fmts[#fmts + 1] = { key = key, w = i.w, h = i.h } end
+            table.insert(byFmt[key], n)
+        end
+    end
+    local ww, wh = widget.ww or 0, widget.wh or 0
+    local function fits(f) return f.w <= ww + 4 and f.h <= wh + 4 and f.w >= ww - 8 and f.h >= wh - 8 end
+    table.sort(fmts, function(a, b)
+        local fa, fb = fits(a), fits(b)
+        if fa ~= fb then return fa end
+        return a.w * a.h > b.w * b.h
+    end)
+    if not widget.fmtSel then
+        local cur = widget.tplName and templateSize(widget.tplName)
+        widget.fmtSel = cur and (cur.w .. "x" .. cur.h) or (fmts[1] and fmts[1].key)
+    end
+    if #fmts > 1 then
+        local fc = {}
+        for i, f in ipairs(fmts) do
+            fc[#fc + 1] = { f.key .. (fits(f) and (" (" .. tr("fits") .. ")") or ""), i }
+        end
+        local lf = form.addLine(tr("format"))
+        form.addChoiceField(lf, nil, fc, function()
+            for i, f in ipairs(fmts) do if f.key == widget.fmtSel then return i end end
+            return 0
+        end, function(v)
+            widget.fmtSel = fmts[v] and fmts[v].key
+            form.clear()
+            configure(widget)
+        end)
+    end
+
+    -- 2. Vorlage in diesem Format
+    local names = byFmt[widget.fmtSel or ""] or {}
     local choices = {}
     for i, n in ipairs(names) do choices[#choices + 1] = { n, i } end
     local line = form.addLine(tr("template"))

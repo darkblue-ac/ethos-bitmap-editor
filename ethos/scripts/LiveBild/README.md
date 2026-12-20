@@ -38,7 +38,11 @@ der Funke beschriftet.
 
 3. **An der Funke, pro Modell**
    - Widget „LiveBild“ auf eine Bildschirmseite legen, Konfigurieren.
-   - Vorlage wählen.
+     Es gibt nur dieses eine Widget für alle Formate.
+   - **Format** wählen (z. B. 320x240, 100x228, 198x100). Das Format, das
+     genau auf die Widget-Fläche passt, steht oben und ist mit „passt“
+     markiert.
+   - **Vorlage** in diesem Format wählen.
    - Pro Geber: Schalter/Geber zuordnen, bei Bedarf Richtung umkehren,
      „Ohne Funktion (grau)“ wenn das Modell den Schalter nicht nutzt.
    - Die änderbaren Texte stehen direkt darunter.
