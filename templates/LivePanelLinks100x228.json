@@ -39,6 +39,8 @@
     "role": "pos",
     "pos": -1,
     "dyn": true,
+    "mw": 76,
+    "fg": "p1",
     "acolor": "#ffffff",
     "src": "SC"
    }
@@ -61,6 +63,7 @@
     "kind": "sw",
     "role": "label",
     "dyn": true,
+    "mw": 74,
     "src": "SC"
    }
   },
@@ -83,6 +86,8 @@
     "role": "pos",
     "pos": 1,
     "dyn": true,
+    "mw": 76,
+    "fg": "p1",
     "acolor": "#ffffff",
     "src": "SC"
    }
@@ -149,6 +154,7 @@
     "kind": "ta",
     "role": "label",
     "dyn": true,
+    "mw": 58,
     "src": "SE"
    }
   },
@@ -180,6 +186,7 @@
     "kind": "prop",
     "role": "label",
     "dyn": true,
+    "mw": 92,
     "src": "L1|DrehgebL"
    }
   },
@@ -220,6 +227,8 @@
     "role": "pos",
     "pos": -1,
     "dyn": true,
+    "mw": 44,
+    "fg": "p3",
     "src": "L1|DrehgebL"
    }
   },
@@ -242,6 +251,8 @@
     "role": "pos",
     "pos": 1,
     "dyn": true,
+    "mw": 44,
+    "fg": "p3",
     "src": "L1|DrehgebL"
    }
   },
@@ -290,6 +301,8 @@
     "role": "pos",
     "pos": -1,
     "dyn": true,
+    "mw": 76,
+    "fg": "p4",
     "acolor": "#ffffff",
     "src": "SA"
    }
@@ -313,6 +326,8 @@
     "role": "pos",
     "pos": 0,
     "dyn": true,
+    "mw": 76,
+    "fg": "p4",
     "acolor": "#ffffff",
     "src": "SA"
    }
@@ -336,6 +351,8 @@
     "role": "pos",
     "pos": 1,
     "dyn": true,
+    "mw": 76,
+    "fg": "p4",
     "acolor": "#ffffff",
     "src": "SA"
    }

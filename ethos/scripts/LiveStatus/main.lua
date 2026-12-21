@@ -19,7 +19,7 @@
 -- Werte: die Kennung der Datendatei und der Vorlagenname.
 -- ============================================================
 
-local VERSION = "0.11.0"
+local VERSION = "0.11.1"
 local BASE      = "/scripts/LiveStatus/"
 local OLD_BASE  = "/scripts/LiveBild/"   -- frueherer Name
 local TPL_DIR   = BASE .. "vorlagen/"
@@ -688,7 +688,18 @@ local function drawText(widget, el, txt, small)
             i = i + 1
         end
     else
-        lcd.drawText(math.floor(X(el.x) + 0.5), math.floor(Y(el.y) + 0.5), txt, flags)
+        -- kleinere Schrift als vorgesehen: in der Zeile mittig (va="b": unten buendig) statt oben kleben
+        local dy = 0
+        if fe and widget.fonts then
+            local target = (el.size or 16) * S * 1.25 + 1
+            local nat
+            for i = #widget.fonts, 1, -1 do
+                local e = widget.fonts[i]
+                if e.h <= target and (e.bold or false) == (fe.bold or false) then nat = e; break end
+            end
+            if nat and nat.h > fe.h then dy = (nat.h - fe.h) * ((el.va == "b") and 1 or 0.5) end
+        end
+        lcd.drawText(math.floor(X(el.x) + 0.5), math.floor(Y(el.y) + dy + 0.5), txt, flags)
     end
 end
 

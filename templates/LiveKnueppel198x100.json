@@ -22,6 +22,7 @@
     "kind": "prop",
     "role": "label",
     "dyn": true,
+    "mw": 95,
     "src": "GasL"
    }
   },
@@ -90,6 +91,8 @@
     "kind": "prop",
     "role": "label",
     "dyn": true,
+    "mw": 95,
+    "va": "b",
     "src": "LenkenL"
    }
   },
@@ -121,6 +124,7 @@
     "kind": "ta",
     "role": "label",
     "dyn": true,
+    "mw": 92,
     "src": "VarT5"
    }
   },
@@ -159,6 +163,8 @@
     "role": "pos",
     "pos": -1,
     "dyn": true,
+    "mw": 92,
+    "fg": "b1",
     "src": "VarT5"
    }
   },
@@ -181,6 +187,8 @@
     "role": "pos",
     "pos": 1,
     "dyn": true,
+    "mw": 92,
+    "fg": "b1",
     "src": "VarT5"
    }
   }

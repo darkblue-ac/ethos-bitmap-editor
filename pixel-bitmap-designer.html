@@ -1053,6 +1053,7 @@
       }
       if(L && el.type==='text' && L.dyn) p.push(`dyn=true`, `key="t${el.id}"`);
       if(L && el.type==='text' && L.fg) p.push(`fg=${luaStr(L.fg)}`);
+      if(L && el.type==='text' && (L.va==='b')) p.push('va="b"');
       const A = assets && assets[el.id];
       if(A) Object.keys(A).forEach(k=>p.push(`${k}={"${A[k][0]}",${A[k][1]},${A[k][2]}}`));
       lines.push('    {' + p.join(', ') + '},');
