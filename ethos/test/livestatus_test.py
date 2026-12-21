@@ -55,6 +55,7 @@ def make_runtime(st, srcvals, fm, mname):
     # Fonts
     for n in FONT_PX: g[n] = n
     g.LEFT, g.CENTERED, g.RIGHT = 0, 1, 2
+    g.CATEGORY_ALWAYS_ON, g.CATEGORY_NONE = 'ON', 'NONE'
     g.CATEGORY_FLIGHT_VALUE, g.CURRENT_FLIGHT_MODE = 'FV', 'CFM'
 
     # lcd
@@ -271,6 +272,31 @@ def main():
     srcvals['POT:0'] = 20; wd.wakeup(w); S['canvas'] = Canvas(100, 228); wd.paint(w); Tm = dict(S['canvas'].texts)
     check(Tm.get('laut') == (70, 70, 70) and Tm.get('leise') == (70, 70, 70), 'Lautstaerke in der Mitte: kein Ende aktiv')
     srcvals['POT:0'] = 600; wd.wakeup(w)
+
+    # "Aktiviert durch" je Geber: Default EIN, Schalter aus = alles sichtbar, aber grau
+    mk = lua.globals()._mksrc
+    S['form'].clear(); wd.configure(w)
+    acts = [r for r in S['form'] if isinstance(r, dict) and r['kind'] == 'addSwitchField' and r['label'] == 'Aktiviert durch']
+    check(len(acts) == 4 and all(a['args'][0]().key == 'ON:None' for a in acts), f'Aktiviert durch je Geber, Default EIN ({len(acts)})')
+    def shot():
+        wd.wakeup(w); S['canvas'] = Canvas(100, 228); wd.paint(w); return S['canvas']
+    GREY = (70, 70, 70)
+    for a in (acts[1], acts[3]): a['args'][1](mk('SW', 20, 0))   # Getriebe und Lautstaerke
+    srcvals['SW:20'] = 100; Ta = dict(shot().texts)
+    check(Ta.get('2. Gang') == (255, 255, 255) and Ta.get('laut') == (255, 147, 0), 'Aktiviert durch: Schalter an = normal')
+    srcvals['SW:20'] = -100; cv = shot(); Tb = dict(cv.texts); cv.img.save(OUT + '/03_abgeschaltet.png')
+    check(all(Tb.get(k) == GREY for k in ('Kriech', '2. Gang', '3. Gang', 'laut', 'leise', 'Lautstärke')) and Tb.get('an') == (255, 255, 255),
+          'Aktiviert durch: Schalter aus = Geber komplett grau, andere normal')
+    bunt = [px for px in cv.img.crop((0, 100, 100, 224)).getdata() if max(px) - min(px) > 60]
+    check(not bunt, 'abgeschaltet: auch Linie, Punkt und Schieber grau')
+    dat = open(f'{ROOT}/scripts/LiveStatusModelle/{w.id}.lua').read()
+    check('act' in dat and '20' in dat, 'Aktiviert durch gespeichert')
+    S['form'].clear(); wd.configure(w)
+    acts = [r for r in S['form'] if isinstance(r, dict) and r['kind'] == 'addSwitchField' and r['label'] == 'Aktiviert durch']
+    check(acts[1]['args'][0]().key == 'SW:20', 'Aktiviert durch wird angezeigt')
+    acts[1]['args'][1](mk('ON', 0, 0)); acts[3]['args'][1](mk('ON', 0, 0))
+    check(dict(shot().texts).get('2. Gang') == (255, 255, 255), 'zurueck auf EIN = wieder normal')
+    S['form'].clear(); wd.configure(w)
 
     # Varianten (wie BmpPro-Regeln): Standard + Varianten mit Flugphase/Schalter
     def cfg():

@@ -870,7 +870,7 @@
   }
   // ---------- Schalter-Block nach festen Regeln (Stefan, XE-Top v2 / Variante C3) ----------
   // Eine Stelle für alle Regeln: Änderungen hier wirken auf jeden neu eingefügten Block.
-  const LIVE_RULES = { hdrColor:'#a0a0a0', hdrSize:12, hdrGap:3, size:13, gap:15, margin:4, edge:3, lw:2,
+  const LIVE_RULES = { hdrColor:'#d8d8d8', hdrSize:14, hdrGap:1, size:16, gap:17, inactive:'#a0a0a0', margin:4, edge:3, lw:2,
     swColor:'#ffffff', taColor:'#00f900', swActive:'#ffffff', fgPos:'p', fgHead:'h' };
   function liveBlockElements(o){
     const R = LIVE_RULES, kind = o.kind==='ta3' ? 'ta' : 'sw', col = kind==='ta' ? R.taColor : R.swColor;
@@ -880,18 +880,18 @@
     const ax = lineLeft ? x + R.edge : x + bw - R.edge;
     const tx = lineLeft ? ax + R.margin : ax - R.margin;
     const al = lineLeft ? 'left' : 'right';
-    const mw = Math.round(lineLeft ? x + bw - 1 - tx : tx - x - 1);
+    const mw = Math.round(lineLeft ? x + bw - 1 - tx : tx - x - 1) - 2;
     const top = y0 + R.hdrSize + R.hdrGap;
     const ys = [top, top + R.gap, top + 2*R.gap];
     const cy = ys.map(v=>v + (fs+1)/2);
-    const T = (tx_, ty, t, c, size, a, live)=>({type:'text', x:tx_, y:ty, text:t, fontSize:size, fontFamily:'Arial', align:a, color:c, bold:false, rotation:0, vertical:false, live});
+    const T = (tx_, ty, t, c, size, a, live)=>({type:'text', x:tx_, y:ty, text:t, fontSize:size, fontFamily:'Arial', align:a, color:c, bold:true, rotation:0, vertical:false, live});
     const out = [];
-    if(o.head) out.push(T(x + bw/2, y0, o.head, R.hdrColor, R.hdrSize, 'center', {ctl:o.ctl, kind, role:'label', dyn:true, mw:bw-3, fg:R.fgHead}));
+    if(o.head) out.push(T(x + bw/2, y0, o.head, R.hdrColor, R.hdrSize, 'center', {ctl:o.ctl, kind, role:'label', dyn:true, mw:bw-5, va:'m'}));
     out.push({type:'line', x1:ax, y1:Math.round((cy[0]-r)*10)/10, x2:ax, y2:Math.round((cy[2]+r)*10)/10, color:col, strokeWidth:R.lw, live:{ctl:o.ctl, kind, role:'track'}});
     const rows = o.kind==='sw3' ? [[o.t1,-1],[o.t2,0],[o.t3,1]] : [[o.t1,-1],[o.t3,1]];
     rows.forEach(([t,pos])=>{
       const i = pos+1;
-      const live = {ctl:o.ctl, kind, role:'pos', pos, dyn:true, mw, fg:R.fgPos};
+      const live = {ctl:o.ctl, kind, role:'pos', pos, dyn:true, mw, fg:R.fgPos+'_'+o.ctl, icolor:R.inactive, va:'m'};
       if(kind==='sw') live.acolor = R.swActive;
       out.push(T(tx, ys[i], t||'', '#ffffff', fs, al, live));
     });
@@ -1055,6 +1055,7 @@
       if(L && el.type==='text' && L.dyn) p.push(`dyn=true`, `key="t${el.id}"`);
       if(L && el.type==='text' && L.fg) p.push(`fg=${luaStr(L.fg)}`);
       if(L && el.type==='text' && (L.va==='b')) p.push('va="b"');
+      if(L && L.dcolor) p.push(`dc=${luaRgb(L.dcolor)}`);  // Farbe, wenn über "Aktiviert durch" abgeschaltet
       if(L && el.type==='text' && L.va==='m'){
         // Mitte der Textzeile (bzw. der Buchstabensäule): die Funke zentriert ihre Schrift genau darauf
         p.push(`my=${rnd(el.y + textLocalSize(el).h/2)}`);

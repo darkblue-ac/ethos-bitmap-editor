@@ -19,7 +19,7 @@
 -- Werte: die Kennung der Datendatei und der Vorlagenname.
 -- ============================================================
 
-local VERSION = "0.15.0"
+local VERSION = "0.16.0"
 local BASE      = "/scripts/LiveStatus/"
 local OLD_BASE  = "/scripts/LiveBild/"   -- frueherer Name
 local PROP_MID  = 40   -- Toleranz um die Mitte bei proportionalen Gebern (von +/-1024)
@@ -57,6 +57,7 @@ local LANG = {
             "und/oder solange der Schalter bei 'Aktiviert durch' an ist. Greifen mehrere, gilt die oberste (^ v).\n" ..
             "Texte einer Variante: (Standard) = Text vom Standard übernehmen, leer = nichts anzeigen.\n" ..
             "Flugphasen erscheinen in der Liste, sobald sie einmal aktiv waren.\n" ..
+            "'Aktiviert durch' bei einem Geber: ist der Schalter aus, wird der Geber nur noch grau angezeigt.\n" ..
             "Daten: /scripts/LiveStatusModelle/<Modell>_<Vorlage>.lua",
         variants = "Varianten", edit = "Bearbeiten", otherwise = "wenn keine Variante greift", texts = "Texte", textsOf = "Texte von", cancel = "Abbruch", newVar = "Neue Variante", whenActive = "Aktiv bei", always = "immer", noFm = "keine Flugphase",
         switch = "Schalter", manage = "Variante verschieben / löschen", textsHint = "(Standard) = Text vom Standard",
@@ -79,6 +80,7 @@ local LANG = {
             "and/or while the 'Activated by' switch is on. If several apply, the topmost wins (^ v).\n" ..
             "Variant texts: (Standard) = take the default text, empty = show nothing.\n" ..
             "Flight modes appear in the list once they have been active.\n" ..
+            "'Activated by' of a control: while the switch is off, the control is shown in grey.\n" ..
             "Data: /scripts/LiveStatusModelle/<model>_<template>.lua",
         variants = "Variants", edit = "Edit", otherwise = "when no variant applies", texts = "Texts", textsOf = "Texts of", cancel = "Cancel", newVar = "New variant", whenActive = "Active when", always = "always", noFm = "no flight mode",
         switch = "switch", manage = "Move / delete variant", textsHint = "(Standard) = text from default",
@@ -312,6 +314,7 @@ local function loadData(widget)
             for k, t in pairs(v.t or {}) do if t == "-" then v.t[k] = "" end end
         end
         widget.data = d
+        widget.actCache = nil
         for name, st in pairs(d.src or {}) do widget.src[name] = tableToSource(st) end
         -- Modell kopiert? Dann eigene Datei anlegen, damit Aenderungen
         -- nicht das Original-Modell mit veraendern.
@@ -429,7 +432,47 @@ local function noTexts(widget, i)
     return true
 end
 
--- Liefert pro Geber-Index {v, off, nosrc}
+-- "Aktiviert durch" je Geber: data.act[Gebername] = Schalter. Ohne Eintrag immer an.
+local alwaysOnSrc
+local function alwaysOn()
+    if alwaysOnSrc == nil then
+        local ok, s = pcall(system.getSource, { category = CATEGORY_ALWAYS_ON })
+        alwaysOnSrc = ok and s or false
+    end
+    return alwaysOnSrc or nil
+end
+
+local function actSwitch(widget, name)
+    local t = widget.data.act and widget.data.act[name]
+    if type(t) ~= "table" then return nil end
+    widget.actCache = widget.actCache or {}
+    local s = widget.actCache[name]
+    if s == nil then
+        s = tableToSource(t) or false
+        widget.actCache[name] = s
+    end
+    return s or nil
+end
+
+local function setActSwitch(widget, name, src)
+    local t = sourceToTable(src) or nil
+    -- "EIN" und "---" heissen beide: immer an, dafuer wird nichts gespeichert
+    if t and (t.c == CATEGORY_ALWAYS_ON or t.c == CATEGORY_NONE) then t = nil end
+    widget.data.act = widget.data.act or {}
+    widget.data.act[name] = t
+    widget.actCache = nil
+end
+
+local function isDisabled(widget, name)
+    local s = actSwitch(widget, name)
+    if s == nil then return false end
+    local ok, val = pcall(function() return s:value() end)
+    if ok and type(val) == "number" then return val <= 0 end
+    if ok and type(val) == "boolean" then return not val end
+    return false
+end
+
+-- Liefert pro Geber-Index {v, off, nosrc, dis}; dis = abgeschaltet ueber "Aktiviert durch"
 local function readStates(widget)
     local tpl = widget.tpl
     local st = {}
@@ -441,7 +484,7 @@ local function readStates(widget)
             if ok and type(val) == "number" then v = val; nosrc = false end
         end
         if c.kind == "prop" then v = math.floor(v / 32 + 0.5) * 32 else v = posOf(v) * 1024 end
-        st[i] = { v = v, off = nosrc or noTexts(widget, i), nosrc = nosrc }
+        st[i] = { v = v, off = nosrc or noTexts(widget, i), nosrc = nosrc, dis = isDisabled(widget, c.name) }
     end
     return st
 end
@@ -977,10 +1020,16 @@ local function paintTemplate(widget, ww, wh)
             local kind = c.kind or "sw"
             local role = el.role or (el.t == "text" and "label" or "sym")
             local v, off = s.v, s.off
+            -- abgeschaltet: alles bleibt sichtbar, aber komplett in Grau (dc = eigene Farbe, z. B. auf farbigem Grund)
+            local dis = s.dis and not off
+            local grey = dis and el.dc or DIM
+            local gone = off or dis
             if role == "label" then
-                if not off then text(widget, el, col) end
+                if not off then text(widget, el, dis and grey or col) end
             elseif role == "pos" then
-                if not off then
+                if dis then
+                    if not el.only then text(widget, el, grey, true) end
+                elseif not off then
                     local p = el.pos or 0
                     local active
                     -- Stefan 2026-12-21: in der Mitte (+/- PROP_MID) ist kein Ende aktiv
@@ -993,9 +1042,9 @@ local function paintTemplate(widget, ww, wh)
             elseif role == "press" then
                 local pressed = v > 0
                 local f
-                if off then f = pressed and DIM2 or DIM else f = pressed and (fill or col) or el.ic or DIM end
+                if dis then f = grey elseif off then f = pressed and DIM2 or DIM else f = pressed and (fill or col) or el.ic or DIM end
                 if not drawM(el.mf, f) then setColor(f); filledCircle(el.cx, el.cy, el.r) end
-                if not off and pressed then
+                if not gone and pressed then
                     if not drawM(el.m, col) then setColor(col); ringCircle(el.cx, el.cy, el.r, el.w or 1) end
                 end
             elseif role == "track" then
@@ -1007,9 +1056,9 @@ local function paintTemplate(widget, ww, wh)
                 elseif not el.mi then
                     noS, noE = f <= 0.001, f >= 0.999
                 end
-                shape(el, off and DIM or col, nil, noS, noE)
+                shape(el, gone and grey or col, nil, noS, noE)
                 if not s.nosrc then
-                    markers[#markers + 1] = { el = el, kind = kind, f = f, col = off and DIM2 or (el.mc or col) }
+                    markers[#markers + 1] = { el = el, kind = kind, f = f, col = dis and grey or off and DIM2 or (el.mc or col) }
                 end
             elseif role == "needle" then
                 local a = math.rad(fracOf("prop", v) * 270 - 135)
@@ -1017,11 +1066,11 @@ local function paintTemplate(widget, ww, wh)
                 -- Zeiger immer 1 px: Ethos glaettet Lua-Linien nicht, breite Schraegen sehen treppig aus
                 local n = { t = "line", x1 = el.x1, y1 = el.y1, w = 1,
                     x2 = el.x1 + dx * math.cos(a) - dy * math.sin(a), y2 = el.y1 + dx * math.sin(a) + dy * math.cos(a) }
-                drawShape(n, off and DIM or col)
+                drawShape(n, gone and grey or col)
             else
                 local fl = fill
-                if off and fill and (fill[1] + fill[2] + fill[3]) > 0 then fl = DIM end
-                shape(el, off and DIM or col, fl)
+                if gone and fill and (fill[1] + fill[2] + fill[3]) > 0 then fl = grey end
+                shape(el, gone and grey or col, fl)
             end
         end
     end
@@ -1081,7 +1130,7 @@ local function wakeup(widget)
     widget.av = av   -- vor readStates: "ohne Funktion" haengt von den Texten der Variante ab
     local st = readStates(widget)
     local parts = { tostring(fm), tostring(av) }
-    for i, s in ipairs(st) do parts[#parts + 1] = s.v .. (s.off and "o" or "") end
+    for i, s in ipairs(st) do parts[#parts + 1] = s.v .. (s.off and "o" or "") .. (s.dis and "d" or "") end
     local key = table.concat(parts, ",")
     if key ~= widget.stateKey then
         widget.stateKey = key
@@ -1408,6 +1457,12 @@ local function configure(widget)
             local l1 = panel:addLine(lbl)
             form.addSourceField(l1, nil, function() return srcOf(widget, c) end, function(v)
                 widget.src[c.name] = v
+                changed(widget)
+            end)
+            form.addSwitchField(panel:addLine(tr("actBy")), nil, function()
+                return actSwitch(widget, c.name) or alwaysOn()
+            end, function(v)
+                setActSwitch(widget, c.name, v)
                 changed(widget)
             end)
             for _, el in ipairs(tpl.el) do
