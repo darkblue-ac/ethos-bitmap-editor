@@ -24,7 +24,8 @@
    "live": {
     "ctl": "Drehen L",
     "kind": "prop",
-    "role": "track"
+    "role": "track",
+    "src": "DrehknL"
    }
   },
   {
@@ -52,7 +53,8 @@
    "live": {
     "ctl": "Hoch/Runter L",
     "kind": "prop",
-    "role": "track"
+    "role": "track",
+    "src": "GasL"
    }
   },
   {
@@ -69,7 +71,8 @@
    "live": {
     "ctl": "Links/Rechts L",
     "kind": "prop",
-    "role": "track"
+    "role": "track",
+    "src": "LenkL"
    }
   },
   {
@@ -110,7 +113,8 @@
     "kind": "prop",
     "role": "label",
     "dyn": true,
-    "mw": 128
+    "mw": 128,
+    "src": "DrehknL"
    }
   },
   {
@@ -131,7 +135,8 @@
     "kind": "prop",
     "role": "label",
     "dyn": true,
-    "mw": 128
+    "mw": 128,
+    "src": "GasL"
    }
   },
   {
@@ -152,7 +157,8 @@
     "kind": "prop",
     "role": "label",
     "dyn": true,
-    "mw": 128
+    "mw": 128,
+    "src": "LenkL"
    }
   },
   {
@@ -175,7 +181,8 @@
    "live": {
     "ctl": "Drehen R",
     "kind": "prop",
-    "role": "track"
+    "role": "track",
+    "src": "DrehknR"
    }
   },
   {
@@ -203,7 +210,8 @@
    "live": {
     "ctl": "Hoch/Runter R",
     "kind": "prop",
-    "role": "track"
+    "role": "track",
+    "src": "Gas R"
    }
   },
   {
@@ -220,7 +228,8 @@
    "live": {
     "ctl": "Links/Rechts R",
     "kind": "prop",
-    "role": "track"
+    "role": "track",
+    "src": "Lenken R"
    }
   },
   {
@@ -261,7 +270,8 @@
     "kind": "prop",
     "role": "label",
     "dyn": true,
-    "mw": 128
+    "mw": 128,
+    "src": "DrehknR"
    }
   },
   {
@@ -282,7 +292,8 @@
     "kind": "prop",
     "role": "label",
     "dyn": true,
-    "mw": 128
+    "mw": 128,
+    "src": "Gas R"
    }
   },
   {
@@ -303,7 +314,8 @@
     "kind": "prop",
     "role": "label",
     "dyn": true,
-    "mw": 128
+    "mw": 128,
+    "src": "Lenken R"
    }
   },
   {
@@ -319,7 +331,8 @@
     "ctl": "Schieber L",
     "kind": "prop",
     "role": "track",
-    "mcolor": "#ff9300"
+    "mcolor": "#ff9300",
+    "src": "SchieberL"
    }
   },
   {
@@ -335,7 +348,8 @@
     "ctl": "Schieber R",
     "kind": "prop",
     "role": "track",
-    "mcolor": "#ff9300"
+    "mcolor": "#ff9300",
+    "src": "SchieberR"
    }
   },
   {
@@ -355,7 +369,8 @@
     "ctl": "Schieber L",
     "kind": "prop",
     "role": "label",
-    "dyn": true
+    "dyn": true,
+    "src": "SchieberL"
    }
   },
   {
@@ -375,7 +390,8 @@
     "ctl": "Schieber R",
     "kind": "prop",
     "role": "label",
-    "dyn": true
+    "dyn": true,
+    "src": "SchieberR"
    }
   }
  ]

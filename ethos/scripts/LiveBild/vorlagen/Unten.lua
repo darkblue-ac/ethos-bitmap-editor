@@ -3,14 +3,14 @@
 return {
   v=1, name="Unten", w=592, h=100, bg={0,0,0}, img="bg.png",
   ctl={
-    {name="Drehen L", kind="prop"},
-    {name="Hoch/Runter L", kind="prop"},
-    {name="Links/Rechts L", kind="prop"},
-    {name="Drehen R", kind="prop"},
-    {name="Hoch/Runter R", kind="prop"},
-    {name="Links/Rechts R", kind="prop"},
-    {name="Schieber L", kind="prop"},
-    {name="Schieber R", kind="prop"},
+    {name="Drehen L", kind="prop", src="DrehknL"},
+    {name="Hoch/Runter L", kind="prop", src="GasL"},
+    {name="Links/Rechts L", kind="prop", src="LenkL"},
+    {name="Drehen R", kind="prop", src="DrehknR"},
+    {name="Hoch/Runter R", kind="prop", src="Gas R"},
+    {name="Links/Rechts R", kind="prop", src="Lenken R"},
+    {name="Schieber L", kind="prop", src="SchieberL"},
+    {name="Schieber R", kind="prop", src="SchieberR"},
   },
   el={
     {t="arc", cx=44, cy=46, r=36, a0=204, sw=132, heads=0, w=2, hs=8, c={255,147,0}, ctl=1, role="track", m={"e1.png",10,9}},

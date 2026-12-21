@@ -19,7 +19,7 @@
 -- Werte: die Kennung der Datendatei und der Vorlagenname.
 -- ============================================================
 
-local VERSION = "0.9.7"
+local VERSION = "0.9.8"
 local BASE      = "/scripts/LiveBild/"
 local TPL_DIR   = BASE .. "vorlagen/"
 local DATA_DIR  = BASE .. "modelle/"
@@ -348,6 +348,26 @@ local function textOf(widget, el)
 end
 
 -- Geber eines Eintrags: im Modell gewaehlt, sonst der in der Vorlage eingetragene Schalter (c.src, z. B. "SA")
+-- Falls system.getSource("Name") auf der Funke nicht geht: Schalter und Analoggeber
+-- durchsuchen und den Namen vergleichen (Gross/Klein und Leerzeichen egal). Ergebnis wird gemerkt.
+local function normName(n) return (tostring(n or ""):lower():gsub("%s+", "")) end
+local function findSourceByName(name)
+    local want = normName(name)
+    if want == "" then return nil end
+    for _, cat in ipairs({ CATEGORY_SWITCH, CATEGORY_ANALOG, CATEGORY_SWITCH_POSITION }) do
+        if cat ~= nil then
+            for m = 0, 127 do
+                local ok, src = pcall(system.getSource, { category = cat, member = m })
+                if ok and src then
+                    local ok2, nm = pcall(function() return src:name() end)
+                    if ok2 and normName(nm) == want then return src end
+                end
+            end
+        end
+    end
+    return nil
+end
+
 local function srcOf(widget, c)
     local s = widget.src[c.name]
     if s ~= nil then return s end
@@ -357,6 +377,7 @@ local function srcOf(widget, c)
     if t == nil then
         local ok, r = pcall(system.getSource, c.src)
         t = (ok and r) or false
+        if not t then t = findSourceByName(c.src) or false end
         widget.tsrc[c.name] = t
     end
     return t or nil

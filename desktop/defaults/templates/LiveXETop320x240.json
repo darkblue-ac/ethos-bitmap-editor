@@ -23,7 +23,8 @@
     "role": "label",
     "dyn": true,
     "fg": "h",
-    "mw": 49
+    "mw": 49,
+    "src": "SLO1"
    }
   },
   {
@@ -38,7 +39,8 @@
    "live": {
     "ctl": "Schalter 1",
     "kind": "sw",
-    "role": "track"
+    "role": "track",
+    "src": "SLO1"
    }
   },
   {
@@ -62,7 +64,8 @@
     "dyn": true,
     "fg": "p",
     "acolor": "#ffffff",
-    "mw": 43
+    "mw": 43,
+    "src": "SLO1"
    }
   },
   {
@@ -86,7 +89,8 @@
     "dyn": true,
     "fg": "p",
     "acolor": "#ffffff",
-    "mw": 43
+    "mw": 43,
+    "src": "SLO1"
    }
   },
   {
@@ -110,7 +114,8 @@
     "dyn": true,
     "fg": "p",
     "acolor": "#ffffff",
-    "mw": 43
+    "mw": 43,
+    "src": "SLO1"
    }
   },
   {
@@ -132,7 +137,8 @@
     "role": "label",
     "dyn": true,
     "fg": "h",
-    "mw": 49
+    "mw": 49,
+    "src": "TLU1"
    }
   },
   {
@@ -147,7 +153,8 @@
    "live": {
     "ctl": "Taster 1",
     "kind": "ta",
-    "role": "track"
+    "role": "track",
+    "src": "TLU1"
    }
   },
   {
@@ -170,7 +177,8 @@
     "pos": -1,
     "dyn": true,
     "fg": "p",
-    "mw": 43
+    "mw": 43,
+    "src": "TLU1"
    }
   },
   {
@@ -193,7 +201,8 @@
     "pos": 1,
     "dyn": true,
     "fg": "p",
-    "mw": 43
+    "mw": 43,
+    "src": "TLU1"
    }
   },
   {
@@ -215,7 +224,8 @@
     "role": "label",
     "dyn": true,
     "fg": "h",
-    "mw": 49
+    "mw": 49,
+    "src": "SLO2"
    }
   },
   {
@@ -230,7 +240,8 @@
    "live": {
     "ctl": "Schalter 2",
     "kind": "sw",
-    "role": "track"
+    "role": "track",
+    "src": "SLO2"
    }
   },
   {
@@ -254,7 +265,8 @@
     "dyn": true,
     "fg": "p",
     "acolor": "#ffffff",
-    "mw": 43
+    "mw": 43,
+    "src": "SLO2"
    }
   },
   {
@@ -278,7 +290,8 @@
     "dyn": true,
     "fg": "p",
     "acolor": "#ffffff",
-    "mw": 43
+    "mw": 43,
+    "src": "SLO2"
    }
   },
   {
@@ -302,7 +315,8 @@
     "dyn": true,
     "fg": "p",
     "acolor": "#ffffff",
-    "mw": 43
+    "mw": 43,
+    "src": "SLO2"
    }
   },
   {
@@ -324,7 +338,8 @@
     "role": "label",
     "dyn": true,
     "fg": "h",
-    "mw": 49
+    "mw": 49,
+    "src": "TLU2"
    }
   },
   {
@@ -339,7 +354,8 @@
    "live": {
     "ctl": "Taster 2",
     "kind": "ta",
-    "role": "track"
+    "role": "track",
+    "src": "TLU2"
    }
   },
   {
@@ -362,7 +378,8 @@
     "pos": -1,
     "dyn": true,
     "fg": "p",
-    "mw": 43
+    "mw": 43,
+    "src": "TLU2"
    }
   },
   {
@@ -385,7 +402,8 @@
     "pos": 1,
     "dyn": true,
     "fg": "p",
-    "mw": 43
+    "mw": 43,
+    "src": "TLU2"
    }
   },
   {
@@ -407,7 +425,8 @@
     "role": "label",
     "dyn": true,
     "fg": "h",
-    "mw": 49
+    "mw": 49,
+    "src": "SLO3"
    }
   },
   {
@@ -422,7 +441,8 @@
    "live": {
     "ctl": "Schalter 3",
     "kind": "sw",
-    "role": "track"
+    "role": "track",
+    "src": "SLO3"
    }
   },
   {
@@ -446,7 +466,8 @@
     "dyn": true,
     "fg": "p",
     "acolor": "#ffffff",
-    "mw": 43
+    "mw": 43,
+    "src": "SLO3"
    }
   },
   {
@@ -470,7 +491,8 @@
     "dyn": true,
     "fg": "p",
     "acolor": "#ffffff",
-    "mw": 43
+    "mw": 43,
+    "src": "SLO3"
    }
   },
   {
@@ -492,7 +514,8 @@
     "role": "label",
     "dyn": true,
     "fg": "h",
-    "mw": 49
+    "mw": 49,
+    "src": "TLU3"
    }
   },
   {
@@ -507,7 +530,8 @@
    "live": {
     "ctl": "Taster 3",
     "kind": "ta",
-    "role": "track"
+    "role": "track",
+    "src": "TLU3"
    }
   },
   {
@@ -530,7 +554,8 @@
     "pos": -1,
     "dyn": true,
     "fg": "p",
-    "mw": 43
+    "mw": 43,
+    "src": "TLU3"
    }
   },
   {
@@ -553,7 +578,8 @@
     "pos": 1,
     "dyn": true,
     "fg": "p",
-    "mw": 43
+    "mw": 43,
+    "src": "TLU3"
    }
   },
   {
@@ -575,7 +601,8 @@
     "role": "label",
     "dyn": true,
     "fg": "h",
-    "mw": 49
+    "mw": 49,
+    "src": "SRO1"
    }
   },
   {
@@ -590,7 +617,8 @@
    "live": {
     "ctl": "Schalter 4",
     "kind": "sw",
-    "role": "track"
+    "role": "track",
+    "src": "SRO1"
    }
   },
   {
@@ -614,7 +642,8 @@
     "dyn": true,
     "fg": "p",
     "acolor": "#ffffff",
-    "mw": 43
+    "mw": 43,
+    "src": "SRO1"
    }
   },
   {
@@ -638,7 +667,8 @@
     "dyn": true,
     "fg": "p",
     "acolor": "#ffffff",
-    "mw": 43
+    "mw": 43,
+    "src": "SRO1"
    }
   },
   {
@@ -660,7 +690,8 @@
     "role": "label",
     "dyn": true,
     "fg": "h",
-    "mw": 49
+    "mw": 49,
+    "src": "TRU1"
    }
   },
   {
@@ -675,7 +706,8 @@
    "live": {
     "ctl": "Taster 4",
     "kind": "ta",
-    "role": "track"
+    "role": "track",
+    "src": "TRU1"
    }
   },
   {
@@ -698,7 +730,8 @@
     "pos": -1,
     "dyn": true,
     "fg": "p",
-    "mw": 43
+    "mw": 43,
+    "src": "TRU1"
    }
   },
   {
@@ -721,7 +754,8 @@
     "pos": 1,
     "dyn": true,
     "fg": "p",
-    "mw": 43
+    "mw": 43,
+    "src": "TRU1"
    }
   },
   {
@@ -743,7 +777,8 @@
     "role": "label",
     "dyn": true,
     "fg": "h",
-    "mw": 49
+    "mw": 49,
+    "src": "SRO2"
    }
   },
   {
@@ -758,7 +793,8 @@
    "live": {
     "ctl": "Schalter 5",
     "kind": "sw",
-    "role": "track"
+    "role": "track",
+    "src": "SRO2"
    }
   },
   {
@@ -782,7 +818,8 @@
     "dyn": true,
     "fg": "p",
     "acolor": "#ffffff",
-    "mw": 43
+    "mw": 43,
+    "src": "SRO2"
    }
   },
   {
@@ -806,7 +843,8 @@
     "dyn": true,
     "fg": "p",
     "acolor": "#ffffff",
-    "mw": 43
+    "mw": 43,
+    "src": "SRO2"
    }
   },
   {
@@ -830,7 +868,8 @@
     "dyn": true,
     "fg": "p",
     "acolor": "#ffffff",
-    "mw": 43
+    "mw": 43,
+    "src": "SRO2"
    }
   },
   {
@@ -852,7 +891,8 @@
     "role": "label",
     "dyn": true,
     "fg": "h",
-    "mw": 49
+    "mw": 49,
+    "src": "TRU2"
    }
   },
   {
@@ -867,7 +907,8 @@
    "live": {
     "ctl": "Taster 5",
     "kind": "ta",
-    "role": "track"
+    "role": "track",
+    "src": "TRU2"
    }
   },
   {
@@ -890,7 +931,8 @@
     "pos": -1,
     "dyn": true,
     "fg": "p",
-    "mw": 43
+    "mw": 43,
+    "src": "TRU2"
    }
   },
   {
@@ -913,7 +955,8 @@
     "pos": 1,
     "dyn": true,
     "fg": "p",
-    "mw": 43
+    "mw": 43,
+    "src": "TRU2"
    }
   },
   {
@@ -935,7 +978,8 @@
     "role": "label",
     "dyn": true,
     "fg": "h",
-    "mw": 49
+    "mw": 49,
+    "src": "SRO3"
    }
   },
   {
@@ -950,7 +994,8 @@
    "live": {
     "ctl": "Schalter 6",
     "kind": "sw",
-    "role": "track"
+    "role": "track",
+    "src": "SRO3"
    }
   },
   {
@@ -974,7 +1019,8 @@
     "dyn": true,
     "fg": "p",
     "acolor": "#ffffff",
-    "mw": 43
+    "mw": 43,
+    "src": "SRO3"
    }
   },
   {
@@ -998,7 +1044,8 @@
     "dyn": true,
     "fg": "p",
     "acolor": "#ffffff",
-    "mw": 43
+    "mw": 43,
+    "src": "SRO3"
    }
   },
   {
@@ -1022,7 +1069,8 @@
     "dyn": true,
     "fg": "p",
     "acolor": "#ffffff",
-    "mw": 43
+    "mw": 43,
+    "src": "SRO3"
    }
   },
   {
@@ -1044,7 +1092,8 @@
     "role": "label",
     "dyn": true,
     "fg": "h",
-    "mw": 49
+    "mw": 49,
+    "src": "TRU3"
    }
   },
   {
@@ -1059,7 +1108,8 @@
    "live": {
     "ctl": "Taster 6",
     "kind": "ta",
-    "role": "track"
+    "role": "track",
+    "src": "TRU3"
    }
   },
   {
@@ -1082,7 +1132,8 @@
     "pos": -1,
     "dyn": true,
     "fg": "p",
-    "mw": 43
+    "mw": 43,
+    "src": "TRU3"
    }
   },
   {
@@ -1105,7 +1156,8 @@
     "pos": 1,
     "dyn": true,
     "fg": "p",
-    "mw": 43
+    "mw": 43,
+    "src": "TRU3"
    }
   },
   {
@@ -1131,7 +1183,8 @@
    "live": {
     "ctl": "Poti L1",
     "kind": "prop",
-    "role": "sym"
+    "role": "sym",
+    "src": "PotLO"
    }
   },
   {
@@ -1146,7 +1199,8 @@
    "live": {
     "ctl": "Poti L1",
     "kind": "prop",
-    "role": "needle"
+    "role": "needle",
+    "src": "PotLO"
    }
   },
   {
@@ -1167,7 +1221,8 @@
     "kind": "prop",
     "role": "label",
     "dyn": true,
-    "mw": 70
+    "mw": 70,
+    "src": "PotLO"
    }
   },
   {
@@ -1183,7 +1238,8 @@
    "live": {
     "ctl": "Poti R1",
     "kind": "prop",
-    "role": "sym"
+    "role": "sym",
+    "src": "PotRO"
    }
   },
   {
@@ -1198,7 +1254,8 @@
    "live": {
     "ctl": "Poti R1",
     "kind": "prop",
-    "role": "needle"
+    "role": "needle",
+    "src": "PotRO"
    }
   },
   {
@@ -1219,7 +1276,8 @@
     "kind": "prop",
     "role": "label",
     "dyn": true,
-    "mw": 70
+    "mw": 70,
+    "src": "PotRO"
    }
   },
   {
@@ -1247,7 +1305,8 @@
    "live": {
     "ctl": "Poti L2",
     "kind": "prop",
-    "role": "sym"
+    "role": "sym",
+    "src": "PotLU"
    }
   },
   {
@@ -1262,7 +1321,8 @@
    "live": {
     "ctl": "Poti L2",
     "kind": "prop",
-    "role": "needle"
+    "role": "needle",
+    "src": "PotLU"
    }
   },
   {
@@ -1283,7 +1343,8 @@
     "kind": "prop",
     "role": "label",
     "dyn": true,
-    "mw": 40
+    "mw": 40,
+    "src": "PotLU"
    }
   },
   {
@@ -1299,7 +1360,8 @@
    "live": {
     "ctl": "Poti R2",
     "kind": "prop",
-    "role": "sym"
+    "role": "sym",
+    "src": "PotRU"
    }
   },
   {
@@ -1314,7 +1376,8 @@
    "live": {
     "ctl": "Poti R2",
     "kind": "prop",
-    "role": "needle"
+    "role": "needle",
+    "src": "PotRU"
    }
   },
   {
@@ -1335,7 +1398,8 @@
     "kind": "prop",
     "role": "label",
     "dyn": true,
-    "mw": 40
+    "mw": 40,
+    "src": "PotRU"
    }
   },
   {
@@ -1376,7 +1440,8 @@
    "live": {
     "ctl": "Seite L",
     "kind": "prop",
-    "role": "track"
+    "role": "track",
+    "src": "DrehgebL"
    }
   },
   {
@@ -1397,7 +1462,8 @@
     "kind": "prop",
     "role": "label",
     "dyn": true,
-    "mw": 58
+    "mw": 58,
+    "src": "DrehgebL"
    }
   },
   {
@@ -1418,7 +1484,8 @@
     "kind": "prop",
     "role": "label",
     "dyn": true,
-    "mw": 58
+    "mw": 58,
+    "src": "DrehgebL"
    }
   },
   {
@@ -1441,7 +1508,8 @@
    "live": {
     "ctl": "Seite R",
     "kind": "prop",
-    "role": "track"
+    "role": "track",
+    "src": "DrehgebR"
    }
   },
   {
@@ -1462,7 +1530,8 @@
     "kind": "prop",
     "role": "label",
     "dyn": true,
-    "mw": 58
+    "mw": 58,
+    "src": "DrehgebR"
    }
   },
   {
@@ -1483,7 +1552,8 @@
     "kind": "prop",
     "role": "label",
     "dyn": true,
-    "mw": 58
+    "mw": 58,
+    "src": "DrehgebR"
    }
   },
   {
@@ -1499,7 +1569,8 @@
    "live": {
     "ctl": "Knopf links",
     "kind": "ta",
-    "role": "sym"
+    "role": "sym",
+    "src": "TKnL"
    }
   },
   {
@@ -1515,7 +1586,8 @@
    "live": {
     "ctl": "Knopf links",
     "kind": "ta",
-    "role": "press"
+    "role": "press",
+    "src": "TKnL"
    }
   },
   {
@@ -1536,7 +1608,8 @@
     "kind": "ta",
     "role": "label",
     "dyn": true,
-    "mw": 45
+    "mw": 45,
+    "src": "TKnL"
    }
   },
   {
@@ -1552,7 +1625,8 @@
    "live": {
     "ctl": "Knopf rechts",
     "kind": "ta",
-    "role": "sym"
+    "role": "sym",
+    "src": "TKnR"
    }
   },
   {
@@ -1568,7 +1642,8 @@
    "live": {
     "ctl": "Knopf rechts",
     "kind": "ta",
-    "role": "press"
+    "role": "press",
+    "src": "TKnR"
    }
   },
   {
@@ -1589,7 +1664,8 @@
     "kind": "ta",
     "role": "label",
     "dyn": true,
-    "mw": 45
+    "mw": 45,
+    "src": "TKnR"
    }
   },
   {
