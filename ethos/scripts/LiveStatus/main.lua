@@ -19,7 +19,7 @@
 -- Werte: die Kennung der Datendatei und der Vorlagenname.
 -- ============================================================
 
-local VERSION = "0.13.0"
+local VERSION = "0.13.1"
 local BASE      = "/scripts/LiveStatus/"
 local OLD_BASE  = "/scripts/LiveBild/"   -- frueherer Name
 local PROP_MID  = 40   -- Toleranz um die Mitte bei proportionalen Gebern (von +/-1024)
@@ -1082,19 +1082,19 @@ local function configure(widget)
     end
     local ww, wh = widget.ww or 0, widget.wh or 0
     local function fits(f) return fitsSize(f, ww, wh) end
-    table.sort(fmts, function(a, b)
-        local fa, fb = fits(a), fits(b)
-        if fa ~= fb then return fa end
-        return a.w * a.h > b.w * b.h
-    end)
+    -- Stefan 2026-12-21: nach Namen sortiert (XE bei XE, Xlite bei Xlite); passendes ist vorausgewaehlt
+    local function fname(f) return FMT_NAMES[f.key] or f.key end
+    table.sort(fmts, function(a, b) return fname(a):lower() < fname(b):lower() end)
     if not widget.fmtSel then
         local cur = widget.tplName and templateSize(widget.tplName)
-        widget.fmtSel = cur and (cur.w .. "x" .. cur.h) or (fmts[1] and fmts[1].key)
+        local fit
+        for _, f in ipairs(fmts) do if fits(f) then fit = f; break end end
+        widget.fmtSel = cur and (cur.w .. "x" .. cur.h) or (fit and fit.key) or (fmts[1] and fmts[1].key)
     end
     if #fmts > 1 then
         local fc = {}
         for i, f in ipairs(fmts) do
-            fc[#fc + 1] = { (FMT_NAMES[f.key] or f.key) .. (fits(f) and (" (" .. tr("fits") .. ")") or ""), i }
+            fc[#fc + 1] = { fname(f) .. (fits(f) and (" (" .. tr("fits") .. ")") or ""), i }
         end
         local lf = form.addLine(tr("format"))
         form.addChoiceField(lf, nil, fc, function()

@@ -229,7 +229,9 @@ def main():
     print('   Vorlagen:', names)
     check(names == ['Links', 'Rechts'], 'nur passende Vorlagen (Xlite-Panel) gelistet, als Links/Rechts')
     fch = find(S['form'], 'addChoiceField', 'Format')
-    check(fch is not None and str(fch['args'][0][1][1]).startswith('Xlite-Panel') and any(str(fch['args'][0][i][1]).startswith('XE-Top') for i in range(1, len(fch['args'][0]) + 1)), 'Formatnamen, passendes Format oben')
+    fl = [str(fch['args'][0][i][1]) for i in range(1, len(fch['args'][0]) + 1)] if fch else []
+    print('   Formate:', fl)
+    check([x.split(' ')[0] for x in fl] == ['XE-Gimbals', 'XE-Top', 'Xlite-Gimbals', 'Xlite-Panel'] and fl[3].endswith(')'), 'Formate nach Namen sortiert, passendes markiert')
     ch['args'][2](names.index('Rechts') + 1)
     check(w.tplName == 'PanelRechts' and w.tpl is not None, 'Vorlage geladen')
     check(w.id == 'Actros_PanelRechts' and os.path.exists(f'{ROOT}/scripts/LiveStatusModelle/{w.id}.lua'), f'Datendatei LiveStatusModelle/<Modell>_<Vorlage>.lua angelegt ({w.id})')
