@@ -252,7 +252,7 @@ def main():
     if not NOIMG: check(S.get('masks', 0) > 0 and S.get('loaded'), 'Hintergrundbild und Masken benutzt')
     check(T.get('an') == (255, 255, 255), 'Licht "an" aktiv weiss')
     check(T.get('aus') == (70, 70, 70), 'Licht "aus" inaktiv grau')
-    check(T.get('Scheinw.') == (160, 160, 160), 'geaenderte Ueberschrift')
+    check(T.get('Scheinw.') == (255, 255, 255), 'geaenderte Ueberschrift (weiss)')
     check('Hupe' not in T, 'Hupe ohne Quelle: kein Text')
     check(T.get('2. Gang') == (255, 255, 255) and T.get('Kriech') == (70, 70, 70), 'Getriebe Mitte aktiv')
     # Schalter, die -100/0/100 liefern (auf der Funke gesehen)

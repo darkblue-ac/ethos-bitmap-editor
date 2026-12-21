@@ -19,7 +19,7 @@
 -- Werte: die Kennung der Datendatei und der Vorlagenname.
 -- ============================================================
 
-local VERSION = "0.10.0"
+local VERSION = "0.10.1"
 local BASE      = "/scripts/LiveBild/"
 local TPL_DIR   = BASE .. "vorlagen/"
 local DATA_DIR  = BASE .. "modelle/"
@@ -634,6 +634,17 @@ local function fontFor(widget, el, txt)
     local maxW = math.huge
     if el.mw then maxW = el.mw * S + 2 elseif el.tw then maxW = el.tw * 1.2 * S + 2 end  -- 20 % Luft: Ethos-Schrift ist etwas breiter
     local smallest = widget.fonts[1]
+    -- Vorlage verlangt fett (Editor-Haken "fett"): erst nur fette Schriften probieren
+    if el.bold then
+        for i = #widget.fonts, 1, -1 do
+            local e = widget.fonts[i]
+            if e.bold and e.h <= target then
+                lcd.font(e.f)
+                local tw = lcd.getTextSize(txt)
+                if el.vert or tw <= maxW then return e end
+            end
+        end
+    end
     for i = #widget.fonts, 1, -1 do
         local e = widget.fonts[i]
         if e.h <= target then
