@@ -1,0 +1,376 @@
+{
+ "width": 100,
+ "height": 228,
+ "bg": "#000000",
+ "smoothEdges": true,
+ "live": {
+  "name": "PanelRechts",
+  "fmt": "Xlite-Panel",
+  "label": "Rechts"
+ },
+ "elements": [
+  {
+   "type": "line",
+   "x1": 89,
+   "y1": 6,
+   "x2": 89,
+   "y2": 50,
+   "color": "#ffffff",
+   "strokeWidth": 2,
+   "id": 1,
+   "live": {
+    "ctl": "Schalter oben",
+    "kind": "sw",
+    "role": "track",
+    "src": "SD"
+   }
+  },
+  {
+   "type": "text",
+   "x": 80,
+   "y": 2,
+   "text": "an",
+   "fontSize": 16,
+   "fontFamily": "Arial",
+   "align": "right",
+   "color": "#ffffff",
+   "bold": true,
+   "rotation": 0,
+   "vertical": false,
+   "id": 2,
+   "live": {
+    "ctl": "Schalter oben",
+    "kind": "sw",
+    "role": "pos",
+    "pos": -1,
+    "dyn": true,
+    "mw": 76,
+    "fg": "p1",
+    "acolor": "#ffffff",
+    "src": "SD"
+   }
+  },
+  {
+   "type": "text",
+   "x": 6,
+   "y": 19,
+   "text": "Licht",
+   "fontSize": 16,
+   "fontFamily": "Arial",
+   "align": "left",
+   "color": "#ffffff",
+   "bold": true,
+   "rotation": 0,
+   "vertical": false,
+   "id": 3,
+   "live": {
+    "ctl": "Schalter oben",
+    "kind": "sw",
+    "role": "label",
+    "dyn": true,
+    "mw": 74,
+    "src": "SD"
+   }
+  },
+  {
+   "type": "text",
+   "x": 80,
+   "y": 36,
+   "text": "aus",
+   "fontSize": 16,
+   "fontFamily": "Arial",
+   "align": "right",
+   "color": "#ffffff",
+   "bold": true,
+   "rotation": 0,
+   "vertical": false,
+   "id": 4,
+   "live": {
+    "ctl": "Schalter oben",
+    "kind": "sw",
+    "role": "pos",
+    "pos": 1,
+    "dyn": true,
+    "mw": 76,
+    "fg": "p1",
+    "acolor": "#ffffff",
+    "src": "SD"
+   }
+  },
+  {
+   "type": "line",
+   "x1": 4,
+   "y1": 56,
+   "x2": 96,
+   "y2": 56,
+   "color": "#ffffff",
+   "strokeWidth": 1,
+   "id": 5
+  },
+  {
+   "type": "circle",
+   "cx": 78,
+   "cy": 77,
+   "r": 12,
+   "color": "#00f900",
+   "strokeWidth": 2,
+   "filled": false,
+   "fillColor": "#00f900",
+   "id": 6,
+   "live": {
+    "ctl": "Taster",
+    "kind": "ta",
+    "role": "sym",
+    "src": "SF"
+   }
+  },
+  {
+   "type": "circle",
+   "cx": 78,
+   "cy": 77,
+   "r": 5,
+   "color": "#00f900",
+   "strokeWidth": 1,
+   "filled": true,
+   "fillColor": "#00f900",
+   "id": 7,
+   "live": {
+    "ctl": "Taster",
+    "kind": "ta",
+    "role": "press",
+    "src": "SF"
+   }
+  },
+  {
+   "type": "text",
+   "x": 6,
+   "y": 69,
+   "text": "Hupe",
+   "fontSize": 16,
+   "fontFamily": "Arial",
+   "align": "left",
+   "color": "#ffffff",
+   "bold": true,
+   "rotation": 0,
+   "vertical": false,
+   "id": 8,
+   "live": {
+    "ctl": "Taster",
+    "kind": "ta",
+    "role": "label",
+    "dyn": true,
+    "mw": 58,
+    "src": "SF"
+   }
+  },
+  {
+   "type": "line",
+   "x1": 4,
+   "y1": 97,
+   "x2": 96,
+   "y2": 97,
+   "color": "#ffffff",
+   "strokeWidth": 1,
+   "id": 9
+  },
+  {
+   "type": "text",
+   "x": 50,
+   "y": 109,
+   "text": "Lautstärke",
+   "fontSize": 15,
+   "fontFamily": "Arial",
+   "align": "center",
+   "color": "#ff9300",
+   "bold": true,
+   "rotation": 0,
+   "vertical": false,
+   "id": 10,
+   "live": {
+    "ctl": "Drehgeber",
+    "kind": "prop",
+    "role": "label",
+    "dyn": true,
+    "mw": 92,
+    "src": "L2|DrehgebR"
+   }
+  },
+  {
+   "type": "arrow",
+   "x1": 8,
+   "y1": 136,
+   "x2": 92,
+   "y2": 136,
+   "color": "#ff9300",
+   "strokeWidth": 2,
+   "arrowSides": "none",
+   "headSize": 8,
+   "id": 11,
+   "live": {
+    "ctl": "Drehgeber",
+    "kind": "prop",
+    "role": "track",
+    "src": "L2|DrehgebR"
+   }
+  },
+  {
+   "type": "text",
+   "x": 5,
+   "y": 147,
+   "text": "leise",
+   "fontSize": 13,
+   "fontFamily": "Arial",
+   "align": "left",
+   "color": "#ff9300",
+   "bold": true,
+   "rotation": 0,
+   "vertical": false,
+   "id": 12,
+   "live": {
+    "ctl": "Drehgeber",
+    "kind": "prop",
+    "role": "pos",
+    "pos": -1,
+    "dyn": true,
+    "mw": 44,
+    "fg": "p3",
+    "src": "L2|DrehgebR"
+   }
+  },
+  {
+   "type": "text",
+   "x": 95,
+   "y": 147,
+   "text": "laut",
+   "fontSize": 13,
+   "fontFamily": "Arial",
+   "align": "right",
+   "color": "#ff9300",
+   "bold": true,
+   "rotation": 0,
+   "vertical": false,
+   "id": 13,
+   "live": {
+    "ctl": "Drehgeber",
+    "kind": "prop",
+    "role": "pos",
+    "pos": 1,
+    "dyn": true,
+    "mw": 44,
+    "fg": "p3",
+    "src": "L2|DrehgebR"
+   }
+  },
+  {
+   "type": "line",
+   "x1": 4,
+   "y1": 165,
+   "x2": 96,
+   "y2": 165,
+   "color": "#ffffff",
+   "strokeWidth": 1,
+   "id": 14
+  },
+  {
+   "type": "line",
+   "x1": 89,
+   "y1": 172,
+   "x2": 89,
+   "y2": 216,
+   "color": "#ffffff",
+   "strokeWidth": 2,
+   "id": 15,
+   "live": {
+    "ctl": "Schalter unten",
+    "kind": "sw",
+    "role": "track",
+    "src": "SB"
+   }
+  },
+  {
+   "type": "text",
+   "x": 80,
+   "y": 168,
+   "text": "1. Gang",
+   "fontSize": 16,
+   "fontFamily": "Arial",
+   "align": "right",
+   "color": "#ffffff",
+   "bold": true,
+   "rotation": 0,
+   "vertical": false,
+   "id": 16,
+   "live": {
+    "ctl": "Schalter unten",
+    "kind": "sw",
+    "role": "pos",
+    "pos": -1,
+    "dyn": true,
+    "mw": 76,
+    "fg": "p4",
+    "acolor": "#ffffff",
+    "src": "SB"
+   }
+  },
+  {
+   "type": "text",
+   "x": 80,
+   "y": 185,
+   "text": "2. Gang",
+   "fontSize": 16,
+   "fontFamily": "Arial",
+   "align": "right",
+   "color": "#ffffff",
+   "bold": true,
+   "rotation": 0,
+   "vertical": false,
+   "id": 17,
+   "live": {
+    "ctl": "Schalter unten",
+    "kind": "sw",
+    "role": "pos",
+    "pos": 0,
+    "dyn": true,
+    "mw": 76,
+    "fg": "p4",
+    "acolor": "#ffffff",
+    "src": "SB"
+   }
+  },
+  {
+   "type": "text",
+   "x": 80,
+   "y": 202,
+   "text": "3. Gang",
+   "fontSize": 16,
+   "fontFamily": "Arial",
+   "align": "right",
+   "color": "#ffffff",
+   "bold": true,
+   "rotation": 0,
+   "vertical": false,
+   "id": 18,
+   "live": {
+    "ctl": "Schalter unten",
+    "kind": "sw",
+    "role": "pos",
+    "pos": 1,
+    "dyn": true,
+    "mw": 76,
+    "fg": "p4",
+    "acolor": "#ffffff",
+    "src": "SB"
+   }
+  },
+  {
+   "type": "line",
+   "x1": 4,
+   "y1": 227,
+   "x2": 96,
+   "y2": 227,
+   "color": "#ffffff",
+   "strokeWidth": 1,
+   "id": 19
+  }
+ ]
+}
