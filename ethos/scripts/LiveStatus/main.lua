@@ -19,7 +19,7 @@
 -- Werte: die Kennung der Datendatei und der Vorlagenname.
 -- ============================================================
 
-local VERSION = "0.13.3"
+local VERSION = "0.14.0"
 local BASE      = "/scripts/LiveStatus/"
 local OLD_BASE  = "/scripts/LiveBild/"   -- frueherer Name
 local PROP_MID  = 40   -- Toleranz um die Mitte bei proportionalen Gebern (von +/-1024)
@@ -656,11 +656,18 @@ end
 
 -- Groesste Ethos-Schrift, die nicht hoeher als die Editor-Schrift ist und
 -- in die Breite passt, die der Text im Editor hatte (oder mw).
+-- Hochkant mit mh: kleinster Buchstabenabstand als Anteil der Schrifthoehe
+local VERT_MIN = 0.8
+local UTF8_CH = "[%z\1-\127\194-\244][\128-\191]*"
+local function charCount(txt) local n = 0; for _ in txt:gmatch(UTF8_CH) do n = n + 1 end; return n end
+
 local function fontFor(widget, el, txt)
     local target = (el.size or 16) * S * 1.25 + 1
     local maxW = math.huge
     if el.mw then maxW = el.mw * S + 2 elseif el.tw then maxW = el.tw * 1.2 * S + 2 end  -- 20 % Luft: Ethos-Schrift ist etwas breiter
     local smallest = widget.fonts[1]
+    -- Hochkant mit fester Hoehe (mh): alle Buchstaben muessen untereinander passen
+    if el.vert and el.mh then target = math.min(target, el.mh * S / (VERT_MIN * math.max(1, charCount(txt)))) end
     -- Vorlage verlangt fett (Editor-Haken "fett"): erst nur fette Schriften probieren
     if el.bold then
         for i = #widget.fonts, 1, -1 do
@@ -703,7 +710,20 @@ local function drawText(widget, el, txt, small)
     local fe = (el.fg and widget.fgFont and widget.fgFont[el.fg]) or fontFor(widget, el, txt)
     if fe then lcd.font(fe.f) end
     local flags = (el.al == "c" and CENTERED) or (el.al == "r" and RIGHT) or LEFT
-    if el.vert then
+    if el.vert and el.my and fe then
+        -- Buchstabensaeule auf die Mitte my zentriert, Hoehe mh ausgenutzt
+        local n = charCount(txt)
+        local lh = fe.h * 0.95
+        if el.mh and n > 1 then lh = math.min(lh, (el.mh * S - VERT_MIN * fe.h) / (n - 1)) end
+        local y0 = Y(el.my) - (n - 1) * lh / 2 - fe.h / 2
+        local i = 0
+        for ch in txt:gmatch(UTF8_CH) do
+            lcd.drawText(math.floor(X(el.x) + 0.5), math.floor(y0 + i * lh + 0.5), ch, CENTERED)
+            i = i + 1
+        end
+    elseif el.my and fe then
+        lcd.drawText(math.floor(X(el.x) + 0.5), math.floor(Y(el.my) - fe.h / 2 + 0.5), txt, flags)
+    elseif el.vert then
         local lh = (el.size or 16) * 0.95
         local i = 0
         for ch in txt:gmatch("[%z\1-\127\194-\244][\128-\191]*") do

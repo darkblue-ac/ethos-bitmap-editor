@@ -1054,6 +1054,11 @@
       if(L && el.type==='text' && L.dyn) p.push(`dyn=true`, `key="t${el.id}"`);
       if(L && el.type==='text' && L.fg) p.push(`fg=${luaStr(L.fg)}`);
       if(L && el.type==='text' && (L.va==='b')) p.push('va="b"');
+      if(L && el.type==='text' && L.va==='m'){
+        // Mitte der Textzeile (bzw. der Buchstabensäule): die Funke zentriert ihre Schrift genau darauf
+        p.push(`my=${rnd(el.y + textLocalSize(el).h/2)}`);
+        if(el.vertical && +L.mh>0) p.push(`mh=${Math.round(L.mh)}`);
+      }
       const A = assets && assets[el.id];
       if(A) Object.keys(A).forEach(k=>p.push(`${k}={"${A[k][0]}",${A[k][1]},${A[k][2]}}`));
       lines.push('    {' + p.join(', ') + '},');
