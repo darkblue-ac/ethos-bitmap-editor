@@ -3,9 +3,9 @@
 return {
   v=1, name="PanelRechts", w=100, h=228, bg={0,0,0}, img="bg.png",
   ctl={
-    {name="Licht", kind="sw"},
-    {name="Hupe", kind="ta", src="VarT6"},
-    {name="Getriebe", kind="sw"},
+    {name="Licht", kind="sw", src="SD"},
+    {name="Hupe", kind="ta", src="SF"},
+    {name="Getriebe", kind="sw", src="SB"},
     {name="Lautstärke", kind="prop", src="L2|DrehgebR"},
   },
   el={

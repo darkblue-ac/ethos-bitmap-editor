@@ -16,7 +16,8 @@
    "live": {
     "ctl": "Licht",
     "kind": "sw",
-    "role": "track"
+    "role": "track",
+    "src": "SD"
    }
   },
   {
@@ -38,7 +39,8 @@
     "role": "pos",
     "pos": -1,
     "dyn": true,
-    "acolor": "#ffffff"
+    "acolor": "#ffffff",
+    "src": "SD"
    }
   },
   {
@@ -58,7 +60,8 @@
     "ctl": "Licht",
     "kind": "sw",
     "role": "label",
-    "dyn": true
+    "dyn": true,
+    "src": "SD"
    }
   },
   {
@@ -80,7 +83,8 @@
     "role": "pos",
     "pos": 1,
     "dyn": true,
-    "acolor": "#ffffff"
+    "acolor": "#ffffff",
+    "src": "SD"
    }
   },
   {
@@ -107,7 +111,7 @@
     "ctl": "Hupe",
     "kind": "ta",
     "role": "sym",
-    "src": "VarT6"
+    "src": "SF"
    }
   },
   {
@@ -124,7 +128,7 @@
     "ctl": "Hupe",
     "kind": "ta",
     "role": "press",
-    "src": "VarT6"
+    "src": "SF"
    }
   },
   {
@@ -145,7 +149,7 @@
     "kind": "ta",
     "role": "label",
     "dyn": true,
-    "src": "VarT6"
+    "src": "SF"
    }
   },
   {
@@ -170,7 +174,8 @@
    "live": {
     "ctl": "Getriebe",
     "kind": "sw",
-    "role": "track"
+    "role": "track",
+    "src": "SB"
    }
   },
   {
@@ -192,7 +197,8 @@
     "role": "pos",
     "pos": -1,
     "dyn": true,
-    "acolor": "#ffffff"
+    "acolor": "#ffffff",
+    "src": "SB"
    }
   },
   {
@@ -214,7 +220,8 @@
     "role": "pos",
     "pos": 0,
     "dyn": true,
-    "acolor": "#ffffff"
+    "acolor": "#ffffff",
+    "src": "SB"
    }
   },
   {
@@ -236,7 +243,8 @@
     "role": "pos",
     "pos": 1,
     "dyn": true,
-    "acolor": "#ffffff"
+    "acolor": "#ffffff",
+    "src": "SB"
    }
   },
   {

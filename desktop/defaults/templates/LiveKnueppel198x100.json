@@ -120,7 +120,8 @@
     "ctl": "Blinker",
     "kind": "ta",
     "role": "label",
-    "dyn": true
+    "dyn": true,
+    "src": "VarT5"
    }
   },
   {
@@ -135,7 +136,8 @@
    "live": {
     "ctl": "Blinker",
     "kind": "ta",
-    "role": "track"
+    "role": "track",
+    "src": "VarT5"
    }
   },
   {
@@ -156,7 +158,8 @@
     "kind": "ta",
     "role": "pos",
     "pos": -1,
-    "dyn": true
+    "dyn": true,
+    "src": "VarT5"
    }
   },
   {
@@ -177,7 +180,8 @@
     "kind": "ta",
     "role": "pos",
     "pos": 1,
-    "dyn": true
+    "dyn": true,
+    "src": "VarT5"
    }
   }
  ]

@@ -3,9 +3,9 @@
 return {
   v=1, name="PanelLinks", w=100, h=228, bg={0,0,0}, img="bg.png",
   ctl={
-    {name="Licht", kind="sw"},
-    {name="Hupe", kind="ta", src="VarT5"},
-    {name="Getriebe", kind="sw"},
+    {name="Licht", kind="sw", src="SC"},
+    {name="Hupe", kind="ta", src="SE"},
+    {name="Getriebe", kind="sw", src="SA"},
     {name="Lautstärke", kind="prop", src="L1|DrehgebL"},
   },
   el={
