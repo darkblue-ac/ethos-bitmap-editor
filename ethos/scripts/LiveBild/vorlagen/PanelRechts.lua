@@ -4,9 +4,9 @@ return {
   v=1, name="PanelRechts", w=100, h=228, bg={0,0,0}, img="bg.png",
   ctl={
     {name="Licht", kind="sw"},
-    {name="Hupe", kind="ta"},
+    {name="Hupe", kind="ta", src="VarT6"},
     {name="Getriebe", kind="sw"},
-    {name="Lautstärke", kind="prop"},
+    {name="Lautstärke", kind="prop", src="L2|DrehgebR"},
   },
   el={
     {t="line", x1=89, y1=6, x2=89, y2=50, w=2, c={255,255,255}, ctl=1, role="track", m={"e1.png",88,5}, md={"e2.png",-4.5,-4.5}},

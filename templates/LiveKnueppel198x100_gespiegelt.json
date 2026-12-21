@@ -21,7 +21,8 @@
     "ctl": "Gas",
     "kind": "prop",
     "role": "label",
-    "dyn": true
+    "dyn": true,
+    "src": "GasR"
    }
   },
   {
@@ -49,7 +50,8 @@
    "live": {
     "ctl": "Gas",
     "kind": "prop",
-    "role": "track"
+    "role": "track",
+    "src": "GasR"
    }
   },
   {
@@ -66,7 +68,8 @@
    "live": {
     "ctl": "Lenken",
     "kind": "prop",
-    "role": "track"
+    "role": "track",
+    "src": "LenkenR"
    }
   },
   {
@@ -86,7 +89,8 @@
     "ctl": "Lenken",
     "kind": "prop",
     "role": "label",
-    "dyn": true
+    "dyn": true,
+    "src": "LenkenR"
    }
   },
   {

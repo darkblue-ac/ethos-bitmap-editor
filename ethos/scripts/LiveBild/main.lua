@@ -19,7 +19,7 @@
 -- Werte: die Kennung der Datendatei und der Vorlagenname.
 -- ============================================================
 
-local VERSION = "0.9.8"
+local VERSION = "0.9.9"
 local BASE      = "/scripts/LiveBild/"
 local TPL_DIR   = BASE .. "vorlagen/"
 local DATA_DIR  = BASE .. "modelle/"
@@ -375,9 +375,18 @@ local function srcOf(widget, c)
     widget.tsrc = widget.tsrc or {}
     local t = widget.tsrc[c.name]
     if t == nil then
-        local ok, r = pcall(system.getSource, c.src)
-        t = (ok and r) or false
-        if not t then t = findSourceByName(c.src) or false end
+        -- mehrere Namen moeglich, z. B. "L1|DrehgebL" (interner Name | eigener Name)
+        t = false
+        for nm in c.src:gmatch("[^|]+") do
+            local ok, r = pcall(system.getSource, nm)
+            if ok and r then t = r break end
+        end
+        if not t then
+            for nm in c.src:gmatch("[^|]+") do
+                t = findSourceByName(nm) or false
+                if t then break end
+            end
+        end
         widget.tsrc[c.name] = t
     end
     return t or nil
@@ -1248,12 +1257,12 @@ local function configure(widget)
     for _, i in ipairs(order) do
         local c = tpl.ctl[i]
         local title = c.name
-        if type(c.src) == "string" and c.src ~= "" then title = title .. " (" .. c.src .. ")" end
+        if type(c.src) == "string" and c.src ~= "" then title = title .. " (" .. c.src:match("([^|]+)$") .. ")" end
         local ok, panel = pcall(form.addExpansionPanel, title)
         if ok and panel then
             pcall(function() panel:open(false) end)
             local lbl = tr("source")
-            if type(c.src) == "string" and c.src ~= "" then lbl = lbl .. " (" .. tr("fromTpl") .. ": " .. c.src .. ")" end
+            if type(c.src) == "string" and c.src ~= "" then lbl = lbl .. " (" .. tr("fromTpl") .. ": " .. c.src:match("([^|]+)$") .. ")" end
             local l1 = panel:addLine(lbl)
             form.addSourceField(l1, nil, function() return srcOf(widget, c) end, function(v)
                 widget.src[c.name] = v

@@ -3,8 +3,8 @@
 return {
   v=1, name="Knueppel", w=198, h=100, bg={0,0,0}, img="bg.png",
   ctl={
-    {name="Gas", kind="prop"},
-    {name="Lenken", kind="prop"},
+    {name="Gas", kind="prop", src="GasL"},
+    {name="Lenken", kind="prop", src="LenkenL"},
     {name="Blinker", kind="ta"},
   },
   el={
