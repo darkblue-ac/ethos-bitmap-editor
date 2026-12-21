@@ -43,7 +43,7 @@
   },
   {
    "type": "text",
-   "x": 45,
+   "x": 44,
    "y": 15,
    "text": "Gang 1",
    "fontSize": 13,
@@ -62,12 +62,12 @@
     "dyn": true,
     "fg": "p",
     "acolor": "#ffffff",
-    "mw": 44
+    "mw": 43
    }
   },
   {
    "type": "text",
-   "x": 45,
+   "x": 44,
    "y": 30,
    "text": "Gang 2",
    "fontSize": 13,
@@ -86,12 +86,12 @@
     "dyn": true,
     "fg": "p",
     "acolor": "#ffffff",
-    "mw": 44
+    "mw": 43
    }
   },
   {
    "type": "text",
-   "x": 45,
+   "x": 44,
    "y": 45,
    "text": "Gang 3",
    "fontSize": 13,
@@ -110,7 +110,7 @@
     "dyn": true,
     "fg": "p",
     "acolor": "#ffffff",
-    "mw": 44
+    "mw": 43
    }
   },
   {
@@ -152,7 +152,7 @@
   },
   {
    "type": "text",
-   "x": 45,
+   "x": 44,
    "y": 85,
    "text": "links",
    "fontSize": 13,
@@ -170,12 +170,12 @@
     "pos": -1,
     "dyn": true,
     "fg": "p",
-    "mw": 44
+    "mw": 43
    }
   },
   {
    "type": "text",
-   "x": 45,
+   "x": 44,
    "y": 115,
    "text": "rechts",
    "fontSize": 13,
@@ -193,7 +193,7 @@
     "pos": 1,
     "dyn": true,
     "fg": "p",
-    "mw": 44
+    "mw": 43
    }
   },
   {
@@ -235,7 +235,7 @@
   },
   {
    "type": "text",
-   "x": 97,
+   "x": 96,
    "y": 15,
    "text": "hoch",
    "fontSize": 13,
@@ -254,12 +254,12 @@
     "dyn": true,
     "fg": "p",
     "acolor": "#ffffff",
-    "mw": 44
+    "mw": 43
    }
   },
   {
    "type": "text",
-   "x": 97,
+   "x": 96,
    "y": 30,
    "text": "halt",
    "fontSize": 13,
@@ -278,12 +278,12 @@
     "dyn": true,
     "fg": "p",
     "acolor": "#ffffff",
-    "mw": 44
+    "mw": 43
    }
   },
   {
    "type": "text",
-   "x": 97,
+   "x": 96,
    "y": 45,
    "text": "runter",
    "fontSize": 13,
@@ -302,7 +302,7 @@
     "dyn": true,
     "fg": "p",
     "acolor": "#ffffff",
-    "mw": 44
+    "mw": 43
    }
   },
   {
@@ -344,7 +344,7 @@
   },
   {
    "type": "text",
-   "x": 97,
+   "x": 96,
    "y": 85,
    "text": "heben",
    "fontSize": 13,
@@ -362,12 +362,12 @@
     "pos": -1,
     "dyn": true,
     "fg": "p",
-    "mw": 44
+    "mw": 43
    }
   },
   {
    "type": "text",
-   "x": 97,
+   "x": 96,
    "y": 115,
    "text": "senken",
    "fontSize": 13,
@@ -385,7 +385,7 @@
     "pos": 1,
     "dyn": true,
     "fg": "p",
-    "mw": 44
+    "mw": 43
    }
   },
   {
@@ -427,7 +427,7 @@
   },
   {
    "type": "text",
-   "x": 149,
+   "x": 148,
    "y": 15,
    "text": "an",
    "fontSize": 13,
@@ -446,12 +446,12 @@
     "dyn": true,
     "fg": "p",
     "acolor": "#ffffff",
-    "mw": 44
+    "mw": 43
    }
   },
   {
    "type": "text",
-   "x": 149,
+   "x": 148,
    "y": 45,
    "text": "aus",
    "fontSize": 13,
@@ -470,7 +470,7 @@
     "dyn": true,
     "fg": "p",
     "acolor": "#ffffff",
-    "mw": 44
+    "mw": 43
    }
   },
   {
@@ -512,7 +512,7 @@
   },
   {
    "type": "text",
-   "x": 149,
+   "x": 148,
    "y": 85,
    "text": "aus",
    "fontSize": 13,
@@ -530,12 +530,12 @@
     "pos": -1,
     "dyn": true,
     "fg": "p",
-    "mw": 44
+    "mw": 43
    }
   },
   {
    "type": "text",
-   "x": 149,
+   "x": 148,
    "y": 115,
    "text": "ein",
    "fontSize": 13,
@@ -553,7 +553,7 @@
     "pos": 1,
     "dyn": true,
     "fg": "p",
-    "mw": 44
+    "mw": 43
    }
   },
   {
@@ -595,7 +595,7 @@
   },
   {
    "type": "text",
-   "x": 171,
+   "x": 172,
    "y": 15,
    "text": "an",
    "fontSize": 13,
@@ -614,12 +614,12 @@
     "dyn": true,
     "fg": "p",
     "acolor": "#ffffff",
-    "mw": 44
+    "mw": 43
    }
   },
   {
    "type": "text",
-   "x": 171,
+   "x": 172,
    "y": 45,
    "text": "aus",
    "fontSize": 13,
@@ -638,7 +638,7 @@
     "dyn": true,
     "fg": "p",
     "acolor": "#ffffff",
-    "mw": 44
+    "mw": 43
    }
   },
   {
@@ -680,7 +680,7 @@
   },
   {
    "type": "text",
-   "x": 171,
+   "x": 172,
    "y": 85,
    "text": "auf",
    "fontSize": 13,
@@ -698,12 +698,12 @@
     "pos": -1,
     "dyn": true,
     "fg": "p",
-    "mw": 44
+    "mw": 43
    }
   },
   {
    "type": "text",
-   "x": 171,
+   "x": 172,
    "y": 115,
    "text": "ab",
    "fontSize": 13,
@@ -721,7 +721,7 @@
     "pos": 1,
     "dyn": true,
     "fg": "p",
-    "mw": 44
+    "mw": 43
    }
   },
   {
@@ -763,7 +763,7 @@
   },
   {
    "type": "text",
-   "x": 223,
+   "x": 224,
    "y": 15,
    "text": "aus",
    "fontSize": 13,
@@ -782,12 +782,12 @@
     "dyn": true,
     "fg": "p",
     "acolor": "#ffffff",
-    "mw": 44
+    "mw": 43
    }
   },
   {
    "type": "text",
-   "x": 223,
+   "x": 224,
    "y": 30,
    "text": "Stand",
    "fontSize": 13,
@@ -806,12 +806,12 @@
     "dyn": true,
     "fg": "p",
     "acolor": "#ffffff",
-    "mw": 44
+    "mw": 43
    }
   },
   {
    "type": "text",
-   "x": 223,
+   "x": 224,
    "y": 45,
    "text": "Fahr",
    "fontSize": 13,
@@ -830,7 +830,7 @@
     "dyn": true,
     "fg": "p",
     "acolor": "#ffffff",
-    "mw": 44
+    "mw": 43
    }
   },
   {
@@ -872,7 +872,7 @@
   },
   {
    "type": "text",
-   "x": 223,
+   "x": 224,
    "y": 85,
    "text": "auf",
    "fontSize": 13,
@@ -890,12 +890,12 @@
     "pos": -1,
     "dyn": true,
     "fg": "p",
-    "mw": 44
+    "mw": 43
    }
   },
   {
    "type": "text",
-   "x": 223,
+   "x": 224,
    "y": 115,
    "text": "zu",
    "fontSize": 13,
@@ -913,7 +913,7 @@
     "pos": 1,
     "dyn": true,
     "fg": "p",
-    "mw": 44
+    "mw": 43
    }
   },
   {
@@ -955,7 +955,7 @@
   },
   {
    "type": "text",
-   "x": 275,
+   "x": 276,
    "y": 15,
    "text": "aus",
    "fontSize": 13,
@@ -974,12 +974,12 @@
     "dyn": true,
     "fg": "p",
     "acolor": "#ffffff",
-    "mw": 44
+    "mw": 43
    }
   },
   {
    "type": "text",
-   "x": 275,
+   "x": 276,
    "y": 30,
    "text": "Zündung",
    "fontSize": 13,
@@ -998,12 +998,12 @@
     "dyn": true,
     "fg": "p",
     "acolor": "#ffffff",
-    "mw": 44
+    "mw": 43
    }
   },
   {
    "type": "text",
-   "x": 275,
+   "x": 276,
    "y": 45,
    "text": "Start",
    "fontSize": 13,
@@ -1022,7 +1022,7 @@
     "dyn": true,
     "fg": "p",
     "acolor": "#ffffff",
-    "mw": 44
+    "mw": 43
    }
   },
   {
@@ -1064,7 +1064,7 @@
   },
   {
    "type": "text",
-   "x": 275,
+   "x": 276,
    "y": 85,
    "text": "vor",
    "fontSize": 13,
@@ -1082,12 +1082,12 @@
     "pos": -1,
     "dyn": true,
     "fg": "p",
-    "mw": 44
+    "mw": 43
    }
   },
   {
    "type": "text",
-   "x": 275,
+   "x": 276,
    "y": 115,
    "text": "zurück",
    "fontSize": 13,
@@ -1105,7 +1105,7 @@
     "pos": 1,
     "dyn": true,
     "fg": "p",
-    "mw": 44
+    "mw": 43
    }
   },
   {
