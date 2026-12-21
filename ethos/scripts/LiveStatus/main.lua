@@ -19,9 +19,14 @@
 -- Werte: die Kennung der Datendatei und der Vorlagenname.
 -- ============================================================
 
-local VERSION = "0.11.1"
+local VERSION = "0.12.0"
 local BASE      = "/scripts/LiveStatus/"
 local OLD_BASE  = "/scripts/LiveBild/"   -- frueherer Name
+local PROP_MID  = 40   -- Toleranz um die Mitte bei proportionalen Gebern (von +/-1024)
+-- Anzeigenamen der Formate und Vorlagen (Stefan 2026-12-21); unbekannte zeigen WxH bzw. Dateinamen
+local FMT_NAMES = { ["100x228"] = "Xlite-Panel", ["198x100"] = "Xlite-Gimbals", ["320x240"] = "XE-Top", ["592x100"] = "XE-Gimbals" }
+local TPL_LABELS = { de = { PanelLinks = "Links", PanelRechts = "Rechts", Knueppel = "Links", KnueppelSp = "Rechts" },
+                     en = { PanelLinks = "Left", PanelRechts = "Right", Knueppel = "Left", KnueppelSp = "Right" } }
 local TPL_DIR   = BASE .. "vorlagen/"
 local DATA_DIR  = BASE .. "modelle/"
 local STD_MARK  = "(Standard)"   -- in Varianten: Feld uebernimmt den Standardtext
@@ -903,7 +908,8 @@ local function paintTemplate(widget, ww, wh)
                 if not off then
                     local p = el.pos or 0
                     local active
-                    if kind == "prop" then active = (p == 0) or (p < 0 and v < 0) or (p > 0 and v >= 0)
+                    -- Stefan 2026-12-21: in der Mitte (+/- PROP_MID) ist kein Ende aktiv
+                    if kind == "prop" then active = (p == 0) or (p < 0 and v < -PROP_MID) or (p > 0 and v > PROP_MID)
                     else active = (p == posOf(v)) end
                     if active or not el.only then
                         text(widget, el, active and (kind == "prop" and col or el.ac or ACTIVE) or DIM, not active)
@@ -1085,7 +1091,7 @@ local function configure(widget)
     if #fmts > 1 then
         local fc = {}
         for i, f in ipairs(fmts) do
-            fc[#fc + 1] = { f.key .. (fits(f) and (" (" .. tr("fits") .. ")") or ""), i }
+            fc[#fc + 1] = { (FMT_NAMES[f.key] or f.key) .. (fits(f) and (" (" .. tr("fits") .. ")") or ""), i }
         end
         local lf = form.addLine(tr("format"))
         form.addChoiceField(lf, nil, fc, function()
@@ -1098,14 +1104,24 @@ local function configure(widget)
         end)
     end
 
-    -- 2. Vorlage in diesem Format
+    -- 2. Vorlage in diesem Format (nur eine: ohne Auswahl, wird direkt genommen)
     local names = byFmt[widget.fmtSel or ""] or {}
+    local function selectTpl(n)
+        widget.tplName = n
+        if not widget.id then widget.id = newId(widget) end
+        loadTemplate(widget)
+        changed(widget)
+        pcall(function() model.dirty() end)
+    end
+    if #names == 1 and widget.tplName ~= names[1] then selectTpl(names[1]) end
+    local okL, loc = pcall(system.getLocale)
+    local labels = (okL and TPL_LABELS[loc]) or TPL_LABELS.en
     local choices = {}
-    for i, n in ipairs(names) do choices[#choices + 1] = { n, i } end
-    local line = form.addLine(tr("template"))
+    for i, n in ipairs(names) do choices[#choices + 1] = { labels[n] or n, i } end
     if #choices == 0 then
-        form.addStaticText(line, nil, tr("noFiles") .. " " .. TPL_DIR)
-    else
+        form.addStaticText(form.addLine(tr("template")), nil, tr("noFiles") .. " " .. TPL_DIR)
+    elseif #choices > 1 then
+        local line = form.addLine(tr("template"))
         form.addChoiceField(line, nil, choices, function()
             for i, n in ipairs(names) do if n == widget.tplName then return i end end
             return 0

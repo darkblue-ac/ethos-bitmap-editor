@@ -183,12 +183,18 @@ def select_tpl(wd, w, S, name):
     fch = find(S['form'], 'addChoiceField', 'Format')
     if fch:
         fc = fch['args'][0]
+        FMT = {'100x228': 'Xlite-Panel', '198x100': 'Xlite-Gimbals', '320x240': 'XE-Top', '592x100': 'XE-Gimbals'}
         keys = [str(fc[i][1]).split(' ')[0] for i in range(1, len(fc) + 1)]
-        fch['args'][2](keys.index(f'{m.group(1)}x{m.group(2)}') + 1)
+        k = f'{m.group(1)}x{m.group(2)}'
+        fch['args'][2](keys.index(FMT.get(k, k)) + 1)
     ch = find(S['form'], 'addChoiceField', 'Vorlage')
+    if ch is None:   # nur eine Vorlage im Format: wird ohne Auswahl genommen
+        assert w.tplName == name, (w.tplName, name)
+        return [name]
+    LBL = {'PanelLinks': 'Links', 'PanelRechts': 'Rechts', 'Knueppel': 'Links', 'KnueppelSp': 'Rechts'}
     c = ch['args'][0]
     names = [c[i][1] for i in range(1, len(c) + 1)]
-    ch['args'][2](names.index(name) + 1)
+    ch['args'][2](names.index(LBL.get(name, name)) + 1)
     return names
 
 
@@ -221,10 +227,10 @@ def main():
     choices = ch['args'][0]
     names = [choices[i][1] for i in range(1, len(choices) + 1)]
     print('   Vorlagen:', names)
-    check('PanelRechts' in names and 'PanelLinks' in names and 'XETop' not in names, 'nur passende Vorlagen (100x228) gelistet')
+    check(names == ['Links', 'Rechts'], 'nur passende Vorlagen (Xlite-Panel) gelistet, als Links/Rechts')
     fch = find(S['form'], 'addChoiceField', 'Format')
-    check(fch is not None and str(fch['args'][0][1][1]).startswith('100x228'), 'passendes Format steht oben')
-    ch['args'][2](names.index('PanelRechts') + 1)
+    check(fch is not None and str(fch['args'][0][1][1]).startswith('Xlite-Panel') and any(str(fch['args'][0][i][1]).startswith('XE-Top') for i in range(1, len(fch['args'][0]) + 1)), 'Formatnamen, passendes Format oben')
+    ch['args'][2](names.index('Rechts') + 1)
     check(w.tplName == 'PanelRechts' and w.tpl is not None, 'Vorlage geladen')
     check(w.id == 'Actros_PanelRechts' and os.path.exists(f'{ROOT}/scripts/LiveStatus/modelle/{w.id}.lua'), f'Datendatei modelle/<Modell>_<Vorlage>.lua angelegt ({w.id})')
     check(S['dirty'] >= 1, 'model.dirty() aufgerufen')
@@ -260,6 +266,9 @@ def main():
     check(T1.get('3. Gang') == (255, 255, 255), 'Schalter mit Werten -100..100 wird erkannt')
     srcvals['SW:1'] = 0; wd.wakeup(w)
     check(T.get('laut') == (255, 147, 0) and T.get('leise') == (70, 70, 70), 'Lautstaerke: laut aktiv orange')
+    srcvals['POT:0'] = 20; wd.wakeup(w); S['canvas'] = Canvas(100, 228); wd.paint(w); Tm = dict(S['canvas'].texts)
+    check(Tm.get('laut') == (70, 70, 70) and Tm.get('leise') == (70, 70, 70), 'Lautstaerke in der Mitte: kein Ende aktiv')
+    srcvals['POT:0'] = 600; wd.wakeup(w)
 
     # Varianten (wie BmpPro-Regeln): Standard + Varianten mit Flugphase/Schalter
     def cfg():
