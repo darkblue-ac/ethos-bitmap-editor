@@ -810,7 +810,7 @@
         const active = kind==='prop' ? (p===0 || (p<0 && v<0) || (p>0 && v>=0)) : p===pos;
         if(L.only && !active) return;   // nur die aktive Stellung zeigen
         if(!active && +L.si > 0){ e.y = el.y + ((el.fontSize||16) - L.si)/2; e.fontSize = +L.si; }
-        e.color = active ? (kind==='prop' ? el.color : (L.acolor||LIVE_ACTIVE)) : (L.icolor||LIVE_DIM);
+        e.color = active ? (kind==='prop' ? el.color : (L.acolor||LIVE_ACTIVE)) : (L.icolor||'#a0a0a0');
       } else if(role==='press'){
         const pressed = v > 0;
         e.filled = true;

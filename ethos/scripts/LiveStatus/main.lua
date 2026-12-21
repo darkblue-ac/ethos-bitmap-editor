@@ -19,7 +19,7 @@
 -- Werte: die Kennung der Datendatei und der Vorlagenname.
 -- ============================================================
 
-local VERSION = "0.16.2"
+local VERSION = "0.16.3"
 local BASE      = "/scripts/LiveStatus/"
 local OLD_BASE  = "/scripts/LiveBild/"   -- frueherer Name
 local PROP_MID  = 40   -- Toleranz um die Mitte bei proportionalen Gebern (von +/-1024)
@@ -31,7 +31,8 @@ local TPL_DIR   = BASE .. "vorlagen/"
 -- Modelldaten liegen NEBEN dem Widget-Ordner: ein Update (Ordner ersetzen) loescht sie nicht
 local DATA_DIR  = "/scripts/LiveStatusModelle/"
 local STD_MARK  = "(Standard)"   -- in Varianten: Feld uebernimmt den Standardtext
-local DIM       = {70, 70, 70}     -- inaktiv / nicht belegt
+local DIM       = {70, 70, 70}     -- nicht belegt / abgeschaltet
+local INACTIVE  = {160, 160, 160}  -- belegt, aber gerade nicht aktiv
 local DIM2      = {130, 130, 130}  -- Marker, wenn nicht belegt
 local ACTIVE    = {0, 249, 0}      -- aktive Stellung (Schalter, Taster)
 local BLACK     = {0, 0, 0}
@@ -1042,13 +1043,13 @@ local function paintTemplate(widget, ww, wh)
                     if kind == "prop" then active = (p == 0) or (p < 0 and v < -PROP_MID) or (p > 0 and v > PROP_MID)
                     else active = (p == posOf(v)) end
                     if active or not el.only then
-                        text(widget, el, active and (kind == "prop" and col or el.ac or ACTIVE) or el.ic or DIM, not active)
+                        text(widget, el, active and (kind == "prop" and col or el.ac or ACTIVE) or el.ic or INACTIVE, not active)
                     end
                 end
             elseif role == "press" then
                 local pressed = v > 0
                 local f
-                if dis then f = grey elseif off then f = pressed and DIM2 or DIM else f = pressed and (fill or col) or el.ic or DIM end
+                if gone then f = pressed and DIM2 or grey else f = pressed and (fill or col) or el.ic or INACTIVE end
                 if not drawM(el.mf, f) then setColor(f); filledCircle(el.cx, el.cy, el.r) end
                 if not gone and pressed then
                     if not drawM(el.m, col) then setColor(col); ringCircle(el.cx, el.cy, el.r, el.w or 1) end
@@ -1064,7 +1065,7 @@ local function paintTemplate(widget, ww, wh)
                 end
                 shape(el, gone and grey or col, nil, noS, noE)
                 if not s.nosrc then
-                    markers[#markers + 1] = { el = el, kind = kind, f = f, col = dis and grey or off and DIM2 or (el.mc or col) }
+                    markers[#markers + 1] = { el = el, kind = kind, f = f, col = gone and DIM2 or (el.mc or col) }
                 end
             elseif role == "needle" then
                 local a = math.rad(fracOf("prop", v) * 270 - 135)
