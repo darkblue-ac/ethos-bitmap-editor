@@ -19,7 +19,7 @@
 -- Werte: die Kennung der Datendatei und der Vorlagenname.
 -- ============================================================
 
-local VERSION = "0.13.1"
+local VERSION = "0.13.2"
 local BASE      = "/scripts/LiveStatus/"
 local OLD_BASE  = "/scripts/LiveBild/"   -- frueherer Name
 local PROP_MID  = 40   -- Toleranz um die Mitte bei proportionalen Gebern (von +/-1024)
@@ -363,21 +363,36 @@ end
 -- Falls system.getSource("Name") auf der Funke nicht geht: Schalter und Analoggeber
 -- durchsuchen und den Namen vergleichen (Gross/Klein und Leerzeichen egal). Ergebnis wird gemerkt.
 local function normName(n) return (tostring(n or ""):lower():gsub("%s+", "")) end
-local function findSourceByName(name)
-    local want = normName(name)
-    if want == "" then return nil end
+-- Namensverzeichnis aller Schalter/Geber: EINMAL pro Start aufgebaut und fuer alle Widgets gemerkt
+-- (vorher wurde fuer jeden Geber neu gesucht -> auf der Funke mehrere Sekunden Wartezeit)
+local srcIndex = nil
+local function buildSrcIndex()
+    srcIndex = {}
     for _, cat in ipairs({ CATEGORY_SWITCH, CATEGORY_ANALOG, CATEGORY_SWITCH_POSITION }) do
         if cat ~= nil then
+            local miss = 0
             for m = 0, 127 do
                 local ok, src = pcall(system.getSource, { category = cat, member = m })
                 if ok and src then
+                    miss = 0
                     local ok2, nm = pcall(function() return src:name() end)
-                    if ok2 and normName(nm) == want then return src end
+                    if ok2 and nm then
+                        local k = normName(nm)
+                        if k ~= "" and srcIndex[k] == nil then srcIndex[k] = src end
+                    end
+                else
+                    miss = miss + 1
+                    if miss >= 12 then break end   -- Ende der Liste
                 end
             end
         end
     end
-    return nil
+end
+local function findSourceByName(name)
+    local want = normName(name)
+    if want == "" then return nil end
+    if not srcIndex then buildSrcIndex() end
+    return srcIndex[want]
 end
 
 local function srcOf(widget, c)
@@ -1036,8 +1051,21 @@ local tplInfo = {}
 local function templateSize(name)
     local i = tplInfo[name]
     if i == nil then
-        local t = loadTable(TPL_DIR .. name .. ".lua")
-        i = t and { w = t.w or 0, h = t.h or 0 } or false
+        -- nur den Kopf lesen (w=..., h=... steht in den ersten Zeilen), nicht die ganze Vorlage laden
+        i = false
+        pcall(function()
+            local f = io.open(TPL_DIR .. name .. ".lua", "r")
+            if f then
+                local head = f:read(600) or ""
+                f:close()
+                local w, h = head:match("[^%w]w=(%d+),%s*h=(%d+)")
+                if w then i = { w = tonumber(w), h = tonumber(h) } end
+            end
+        end)
+        if not i then
+            local t = loadTable(TPL_DIR .. name .. ".lua")
+            i = t and { w = t.w or 0, h = t.h or 0 } or false
+        end
         tplInfo[name] = i
     end
     return i
