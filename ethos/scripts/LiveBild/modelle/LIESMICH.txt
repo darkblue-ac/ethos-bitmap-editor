@@ -1,2 +1,0 @@
-Hier speichert das LiveBild-Widget seine Daten: eine Datei pro Widget, benannt <Modell>_<Vorlage>.lua.
-Kopiert man ein Modell, legt das Widget automatisch eine neue Datei mit dem neuen Modellnamen an.

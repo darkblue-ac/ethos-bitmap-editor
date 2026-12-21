@@ -1,5 +1,5 @@
--- LiveBild-Vorlage "PanelLinks" (Ethos Bitmap Editor)
--- Kopieren nach /scripts/LiveBild/vorlagen/PanelLinks.lua
+-- LiveStatus-Vorlage "PanelLinks" (Ethos Bitmap Editor)
+-- Kopieren nach /scripts/LiveStatus/vorlagen/PanelLinks.lua
 return {
   v=1, name="PanelLinks", w=100, h=228, bg={0,0,0}, img="bg.png",
   ctl={

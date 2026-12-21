@@ -1,4 +1,4 @@
-"""Erzeugt geglaettete Schieber-Masken fuer LiveBild (schraege Wege, z. B. Boegen).
+"""Erzeugt geglaettete Schieber-Masken fuer LiveStatus (schraege Wege, z. B. Boegen).
 
 Ethos glaettet Lua-Zeichnungen nicht; ein schraeg gezeichnetes Rechteck wirkt treppig.
 Deshalb liegt der Schieber fuer jede Linienstaerke w (1..3) in 36 Winkeln (0..175 Grad,
@@ -10,7 +10,7 @@ Aufruf: python3 ethos/tools/gen_slider_masks.py
 import math, os
 from PIL import Image, ImageDraw
 
-OUT = os.path.join(os.path.dirname(__file__), '..', 'scripts', 'LiveBild', 'img')
+OUT = os.path.join(os.path.dirname(__file__), '..', 'scripts', 'LiveStatus', 'img')
 SIZE, SS = 12, 8          # Maske 12x12, 8-fach ueberabgetastet
 
 def mask(w, deg):

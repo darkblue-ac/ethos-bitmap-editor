@@ -713,7 +713,7 @@
     c.putImageData(img,0,0);
   }
   // Draws all elements in the current edge mode. Background/background image are drawn by the caller.
-  // ---------- Live-Vorlagen (Widget "LiveBild") ----------
+  // ---------- Live-Vorlagen (Widget "LiveStatus") ----------
   // Ein Element kann mit einem "Geber" (Schalter, Taster, Proportional) verknüpft sein:
   //   el.live = {ctl:'Licht', kind:'sw'|'ta'|'prop', role:'sym'|'track'|'press'|'label'|'pos', pos:-1|0|1, dyn:bool}
   // Die Vorschau zeigt, wie das Widget auf der Funke zeichnet (state.sim = simulierte Stellungen).
@@ -722,23 +722,23 @@
   state.sim = {}; // ctl -> {v:-1024..1024, off:bool}
   const LV = {
     de: {
-      h3:'Live (Widget „LiveBild“)', ctl:'Geber', ctl_none:'– keiner (statisch) –', ctl_new:'Neuer Geber…', ctl_prompt:'Name des Gebers (z. B. Licht, Gas, Blinker):',
+      h3:'Live (Widget „LiveStatus“)', ctl:'Geber', ctl_none:'– keiner (statisch) –', ctl_new:'Neuer Geber…', ctl_prompt:'Name des Gebers (z. B. Licht, Gas, Blinker):',
       kind:'Art', kind_sw:'Schalter (rastet)', kind_ta:'Taster (federt zurück)', kind_prop:'Proportional (gleitet)',
       role:'Rolle', role_sym:'Symbol (wird grau, wenn nicht belegt)', role_track:'Weg mit Marker (Punkt/Schieber)', role_press:'Drück-Anzeige (leuchtet beim Drücken)',
       role_label:'Beschriftung', role_needle:'Zeiger (dreht um Punkt 1)', mcolor:'Farbe des Markers', acolor:'Farbe, wenn aktiv', si:'Schriftgröße, wenn nicht aktiv (leer = gleich)', fg:'Schriftgruppe (gleicher Name = gleich große Schrift auf der Funke)', only:'Nur zeigen, wenn diese Stellung aktiv ist', mi:'Marker-Weg kürzen (px je Ende, 0 = Punkt deckt Spitze)', role_pos_m1:'Stellung oben / links (−)', role_pos_0:'Stellung Mitte', role_pos_p1:'Stellung unten / rechts (+)',
       dyn:'Text auf der Funke pro Modell änderbar', mw:'Max. Breite auf der Funke (px, leer = wie jetzt)', preview:'Live-Vorschau anzeigen', off:'nicht belegt',
-      export_btn:'Live-Vorlage für die Funke exportieren (ZIP)', keep_txt:'Beispieltexte mitgeben (sonst leer)', blk_btn:'Schalter-Block einfügen …', src:'Schalter an der Funke', src_ph:'z. B. SA', blk_src:'Schalter an der Funke (z. B. SA, leer = an der Funke wählen)', blk_h:'Schalter-Block nach den Regeln', blk_note:'Der Editor setzt Überschrift, Linie, Punkt, Abstände und Farben selbst (Regeln wie XE-Top v2). Der Block ist gruppiert und lässt sich als Ganzes verschieben.', blk_ctl:'Geber (Name)', blk_kind:'Art', blk_k_sw2:'Schalter 2 Stellungen', blk_k_sw3:'Schalter 3 Stellungen', blk_k_ta3:'Taster 3-Stufen (oben / unten)', blk_side:'Linie', blk_side_r:'rechts vom Text (linke Bildhälfte)', blk_side_l:'links vom Text (rechte Bildhälfte)', blk_head:'Überschrift (leer = keine)', blk_t1:'Text oben', blk_t2:'Text Mitte', blk_t3:'Text unten', blk_w:'Breite', blk_fs:'Schriftgröße', blk_ok:'Einfügen', blk_cancel:'Abbrechen', export_note:'Den Inhalt des ZIP direkt auf die SD-Karte entpacken (landet in /scripts/LiveBild/vorlagen/). Grafik kommt als geglättetes Bild, änderbare Texte und Marker zeichnet die Funke live.',
+      export_btn:'Live-Vorlage für die Funke exportieren (ZIP)', keep_txt:'Beispieltexte mitgeben (sonst leer)', blk_btn:'Schalter-Block einfügen …', src:'Schalter an der Funke', src_ph:'z. B. SA', blk_src:'Schalter an der Funke (z. B. SA, leer = an der Funke wählen)', blk_h:'Schalter-Block nach den Regeln', blk_note:'Der Editor setzt Überschrift, Linie, Punkt, Abstände und Farben selbst (Regeln wie XE-Top v2). Der Block ist gruppiert und lässt sich als Ganzes verschieben.', blk_ctl:'Geber (Name)', blk_kind:'Art', blk_k_sw2:'Schalter 2 Stellungen', blk_k_sw3:'Schalter 3 Stellungen', blk_k_ta3:'Taster 3-Stufen (oben / unten)', blk_side:'Linie', blk_side_r:'rechts vom Text (linke Bildhälfte)', blk_side_l:'links vom Text (rechte Bildhälfte)', blk_head:'Überschrift (leer = keine)', blk_t1:'Text oben', blk_t2:'Text Mitte', blk_t3:'Text unten', blk_w:'Breite', blk_fs:'Schriftgröße', blk_ok:'Einfügen', blk_cancel:'Abbrechen', export_note:'Den Inhalt des ZIP direkt auf die SD-Karte entpacken (landet in /scripts/LiveStatus/vorlagen/). Grafik kommt als geglättetes Bild, änderbare Texte und Marker zeichnet die Funke live.',
       none:'Noch keine Geber. Wähle ein Element und stelle rechts unter „Live“ einen Geber ein.', assign_all:'Geber für alle gewählten setzen',
       export_name:'Name der Live-Vorlage (ohne Endung, max. 20 Zeichen):', export_warn:'Hinweis: {n} Element(e) sind gedreht. Das Widget zeichnet Text nicht gedreht.',
       pos_m1:'−', pos_0:'●', pos_p1:'+'
     },
     en: {
-      h3:'Live (widget "LiveBild")', ctl:'Control', ctl_none:'– none (static) –', ctl_new:'New control…', ctl_prompt:'Name of the control (e.g. Light, Throttle):',
+      h3:'Live (widget "LiveStatus")', ctl:'Control', ctl_none:'– none (static) –', ctl_new:'New control…', ctl_prompt:'Name of the control (e.g. Light, Throttle):',
       kind:'Kind', kind_sw:'Switch (latching)', kind_ta:'Momentary (springs back)', kind_prop:'Proportional (glides)',
       role:'Role', role_sym:'Symbol (turns grey when unused)', role_track:'Track with marker (dot/slider)', role_press:'Press indicator (lights when pressed)',
       role_label:'Label', role_needle:'Needle (turns around point 1)', mcolor:'Marker color', acolor:'Color when active', si:'Font size when inactive (empty = same)', fg:'Font group (same name = same font size on the radio)', only:'Show only while this position is active', mi:'Shorten marker travel (px per end, 0 = dot covers tip)', role_pos_m1:'Position top / left (−)', role_pos_0:'Position middle', role_pos_p1:'Position bottom / right (+)',
       dyn:'Text can be changed per model on the radio', mw:'Max. width on the radio (px, empty = as now)', preview:'Show live preview', off:'unused',
-      export_btn:'Export live template for the radio (ZIP)', keep_txt:'Include example texts (else empty)', blk_btn:'Insert switch block …', src:'Switch on the radio', src_ph:'e.g. SA', blk_src:'Switch on the radio (e.g. SA, empty = choose on the radio)', blk_h:'Switch block by the rules', blk_note:'The editor sets heading, line, dot, spacing and colors itself (rules as XE-Top v2). The block is grouped and moves as a whole.', blk_ctl:'Control (name)', blk_kind:'Type', blk_k_sw2:'Switch 2 positions', blk_k_sw3:'Switch 3 positions', blk_k_ta3:'3-way button (up / down)', blk_side:'Line', blk_side_r:'right of text (left half)', blk_side_l:'left of text (right half)', blk_head:'Heading (empty = none)', blk_t1:'Text top', blk_t2:'Text middle', blk_t3:'Text bottom', blk_w:'Width', blk_fs:'Font size', blk_ok:'Insert', blk_cancel:'Cancel', export_note:'Unzip onto the SD card root (goes to /scripts/LiveBild/vorlagen/). Graphics come as smoothed images; editable texts and markers are drawn live by the radio.',
+      export_btn:'Export live template for the radio (ZIP)', keep_txt:'Include example texts (else empty)', blk_btn:'Insert switch block …', src:'Switch on the radio', src_ph:'e.g. SA', blk_src:'Switch on the radio (e.g. SA, empty = choose on the radio)', blk_h:'Switch block by the rules', blk_note:'The editor sets heading, line, dot, spacing and colors itself (rules as XE-Top v2). The block is grouped and moves as a whole.', blk_ctl:'Control (name)', blk_kind:'Type', blk_k_sw2:'Switch 2 positions', blk_k_sw3:'Switch 3 positions', blk_k_ta3:'3-way button (up / down)', blk_side:'Line', blk_side_r:'right of text (left half)', blk_side_l:'left of text (right half)', blk_head:'Heading (empty = none)', blk_t1:'Text top', blk_t2:'Text middle', blk_t3:'Text bottom', blk_w:'Width', blk_fs:'Font size', blk_ok:'Insert', blk_cancel:'Cancel', export_note:'Unzip onto the SD card root (goes to /scripts/LiveStatus/vorlagen/). Graphics come as smoothed images; editable texts and markers are drawn live by the radio.',
       none:'No controls yet. Select an element and choose a control under "Live" on the right.', assign_all:'Set control for all selected',
       export_name:'Name of the live template (no extension, max 20 characters):', export_warn:'Note: {n} element(s) are rotated. The widget does not draw rotated text.',
       pos_m1:'−', pos_0:'●', pos_p1:'+'
@@ -1057,7 +1057,7 @@
       if(A) Object.keys(A).forEach(k=>p.push(`${k}={"${A[k][0]}",${A[k][1]},${A[k][2]}}`));
       lines.push('    {' + p.join(', ') + '},');
     });
-    return `-- LiveBild-Vorlage "${name}" (Ethos Bitmap Editor)\n-- Kopieren nach /scripts/LiveBild/vorlagen/${name}.lua\nreturn {\n  v=1, name=${luaStr(name)}, w=${doc.width}, h=${doc.height}, bg=${luaRgb(doc.bg||'#000000')},${hasImg?' img="bg.png",':''}\n  ctl={\n${ctls.map(c=>`    {name=${luaStr(c.name)}, kind="${c.kind}"${c.src?`, src=${luaStr(c.src)}`:''}},`).join('\n')}\n  },\n  el={\n${lines.join('\n')}\n  },\n}\n`;
+    return `-- LiveStatus-Vorlage "${name}" (Ethos Bitmap Editor)\n-- Kopieren nach /scripts/LiveStatus/vorlagen/${name}.lua\nreturn {\n  v=1, name=${luaStr(name)}, w=${doc.width}, h=${doc.height}, bg=${luaRgb(doc.bg||'#000000')},${hasImg?' img="bg.png",':''}\n  ctl={\n${ctls.map(c=>`    {name=${luaStr(c.name)}, kind="${c.kind}"${c.src?`, src=${luaStr(c.src)}`:''}},`).join('\n')}\n  },\n  el={\n${lines.join('\n')}\n  },\n}\n`;
   }
   function docHasLive(doc){ return (doc.elements||[]).some(el=>el.live && el.live.ctl); }
   function liveFileName(name){ return String(name||'').trim().replace(/[^A-Za-z0-9_-]/g,'_').slice(0,20); }
@@ -1101,7 +1101,7 @@
   // Baut die Bilder einer Live-Vorlage: bg.png (alles Feste, geglättet) und je
   // Geber-Element eine Maske, die das Widget in der passenden Farbe einfärbt.
   async function liveBuildAssets(doc, name){
-    const W = doc.width, H = doc.height, dir = `scripts/LiveBild/vorlagen/${name}`;
+    const W = doc.width, H = doc.height, dir = `scripts/LiveStatus/vorlagen/${name}`;
     const files = [], assets = {};
     const white = el=>Object.assign({}, el, {color:'#ffffff', fillColor:'#ffffff'});
     // Hintergrund
@@ -1141,7 +1141,7 @@
   }
   async function liveTemplateFiles(doc, name){
     const a = await liveBuildAssets(doc, name);
-    return [{path:`scripts/LiveBild/vorlagen/${name}.lua`, data:a.lua}].concat(a.files);
+    return [{path:`scripts/LiveStatus/vorlagen/${name}.lua`, data:a.lua}].concat(a.files);
   }
   async function exportLiveTemplate(){
     const rot = state.elements.filter(el=>el.type==='text' && el.rotation).length;
@@ -1149,7 +1149,7 @@
     const n = liveFileName(prompt(lv('export_name'), liveFileName(state.currentTemplateBaseName||'Vorlage')) || '');
     if(!n) return;
     const doc = {width:state.width, height:state.height, bg:state.bg, elements:state.elements};
-    downloadBlob(await makeZip(await liveTemplateFiles(doc, n)), n+'_LiveBild.zip');
+    downloadBlob(await makeZip(await liveTemplateFiles(doc, n)), n+'_LiveStatus.zip');
   }
 
   function renderElementsTo(c){

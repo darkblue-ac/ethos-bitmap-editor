@@ -1,5 +1,5 @@
--- LiveBild-Vorlage "KnueppelSp" (Ethos Bitmap Editor)
--- Kopieren nach /scripts/LiveBild/vorlagen/KnueppelSp.lua
+-- LiveStatus-Vorlage "KnueppelSp" (Ethos Bitmap Editor)
+-- Kopieren nach /scripts/LiveStatus/vorlagen/KnueppelSp.lua
 return {
   v=1, name="KnueppelSp", w=198, h=100, bg={0,0,0}, img="bg.png",
   ctl={

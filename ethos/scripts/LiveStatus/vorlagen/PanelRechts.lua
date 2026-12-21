@@ -1,5 +1,5 @@
--- LiveBild-Vorlage "PanelRechts" (Ethos Bitmap Editor)
--- Kopieren nach /scripts/LiveBild/vorlagen/PanelRechts.lua
+-- LiveStatus-Vorlage "PanelRechts" (Ethos Bitmap Editor)
+-- Kopieren nach /scripts/LiveStatus/vorlagen/PanelRechts.lua
 return {
   v=1, name="PanelRechts", w=100, h=228, bg={0,0,0}, img="bg.png",
   ctl={

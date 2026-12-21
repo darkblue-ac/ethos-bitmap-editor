@@ -1,16 +1,16 @@
 -- ============================================================
--- LiveBild - Live-Anzeige fuer FrSky Ethos
+-- LiveStatus - Live-Anzeige fuer FrSky Ethos
 --
 -- Zeigt eine "Live-Vorlage" aus dem Ethos Bitmap Editor: Grafik,
 -- Schalterstellungen (Punkt = rastet, Schieber = proportional) und
 -- Texte, die man pro Modell direkt an der Funke beschriftet.
 --
 -- Dateien auf der SD-Karte:
---   /scripts/LiveBild/main.lua             dieses Widget
---   /scripts/LiveBild/vorlagen/<Name>.lua  Vorlagen (Export aus dem Editor)
---   /scripts/LiveBild/vorlagen/<Name>/     geglaettete Bilder dazu (bg.png,
+--   /scripts/LiveStatus/main.lua             dieses Widget
+--   /scripts/LiveStatus/vorlagen/<Name>.lua  Vorlagen (Export aus dem Editor)
+--   /scripts/LiveStatus/vorlagen/<Name>/     geglaettete Bilder dazu (bg.png,
 --                                          Masken e*.png zum Einfaerben)
---   /scripts/LiveBild/m_<id>.lua           Daten pro Modell und Widget
+--   /scripts/LiveStatus/m_<id>.lua           Daten pro Modell und Widget
 --                                          (legt das Widget selbst an)
 --
 -- Warum die Modelldaten in einer Datei liegen und nicht im Widget-
@@ -19,8 +19,9 @@
 -- Werte: die Kennung der Datendatei und der Vorlagenname.
 -- ============================================================
 
-local VERSION = "0.10.1"
-local BASE      = "/scripts/LiveBild/"
+local VERSION = "0.11.0"
+local BASE      = "/scripts/LiveStatus/"
+local OLD_BASE  = "/scripts/LiveBild/"   -- frueherer Name
 local TPL_DIR   = BASE .. "vorlagen/"
 local DATA_DIR  = BASE .. "modelle/"
 local STD_MARK  = "(Standard)"   -- in Varianten: Feld uebernimmt den Standardtext
@@ -34,7 +35,7 @@ local BLACK     = {0, 0, 0}
 -- ------------------------------------------------------------
 local LANG = {
     de = {
-        name = "LiveBild", template = "Vorlage", noTpl = "Vorlage wählen", format = "Format", fits = "passt",
+        name = "LiveStatus", template = "Vorlage", noTpl = "Vorlage wählen", format = "Format", fits = "passt",
         source = "Schalter / Geber", fromTpl = "Vorlage",
         textsFor = "Texte für", allFm = "Alle Flugphasen", otherTexts = "Weitere Texte",
         label = "Beschriftung", posUp = "oben/links", posMid = "Mitte", posDown = "unten/rechts",
@@ -50,13 +51,13 @@ local LANG = {
             "und/oder solange der Schalter bei 'Aktiviert durch' an ist. Greifen mehrere, gilt die oberste (^ v).\n" ..
             "Texte einer Variante: (Standard) = Text vom Standard übernehmen, leer = nichts anzeigen.\n" ..
             "Flugphasen erscheinen in der Liste, sobald sie einmal aktiv waren.\n" ..
-            "Daten: /scripts/LiveBild/modelle/<Modell>_<Vorlage>.lua",
+            "Daten: /scripts/LiveStatus/modelle/<Modell>_<Vorlage>.lua",
         variants = "Varianten", edit = "Bearbeiten", otherwise = "wenn keine Variante greift", texts = "Texte", textsOf = "Texte von", cancel = "Abbruch", newVar = "Neue Variante", whenActive = "Aktiv bei", always = "immer", noFm = "keine Flugphase",
         switch = "Schalter", manage = "Variante verschieben / löschen", textsHint = "(Standard) = Text vom Standard",
         curFm = "Aktive Flugphase", curVar = "Aktive Variante",
     },
     en = {
-        name = "LiveBild", template = "Template", noTpl = "Choose template", format = "Format", fits = "fits",
+        name = "LiveStatus", template = "Template", noTpl = "Choose template", format = "Format", fits = "fits",
         source = "Switch / source", fromTpl = "template",
         textsFor = "Texts for", allFm = "All flight modes", otherTexts = "Other texts",
         label = "Label", posUp = "up/left", posMid = "middle", posDown = "down/right",
@@ -72,7 +73,7 @@ local LANG = {
             "and/or while the 'Activated by' switch is on. If several apply, the topmost wins (^ v).\n" ..
             "Variant texts: (Standard) = take the default text, empty = show nothing.\n" ..
             "Flight modes appear in the list once they have been active.\n" ..
-            "Data: /scripts/LiveBild/modelle/<model>_<template>.lua",
+            "Data: /scripts/LiveStatus/modelle/<model>_<template>.lua",
         variants = "Variants", edit = "Edit", otherwise = "when no variant applies", texts = "Texts", textsOf = "Texts of", cancel = "Cancel", newVar = "New variant", whenActive = "Active when", always = "always", noFm = "no flight mode",
         switch = "switch", manage = "Move / delete variant", textsHint = "(Standard) = text from default",
         curFm = "Active flight mode", curVar = "Active variant",
@@ -140,7 +141,7 @@ local function writeTable(path, t)
         f = io.open(path, "w")
     end
     if not f then return false end
-    f:write("-- LiveBild Modelldaten (wird vom Widget geschrieben)\nreturn " .. serialize(t) .. "\n")
+    f:write("-- LiveStatus Modelldaten (wird vom Widget geschrieben)\nreturn " .. serialize(t) .. "\n")
     f:close()
     return true
 end
@@ -191,7 +192,7 @@ end
 -- ------------------------------------------------------------
 -- Modelldaten
 -- ------------------------------------------------------------
--- alte Widgets (bis 0.8.1): /scripts/LiveBild/m_<6 Hex>.lua, neue: modelle/<Modell>_<Vorlage>.lua
+-- alte Widgets (bis 0.8.1): /scripts/LiveStatus/m_<6 Hex>.lua, neue: modelle/<Modell>_<Vorlage>.lua
 local function dataPath(widget)
     local id = widget.id
     if id:match("^%x%x%x%x%x%x$") and fileExists(BASE .. "m_" .. id .. ".lua") then return BASE .. "m_" .. id .. ".lua" end
@@ -282,6 +283,9 @@ local function loadData(widget)
     widget.swCache = setmetatable({}, { __mode = "k" })
     if not widget.id then return end
     local d = loadTable(dataPath(widget))
+    -- bis 0.10.1 hiess das Widget LiveBild: alte Daten von dort uebernehmen (gespeichert wird im neuen Ordner)
+    if not d and widget.id then d = loadTable(OLD_BASE .. "modelle/" .. widget.id .. ".lua") end
+    if not d and widget.id and widget.id:match("^%x%x%x%x%x%x$") then d = loadTable(OLD_BASE .. "m_" .. widget.id .. ".lua") end
     if d then
         d.txt = d.txt or {}; d.fm = d.fm or {}; d.inv = d.inv or {}; d.off = d.off or {}
         d.var = d.var or {}

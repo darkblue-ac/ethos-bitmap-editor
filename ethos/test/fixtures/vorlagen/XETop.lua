@@ -1,5 +1,5 @@
--- LiveBild-Vorlage "XETop" (Ethos Bitmap Editor)
--- Kopieren nach /scripts/LiveBild/vorlagen/XETop.lua
+-- LiveStatus-Vorlage "XETop" (Ethos Bitmap Editor)
+-- Kopieren nach /scripts/LiveStatus/vorlagen/XETop.lua
 return {
   v=1, name="XETop", w=320, h=240, bg={0,0,0}, img="bg.png",
   ctl={

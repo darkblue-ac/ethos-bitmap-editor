@@ -1,6 +1,6 @@
-# LiveBild – Live-Anzeige für FrSky Ethos
+# LiveStatus – Live-Anzeige für FrSky Ethos
 
-LiveBild zeigt eine Vorlage aus dem Ethos Bitmap Editor als Widget an:
+LiveStatus zeigt eine Vorlage aus dem Ethos Bitmap Editor als Widget an:
 Grafik, aktuelle Schalterstellung und Texte, die man pro Modell direkt an
 der Funke beschriftet.
 
@@ -31,13 +31,13 @@ der Funke beschriftet.
 
 2. **Auf die SD-Karte**
    ```
-   /scripts/LiveBild/main.lua
-   /scripts/LiveBild/vorlagen/<Name>.lua
-   /scripts/LiveBild/vorlagen/<Name>/bg.png, e1.png, …
+   /scripts/LiveStatus/main.lua
+   /scripts/LiveStatus/vorlagen/<Name>.lua
+   /scripts/LiveStatus/vorlagen/<Name>/bg.png, e1.png, …
    ```
 
 3. **An der Funke, pro Modell**
-   - Widget „LiveBild“ auf eine Bildschirmseite legen, Konfigurieren.
+   - Widget „LiveStatus“ auf eine Bildschirmseite legen, Konfigurieren.
      Es gibt nur dieses eine Widget für alle Formate.
    - **Format** wählen (z. B. 320x240, 100x228, 198x100). Das Format, das
      genau auf die Widget-Fläche passt, steht oben und ist mit „passt“
@@ -65,9 +65,9 @@ der Funke beschriftet.
 
 ## Speicher
 
-Der Widget-Speicher von Ethos fasst nur ca. 200 Zeichen. LiveBild legt dort
+Der Widget-Speicher von Ethos fasst nur ca. 200 Zeichen. LiveStatus legt dort
 nur zwei Werte ab (Kennung und Vorlagenname). Alles andere steht in
-`/scripts/LiveBild/m_<kennung>.lua`. Wird ein Modell kopiert, merkt das Widget
+`/scripts/LiveStatus/m_<kennung>.lua`. Wird ein Modell kopiert, merkt das Widget
 das am Modellnamen und legt für die Kopie eine eigene Datei an.
 
 ## Grenzen (Stand 0.1)
