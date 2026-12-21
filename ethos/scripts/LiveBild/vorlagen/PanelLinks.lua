@@ -3,10 +3,10 @@
 return {
   v=1, name="PanelLinks", w=100, h=228, bg={0,0,0}, img="bg.png",
   ctl={
-    {name="Licht", kind="sw", src="SC"},
-    {name="Hupe", kind="ta", src="SE"},
-    {name="Getriebe", kind="sw", src="SA"},
-    {name="Lautstärke", kind="prop", src="L1|DrehgebL"},
+    {name="Schalter oben", kind="sw", src="SC"},
+    {name="Taster", kind="ta", src="SE"},
+    {name="Schalter unten", kind="sw", src="SA"},
+    {name="Drehgeber", kind="prop", src="L1|DrehgebL"},
   },
   el={
     {t="line", x1=11, y1=6, x2=11, y2=50, w=2, c={255,255,255}, ctl=1, role="track", m={"e1.png",10,5}, md={"e2.png",-4.5,-4.5}},

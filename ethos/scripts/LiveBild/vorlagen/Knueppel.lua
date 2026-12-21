@@ -3,9 +3,9 @@
 return {
   v=1, name="Knueppel", w=198, h=100, bg={0,0,0}, img="bg.png",
   ctl={
-    {name="Gas", kind="prop", src="GasL"},
-    {name="Lenken", kind="prop", src="LenkenL"},
-    {name="Blinker", kind="ta", src="VarT5"},
+    {name="Knüppel hoch/runter", kind="prop", src="GasL"},
+    {name="Knüppel links/rechts", kind="prop", src="LenkenL"},
+    {name="Taster", kind="ta", src="VarT5"},
   },
   el={
     {t="text", x=49, y=1, s="", size=20, al="c", tw=37, c={255,147,0}, ctl=1, role="label", dyn=true, key="t1"},

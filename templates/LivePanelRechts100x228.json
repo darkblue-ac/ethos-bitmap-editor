@@ -14,7 +14,7 @@
    "strokeWidth": 2,
    "id": 1,
    "live": {
-    "ctl": "Licht",
+    "ctl": "Schalter oben",
     "kind": "sw",
     "role": "track",
     "src": "SD"
@@ -34,7 +34,7 @@
    "vertical": false,
    "id": 2,
    "live": {
-    "ctl": "Licht",
+    "ctl": "Schalter oben",
     "kind": "sw",
     "role": "pos",
     "pos": -1,
@@ -57,7 +57,7 @@
    "vertical": false,
    "id": 3,
    "live": {
-    "ctl": "Licht",
+    "ctl": "Schalter oben",
     "kind": "sw",
     "role": "label",
     "dyn": true,
@@ -78,7 +78,7 @@
    "vertical": false,
    "id": 4,
    "live": {
-    "ctl": "Licht",
+    "ctl": "Schalter oben",
     "kind": "sw",
     "role": "pos",
     "pos": 1,
@@ -108,7 +108,7 @@
    "fillColor": "#00f900",
    "id": 6,
    "live": {
-    "ctl": "Hupe",
+    "ctl": "Taster",
     "kind": "ta",
     "role": "sym",
     "src": "SF"
@@ -125,7 +125,7 @@
    "fillColor": "#00f900",
    "id": 7,
    "live": {
-    "ctl": "Hupe",
+    "ctl": "Taster",
     "kind": "ta",
     "role": "press",
     "src": "SF"
@@ -145,7 +145,7 @@
    "vertical": false,
    "id": 8,
    "live": {
-    "ctl": "Hupe",
+    "ctl": "Taster",
     "kind": "ta",
     "role": "label",
     "dyn": true,
@@ -172,7 +172,7 @@
    "strokeWidth": 2,
    "id": 10,
    "live": {
-    "ctl": "Getriebe",
+    "ctl": "Schalter unten",
     "kind": "sw",
     "role": "track",
     "src": "SB"
@@ -192,7 +192,7 @@
    "vertical": false,
    "id": 11,
    "live": {
-    "ctl": "Getriebe",
+    "ctl": "Schalter unten",
     "kind": "sw",
     "role": "pos",
     "pos": -1,
@@ -215,7 +215,7 @@
    "vertical": false,
    "id": 12,
    "live": {
-    "ctl": "Getriebe",
+    "ctl": "Schalter unten",
     "kind": "sw",
     "role": "pos",
     "pos": 0,
@@ -238,7 +238,7 @@
    "vertical": false,
    "id": 13,
    "live": {
-    "ctl": "Getriebe",
+    "ctl": "Schalter unten",
     "kind": "sw",
     "role": "pos",
     "pos": 1,
@@ -271,7 +271,7 @@
    "vertical": false,
    "id": 15,
    "live": {
-    "ctl": "Lautstärke",
+    "ctl": "Drehgeber",
     "kind": "prop",
     "role": "label",
     "dyn": true,
@@ -290,7 +290,7 @@
    "headSize": 8,
    "id": 16,
    "live": {
-    "ctl": "Lautstärke",
+    "ctl": "Drehgeber",
     "kind": "prop",
     "role": "track",
     "src": "L2|DrehgebR"
@@ -310,7 +310,7 @@
    "vertical": false,
    "id": 17,
    "live": {
-    "ctl": "Lautstärke",
+    "ctl": "Drehgeber",
     "kind": "prop",
     "role": "pos",
     "pos": -1,
@@ -332,7 +332,7 @@
    "vertical": false,
    "id": 18,
    "live": {
-    "ctl": "Lautstärke",
+    "ctl": "Drehgeber",
     "kind": "prop",
     "role": "pos",
     "pos": 1,
