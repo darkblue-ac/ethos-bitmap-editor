@@ -3,6 +3,10 @@
  "height": 240,
  "bg": "#000000",
  "smoothEdges": true,
+ "live": {
+  "name": "XETop",
+  "fmt": "XE-Top"
+ },
  "elements": [
   {
    "type": "text",

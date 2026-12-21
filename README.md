@@ -91,7 +91,9 @@ scripts/Lay<key>/main.lua           one folder per layout, e.g. key XLITE -> scr
 
 ## Live templates (LiveLabels)
 
-Templates can show live switch positions on the radio. In the properties, **Live** assigns an element to a control (switch, button or proportional) and sets its role. **Export live template for the radio (ZIP)** creates a ZIP to copy to the SD card. The radio also needs the widget [LiveLabels](https://github.com/darkblue-ac/Ethos_Lua_LiveLabels), which has its own repository. Examples: `templates/Live*.json`.
+Templates can show live switch positions on the radio. In the properties, **Live** assigns an element to a control (switch, button or proportional) and sets its role. **Export live template for the radio (ZIP)** creates a ZIP to copy to the SD card. The radio also needs the widget [LiveLabels](https://github.com/darkblue-ac/Ethos_Lua_LiveLabels), which has its own repository. **Included templates …** opens the templates that ship with the widget and can copy them to the working folder. **Details for the radio** sets the file name, the format name in the menu (e.g. XE-Top) and a label (e.g. Left), so a new radio needs no change to the widget.
+
+The sources are `templates/Live*.json`. After changing one, run `python3 tools/embed_live.py` to update the editor and the desktop app.
 
 ## Save / Load project
 

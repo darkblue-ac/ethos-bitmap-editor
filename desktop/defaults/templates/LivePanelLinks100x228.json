@@ -3,6 +3,11 @@
  "height": 228,
  "bg": "#000000",
  "smoothEdges": true,
+ "live": {
+  "name": "PanelLinks",
+  "fmt": "Xlite-Panel",
+  "label": "Links"
+ },
  "elements": [
   {
    "type": "line",

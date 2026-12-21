@@ -3,6 +3,10 @@
  "height": 100,
  "bg": "#000000",
  "smoothEdges": true,
+ "live": {
+  "name": "Unten",
+  "fmt": "XE-Gimbals"
+ },
  "elements": [
   {
    "type": "arrow",

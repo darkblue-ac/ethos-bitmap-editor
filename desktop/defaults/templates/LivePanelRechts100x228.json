@@ -3,6 +3,11 @@
  "height": 228,
  "bg": "#000000",
  "smoothEdges": true,
+ "live": {
+  "name": "PanelRechts",
+  "fmt": "Xlite-Panel",
+  "label": "Rechts"
+ },
  "elements": [
   {
    "type": "line",

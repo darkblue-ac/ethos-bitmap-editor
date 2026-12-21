@@ -3,6 +3,11 @@
  "height": 100,
  "bg": "#000000",
  "smoothEdges": true,
+ "live": {
+  "name": "KnueppelSp",
+  "fmt": "Xlite-Gimbals",
+  "label": "Rechts"
+ },
  "elements": [
   {
    "type": "text",
