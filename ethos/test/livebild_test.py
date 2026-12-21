@@ -12,7 +12,7 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = '/tmp/sd'
 HERE = os.path.dirname(os.path.abspath(__file__))
 MAIN = os.path.join(HERE, '..', 'scripts', 'LiveBild', 'main.lua')
-EXDIR = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '..', 'scripts', 'LiveBild', 'vorlagen')
+EXDIR = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, 'fixtures', 'vorlagen')  # Vorlagen mit Beispieltexten
 OUT = '/tmp/livebild_shots'
 FONT = '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
 FONT_PX = {'FONT_XXS': 9, 'FONT_XS': 11, 'FONT_S': 13, 'FONT_STD': 16, 'FONT_L': 20, 'FONT_XL': 26, 'FONT_XXL': 36}
