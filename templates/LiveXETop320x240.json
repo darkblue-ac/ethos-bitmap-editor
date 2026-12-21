@@ -8,7 +8,7 @@
    "type": "text",
    "x": 26.0,
    "y": 0,
-   "text": "Licht",
+   "text": "Getriebe",
    "fontSize": 12,
    "fontFamily": "Arial",
    "align": "center",
@@ -45,7 +45,7 @@
    "type": "text",
    "x": 45,
    "y": 15,
-   "text": "an",
+   "text": "Gang 1",
    "fontSize": 13,
    "fontFamily": "Arial",
    "align": "right",
@@ -68,8 +68,8 @@
   {
    "type": "text",
    "x": 45,
-   "y": 45,
-   "text": "aus",
+   "y": 30,
+   "text": "Gang 2",
    "fontSize": 13,
    "fontFamily": "Arial",
    "align": "right",
@@ -78,6 +78,30 @@
    "rotation": 0,
    "vertical": false,
    "id": 4,
+   "live": {
+    "ctl": "Schalter 1",
+    "kind": "sw",
+    "role": "pos",
+    "pos": 0,
+    "dyn": true,
+    "fg": "p",
+    "acolor": "#ffffff",
+    "mw": 44
+   }
+  },
+  {
+   "type": "text",
+   "x": 45,
+   "y": 45,
+   "text": "Gang 3",
+   "fontSize": 13,
+   "fontFamily": "Arial",
+   "align": "right",
+   "color": "#ffffff",
+   "bold": false,
+   "rotation": 0,
+   "vertical": false,
+   "id": 5,
    "live": {
     "ctl": "Schalter 1",
     "kind": "sw",
@@ -101,7 +125,7 @@
    "bold": false,
    "rotation": 0,
    "vertical": false,
-   "id": 5,
+   "id": 6,
    "live": {
     "ctl": "Taster 1",
     "kind": "ta",
@@ -119,7 +143,7 @@
    "y2": 125.8,
    "color": "#00f900",
    "strokeWidth": 2,
-   "id": 6,
+   "id": 7,
    "live": {
     "ctl": "Taster 1",
     "kind": "ta",
@@ -138,7 +162,7 @@
    "bold": false,
    "rotation": 0,
    "vertical": false,
-   "id": 7,
+   "id": 8,
    "live": {
     "ctl": "Taster 1",
     "kind": "ta",
@@ -161,7 +185,7 @@
    "bold": false,
    "rotation": 0,
    "vertical": false,
-   "id": 8,
+   "id": 9,
    "live": {
     "ctl": "Taster 1",
     "kind": "ta",
@@ -173,6 +197,28 @@
    }
   },
   {
+   "type": "text",
+   "x": 78.0,
+   "y": 0,
+   "text": "Kran",
+   "fontSize": 12,
+   "fontFamily": "Arial",
+   "align": "center",
+   "color": "#a0a0a0",
+   "bold": false,
+   "rotation": 0,
+   "vertical": false,
+   "id": 10,
+   "live": {
+    "ctl": "Schalter 2",
+    "kind": "sw",
+    "role": "label",
+    "dyn": true,
+    "fg": "h",
+    "mw": 49
+   }
+  },
+  {
    "type": "line",
    "x1": 101,
    "y1": 18.2,
@@ -180,7 +226,7 @@
    "y2": 55.8,
    "color": "#ffffff",
    "strokeWidth": 2,
-   "id": 9,
+   "id": 11,
    "live": {
     "ctl": "Schalter 2",
     "kind": "sw",
@@ -191,7 +237,7 @@
    "type": "text",
    "x": 97,
    "y": 15,
-   "text": "Gang 1",
+   "text": "hoch",
    "fontSize": 13,
    "fontFamily": "Arial",
    "align": "right",
@@ -199,7 +245,7 @@
    "bold": false,
    "rotation": 0,
    "vertical": false,
-   "id": 10,
+   "id": 12,
    "live": {
     "ctl": "Schalter 2",
     "kind": "sw",
@@ -215,7 +261,7 @@
    "type": "text",
    "x": 97,
    "y": 30,
-   "text": "Gang 2",
+   "text": "halt",
    "fontSize": 13,
    "fontFamily": "Arial",
    "align": "right",
@@ -223,7 +269,7 @@
    "bold": false,
    "rotation": 0,
    "vertical": false,
-   "id": 11,
+   "id": 13,
    "live": {
     "ctl": "Schalter 2",
     "kind": "sw",
@@ -239,7 +285,7 @@
    "type": "text",
    "x": 97,
    "y": 45,
-   "text": "Gang 3",
+   "text": "runter",
    "fontSize": 13,
    "fontFamily": "Arial",
    "align": "right",
@@ -247,7 +293,7 @@
    "bold": false,
    "rotation": 0,
    "vertical": false,
-   "id": 12,
+   "id": 14,
    "live": {
     "ctl": "Schalter 2",
     "kind": "sw",
@@ -271,7 +317,7 @@
    "bold": false,
    "rotation": 0,
    "vertical": false,
-   "id": 13,
+   "id": 15,
    "live": {
     "ctl": "Taster 2",
     "kind": "ta",
@@ -289,7 +335,7 @@
    "y2": 125.8,
    "color": "#00f900",
    "strokeWidth": 2,
-   "id": 14,
+   "id": 16,
    "live": {
     "ctl": "Taster 2",
     "kind": "ta",
@@ -308,7 +354,7 @@
    "bold": false,
    "rotation": 0,
    "vertical": false,
-   "id": 15,
+   "id": 17,
    "live": {
     "ctl": "Taster 2",
     "kind": "ta",
@@ -331,7 +377,7 @@
    "bold": false,
    "rotation": 0,
    "vertical": false,
-   "id": 16,
+   "id": 18,
    "live": {
     "ctl": "Taster 2",
     "kind": "ta",
@@ -346,7 +392,7 @@
    "type": "text",
    "x": 130.0,
    "y": 0,
-   "text": "Kran",
+   "text": "Sirene",
    "fontSize": 12,
    "fontFamily": "Arial",
    "align": "center",
@@ -354,7 +400,7 @@
    "bold": false,
    "rotation": 0,
    "vertical": false,
-   "id": 17,
+   "id": 19,
    "live": {
     "ctl": "Schalter 3",
     "kind": "sw",
@@ -372,7 +418,7 @@
    "y2": 55.8,
    "color": "#ffffff",
    "strokeWidth": 2,
-   "id": 18,
+   "id": 20,
    "live": {
     "ctl": "Schalter 3",
     "kind": "sw",
@@ -383,7 +429,7 @@
    "type": "text",
    "x": 149,
    "y": 15,
-   "text": "hoch",
+   "text": "an",
    "fontSize": 13,
    "fontFamily": "Arial",
    "align": "right",
@@ -391,7 +437,7 @@
    "bold": false,
    "rotation": 0,
    "vertical": false,
-   "id": 19,
+   "id": 21,
    "live": {
     "ctl": "Schalter 3",
     "kind": "sw",
@@ -407,7 +453,7 @@
    "type": "text",
    "x": 149,
    "y": 45,
-   "text": "runter",
+   "text": "aus",
    "fontSize": 13,
    "fontFamily": "Arial",
    "align": "right",
@@ -415,7 +461,7 @@
    "bold": false,
    "rotation": 0,
    "vertical": false,
-   "id": 20,
+   "id": 22,
    "live": {
     "ctl": "Schalter 3",
     "kind": "sw",
@@ -439,7 +485,7 @@
    "bold": false,
    "rotation": 0,
    "vertical": false,
-   "id": 21,
+   "id": 23,
    "live": {
     "ctl": "Taster 3",
     "kind": "ta",
@@ -457,7 +503,7 @@
    "y2": 125.8,
    "color": "#00f900",
    "strokeWidth": 2,
-   "id": 22,
+   "id": 24,
    "live": {
     "ctl": "Taster 3",
     "kind": "ta",
@@ -476,7 +522,7 @@
    "bold": false,
    "rotation": 0,
    "vertical": false,
-   "id": 23,
+   "id": 25,
    "live": {
     "ctl": "Taster 3",
     "kind": "ta",
@@ -499,7 +545,7 @@
    "bold": false,
    "rotation": 0,
    "vertical": false,
-   "id": 24,
+   "id": 26,
    "live": {
     "ctl": "Taster 3",
     "kind": "ta",
@@ -514,7 +560,7 @@
    "type": "text",
    "x": 190.0,
    "y": 0,
-   "text": "Sirene",
+   "text": "Warn",
    "fontSize": 12,
    "fontFamily": "Arial",
    "align": "center",
@@ -522,7 +568,7 @@
    "bold": false,
    "rotation": 0,
    "vertical": false,
-   "id": 25,
+   "id": 27,
    "live": {
     "ctl": "Schalter 4",
     "kind": "sw",
@@ -540,7 +586,7 @@
    "y2": 55.8,
    "color": "#ffffff",
    "strokeWidth": 2,
-   "id": 26,
+   "id": 28,
    "live": {
     "ctl": "Schalter 4",
     "kind": "sw",
@@ -559,7 +605,7 @@
    "bold": false,
    "rotation": 0,
    "vertical": false,
-   "id": 27,
+   "id": 29,
    "live": {
     "ctl": "Schalter 4",
     "kind": "sw",
@@ -583,7 +629,7 @@
    "bold": false,
    "rotation": 0,
    "vertical": false,
-   "id": 28,
+   "id": 30,
    "live": {
     "ctl": "Schalter 4",
     "kind": "sw",
@@ -607,7 +653,7 @@
    "bold": false,
    "rotation": 0,
    "vertical": false,
-   "id": 29,
+   "id": 31,
    "live": {
     "ctl": "Taster 4",
     "kind": "ta",
@@ -625,7 +671,7 @@
    "y2": 125.8,
    "color": "#00f900",
    "strokeWidth": 2,
-   "id": 30,
+   "id": 32,
    "live": {
     "ctl": "Taster 4",
     "kind": "ta",
@@ -644,7 +690,7 @@
    "bold": false,
    "rotation": 0,
    "vertical": false,
-   "id": 31,
+   "id": 33,
    "live": {
     "ctl": "Taster 4",
     "kind": "ta",
@@ -667,7 +713,7 @@
    "bold": false,
    "rotation": 0,
    "vertical": false,
-   "id": 32,
+   "id": 34,
    "live": {
     "ctl": "Taster 4",
     "kind": "ta",
@@ -682,7 +728,7 @@
    "type": "text",
    "x": 242.0,
    "y": 0,
-   "text": "Warn",
+   "text": "Licht",
    "fontSize": 12,
    "fontFamily": "Arial",
    "align": "center",
@@ -690,7 +736,7 @@
    "bold": false,
    "rotation": 0,
    "vertical": false,
-   "id": 33,
+   "id": 35,
    "live": {
     "ctl": "Schalter 5",
     "kind": "sw",
@@ -708,7 +754,7 @@
    "y2": 55.8,
    "color": "#ffffff",
    "strokeWidth": 2,
-   "id": 34,
+   "id": 36,
    "live": {
     "ctl": "Schalter 5",
     "kind": "sw",
@@ -719,7 +765,7 @@
    "type": "text",
    "x": 223,
    "y": 15,
-   "text": "an",
+   "text": "aus",
    "fontSize": 13,
    "fontFamily": "Arial",
    "align": "left",
@@ -727,7 +773,7 @@
    "bold": false,
    "rotation": 0,
    "vertical": false,
-   "id": 35,
+   "id": 37,
    "live": {
     "ctl": "Schalter 5",
     "kind": "sw",
@@ -742,8 +788,8 @@
   {
    "type": "text",
    "x": 223,
-   "y": 45,
-   "text": "aus",
+   "y": 30,
+   "text": "Stand",
    "fontSize": 13,
    "fontFamily": "Arial",
    "align": "left",
@@ -751,7 +797,31 @@
    "bold": false,
    "rotation": 0,
    "vertical": false,
-   "id": 36,
+   "id": 38,
+   "live": {
+    "ctl": "Schalter 5",
+    "kind": "sw",
+    "role": "pos",
+    "pos": 0,
+    "dyn": true,
+    "fg": "p",
+    "acolor": "#ffffff",
+    "mw": 44
+   }
+  },
+  {
+   "type": "text",
+   "x": 223,
+   "y": 45,
+   "text": "Fahr",
+   "fontSize": 13,
+   "fontFamily": "Arial",
+   "align": "left",
+   "color": "#ffffff",
+   "bold": false,
+   "rotation": 0,
+   "vertical": false,
+   "id": 39,
    "live": {
     "ctl": "Schalter 5",
     "kind": "sw",
@@ -775,7 +845,7 @@
    "bold": false,
    "rotation": 0,
    "vertical": false,
-   "id": 37,
+   "id": 40,
    "live": {
     "ctl": "Taster 5",
     "kind": "ta",
@@ -793,7 +863,7 @@
    "y2": 125.8,
    "color": "#00f900",
    "strokeWidth": 2,
-   "id": 38,
+   "id": 41,
    "live": {
     "ctl": "Taster 5",
     "kind": "ta",
@@ -812,7 +882,7 @@
    "bold": false,
    "rotation": 0,
    "vertical": false,
-   "id": 39,
+   "id": 42,
    "live": {
     "ctl": "Taster 5",
     "kind": "ta",
@@ -835,7 +905,7 @@
    "bold": false,
    "rotation": 0,
    "vertical": false,
-   "id": 40,
+   "id": 43,
    "live": {
     "ctl": "Taster 5",
     "kind": "ta",
@@ -858,7 +928,7 @@
    "bold": false,
    "rotation": 0,
    "vertical": false,
-   "id": 41,
+   "id": 44,
    "live": {
     "ctl": "Schalter 6",
     "kind": "sw",
@@ -876,7 +946,7 @@
    "y2": 55.8,
    "color": "#ffffff",
    "strokeWidth": 2,
-   "id": 42,
+   "id": 45,
    "live": {
     "ctl": "Schalter 6",
     "kind": "sw",
@@ -887,7 +957,7 @@
    "type": "text",
    "x": 275,
    "y": 15,
-   "text": "ein",
+   "text": "aus",
    "fontSize": 13,
    "fontFamily": "Arial",
    "align": "left",
@@ -895,7 +965,7 @@
    "bold": false,
    "rotation": 0,
    "vertical": false,
-   "id": 43,
+   "id": 46,
    "live": {
     "ctl": "Schalter 6",
     "kind": "sw",
@@ -910,8 +980,8 @@
   {
    "type": "text",
    "x": 275,
-   "y": 45,
-   "text": "aus",
+   "y": 30,
+   "text": "Zündung",
    "fontSize": 13,
    "fontFamily": "Arial",
    "align": "left",
@@ -919,7 +989,31 @@
    "bold": false,
    "rotation": 0,
    "vertical": false,
-   "id": 44,
+   "id": 47,
+   "live": {
+    "ctl": "Schalter 6",
+    "kind": "sw",
+    "role": "pos",
+    "pos": 0,
+    "dyn": true,
+    "fg": "p",
+    "acolor": "#ffffff",
+    "mw": 44
+   }
+  },
+  {
+   "type": "text",
+   "x": 275,
+   "y": 45,
+   "text": "Start",
+   "fontSize": 13,
+   "fontFamily": "Arial",
+   "align": "left",
+   "color": "#ffffff",
+   "bold": false,
+   "rotation": 0,
+   "vertical": false,
+   "id": 48,
    "live": {
     "ctl": "Schalter 6",
     "kind": "sw",
@@ -943,7 +1037,7 @@
    "bold": false,
    "rotation": 0,
    "vertical": false,
-   "id": 45,
+   "id": 49,
    "live": {
     "ctl": "Taster 6",
     "kind": "ta",
@@ -961,7 +1055,7 @@
    "y2": 125.8,
    "color": "#00f900",
    "strokeWidth": 2,
-   "id": 46,
+   "id": 50,
    "live": {
     "ctl": "Taster 6",
     "kind": "ta",
@@ -980,7 +1074,7 @@
    "bold": false,
    "rotation": 0,
    "vertical": false,
-   "id": 47,
+   "id": 51,
    "live": {
     "ctl": "Taster 6",
     "kind": "ta",
@@ -1003,7 +1097,7 @@
    "bold": false,
    "rotation": 0,
    "vertical": false,
-   "id": 48,
+   "id": 52,
    "live": {
     "ctl": "Taster 6",
     "kind": "ta",
@@ -1022,7 +1116,7 @@
    "y2": 126,
    "color": "#919191",
    "strokeWidth": 1,
-   "id": 49
+   "id": 53
   },
   {
    "type": "circle",
@@ -1033,7 +1127,7 @@
    "strokeWidth": 2,
    "filled": false,
    "fillColor": "#ff9300",
-   "id": 50,
+   "id": 54,
    "live": {
     "ctl": "Poti L1",
     "kind": "prop",
@@ -1048,7 +1142,7 @@
    "y2": 143,
    "color": "#ff9300",
    "strokeWidth": 1,
-   "id": 51,
+   "id": 55,
    "live": {
     "ctl": "Poti L1",
     "kind": "prop",
@@ -1067,7 +1161,7 @@
    "bold": false,
    "rotation": 0,
    "vertical": false,
-   "id": 52,
+   "id": 56,
    "live": {
     "ctl": "Poti L1",
     "kind": "prop",
@@ -1085,7 +1179,7 @@
    "strokeWidth": 2,
    "filled": false,
    "fillColor": "#ff9300",
-   "id": 53,
+   "id": 57,
    "live": {
     "ctl": "Poti R1",
     "kind": "prop",
@@ -1100,7 +1194,7 @@
    "y2": 143,
    "color": "#ff9300",
    "strokeWidth": 1,
-   "id": 54,
+   "id": 58,
    "live": {
     "ctl": "Poti R1",
     "kind": "prop",
@@ -1119,7 +1213,7 @@
    "bold": false,
    "rotation": 0,
    "vertical": false,
-   "id": 55,
+   "id": 59,
    "live": {
     "ctl": "Poti R1",
     "kind": "prop",
@@ -1138,7 +1232,7 @@
    "strokeWidth": 1,
    "filled": true,
    "fillColor": "#ff9300",
-   "id": 56
+   "id": 60
   },
   {
    "type": "circle",
@@ -1149,7 +1243,7 @@
    "strokeWidth": 2,
    "filled": false,
    "fillColor": "#000000",
-   "id": 57,
+   "id": 61,
    "live": {
     "ctl": "Poti L2",
     "kind": "prop",
@@ -1164,7 +1258,7 @@
    "y2": 177,
    "color": "#000000",
    "strokeWidth": 1,
-   "id": 58,
+   "id": 62,
    "live": {
     "ctl": "Poti L2",
     "kind": "prop",
@@ -1183,7 +1277,7 @@
    "bold": false,
    "rotation": 0,
    "vertical": false,
-   "id": 59,
+   "id": 63,
    "live": {
     "ctl": "Poti L2",
     "kind": "prop",
@@ -1201,7 +1295,7 @@
    "strokeWidth": 2,
    "filled": false,
    "fillColor": "#000000",
-   "id": 60,
+   "id": 64,
    "live": {
     "ctl": "Poti R2",
     "kind": "prop",
@@ -1216,7 +1310,7 @@
    "y2": 177,
    "color": "#000000",
    "strokeWidth": 1,
-   "id": 61,
+   "id": 65,
    "live": {
     "ctl": "Poti R2",
     "kind": "prop",
@@ -1235,7 +1329,7 @@
    "bold": false,
    "rotation": 0,
    "vertical": false,
-   "id": 62,
+   "id": 66,
    "live": {
     "ctl": "Poti R2",
     "kind": "prop",
@@ -1256,7 +1350,7 @@
    "bold": false,
    "rotation": 0,
    "vertical": false,
-   "id": 63,
+   "id": 67,
    "live": {
     "dyn": true,
     "mw": 70
@@ -1278,7 +1372,7 @@
    "startAngle": 153,
    "sweepAngle": 55,
    "headSize": 8,
-   "id": 64,
+   "id": 68,
    "live": {
     "ctl": "Seite L",
     "kind": "prop",
@@ -1297,7 +1391,7 @@
    "bold": false,
    "rotation": 0,
    "vertical": false,
-   "id": 65,
+   "id": 69,
    "live": {
     "ctl": "Seite L",
     "kind": "prop",
@@ -1318,7 +1412,7 @@
    "bold": false,
    "rotation": 0,
    "vertical": false,
-   "id": 66,
+   "id": 70,
    "live": {
     "ctl": "Seite L",
     "kind": "prop",
@@ -1343,7 +1437,7 @@
    "startAngle": 387,
    "sweepAngle": -55,
    "headSize": 8,
-   "id": 67,
+   "id": 71,
    "live": {
     "ctl": "Seite R",
     "kind": "prop",
@@ -1362,7 +1456,7 @@
    "bold": false,
    "rotation": 0,
    "vertical": false,
-   "id": 68,
+   "id": 72,
    "live": {
     "ctl": "Seite R",
     "kind": "prop",
@@ -1383,7 +1477,7 @@
    "bold": false,
    "rotation": 0,
    "vertical": false,
-   "id": 69,
+   "id": 73,
    "live": {
     "ctl": "Seite R",
     "kind": "prop",
@@ -1401,7 +1495,7 @@
    "strokeWidth": 2,
    "filled": false,
    "fillColor": "#00f900",
-   "id": 70,
+   "id": 74,
    "live": {
     "ctl": "Knopf links",
     "kind": "ta",
@@ -1417,7 +1511,7 @@
    "strokeWidth": 1,
    "filled": true,
    "fillColor": "#00f900",
-   "id": 71,
+   "id": 75,
    "live": {
     "ctl": "Knopf links",
     "kind": "ta",
@@ -1436,7 +1530,7 @@
    "bold": false,
    "rotation": 0,
    "vertical": false,
-   "id": 72,
+   "id": 76,
    "live": {
     "ctl": "Knopf links",
     "kind": "ta",
@@ -1454,7 +1548,7 @@
    "strokeWidth": 2,
    "filled": false,
    "fillColor": "#00f900",
-   "id": 73,
+   "id": 77,
    "live": {
     "ctl": "Knopf rechts",
     "kind": "ta",
@@ -1470,7 +1564,7 @@
    "strokeWidth": 1,
    "filled": true,
    "fillColor": "#00f900",
-   "id": 74,
+   "id": 78,
    "live": {
     "ctl": "Knopf rechts",
     "kind": "ta",
@@ -1489,7 +1583,7 @@
    "bold": false,
    "rotation": 0,
    "vertical": false,
-   "id": 75,
+   "id": 79,
    "live": {
     "ctl": "Knopf rechts",
     "kind": "ta",
@@ -1510,7 +1604,7 @@
    "bold": false,
    "rotation": 0,
    "vertical": false,
-   "id": 76,
+   "id": 80,
    "live": {
     "dyn": true,
     "mw": 70
