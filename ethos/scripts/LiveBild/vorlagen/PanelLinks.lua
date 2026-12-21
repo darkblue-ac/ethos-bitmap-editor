@@ -27,6 +27,6 @@ return {
     {t="text", x=20, y=168, s="", size=16, al="l", tw=57, c={255,255,255}, ctl=4, role="pos", pos=-1, ac={255,255,255}, dyn=true, key="t16"},
     {t="text", x=20, y=185, s="", size=16, al="l", tw=57, c={255,255,255}, ctl=4, role="pos", pos=0, ac={255,255,255}, dyn=true, key="t17"},
     {t="text", x=20, y=202, s="", size=16, al="l", tw=57, c={255,255,255}, ctl=4, role="pos", pos=1, ac={255,255,255}, dyn=true, key="t18"},
-    {t="line", x1=4, y1=228, x2=96, y2=228, w=1, c={255,255,255}},
+    {t="line", x1=4, y1=227, x2=96, y2=227, w=1, c={255,255,255}},
   },
 }
