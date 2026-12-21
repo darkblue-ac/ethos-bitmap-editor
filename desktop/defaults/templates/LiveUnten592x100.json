@@ -72,7 +72,7 @@
     "ctl": "Links/Rechts L",
     "kind": "prop",
     "role": "track",
-    "src": "LenkL"
+    "src": "LenkL|LenkenL"
    }
   },
   {
@@ -158,7 +158,7 @@
     "role": "label",
     "dyn": true,
     "mw": 128,
-    "src": "LenkL"
+    "src": "LenkL|LenkenL"
    }
   },
   {

@@ -5,7 +5,7 @@ return {
   ctl={
     {name="Drehen L", kind="prop", src="DrehknL"},
     {name="Hoch/Runter L", kind="prop", src="GasL"},
-    {name="Links/Rechts L", kind="prop", src="LenkL"},
+    {name="Links/Rechts L", kind="prop", src="LenkL|LenkenL"},
     {name="Drehen R", kind="prop", src="DrehknR"},
     {name="Hoch/Runter R", kind="prop", src="GasR"},
     {name="Links/Rechts R", kind="prop", src="LenkenR"},
