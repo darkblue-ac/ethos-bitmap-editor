@@ -1,2 +1,3 @@
 Hier speichert das LiveStatus-Widget seine Daten: eine Datei pro Widget, benannt <Modell>_<Vorlage>.lua.
+Der Ordner liegt neben /scripts/LiveStatus, damit ein Update des Widgets die Daten nicht anfasst.
 Kopiert man ein Modell, legt das Widget automatisch eine neue Datei mit dem neuen Modellnamen an.

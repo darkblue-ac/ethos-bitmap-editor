@@ -10,7 +10,7 @@
 --   /scripts/LiveStatus/vorlagen/<Name>.lua  Vorlagen (Export aus dem Editor)
 --   /scripts/LiveStatus/vorlagen/<Name>/     geglaettete Bilder dazu (bg.png,
 --                                          Masken e*.png zum Einfaerben)
---   /scripts/LiveStatus/m_<id>.lua           Daten pro Modell und Widget
+--   /scripts/LiveStatusModelle/<Modell>_<Vorlage>.lua  Daten pro Modell und Widget (neben dem Widget-Ordner, Update-sicher)
 --                                          (legt das Widget selbst an)
 --
 -- Warum die Modelldaten in einer Datei liegen und nicht im Widget-
@@ -19,7 +19,7 @@
 -- Werte: die Kennung der Datendatei und der Vorlagenname.
 -- ============================================================
 
-local VERSION = "0.12.0"
+local VERSION = "0.13.0"
 local BASE      = "/scripts/LiveStatus/"
 local OLD_BASE  = "/scripts/LiveBild/"   -- frueherer Name
 local PROP_MID  = 40   -- Toleranz um die Mitte bei proportionalen Gebern (von +/-1024)
@@ -28,7 +28,8 @@ local FMT_NAMES = { ["100x228"] = "Xlite-Panel", ["198x100"] = "Xlite-Gimbals", 
 local TPL_LABELS = { de = { PanelLinks = "Links", PanelRechts = "Rechts", Knueppel = "Links", KnueppelSp = "Rechts" },
                      en = { PanelLinks = "Left", PanelRechts = "Right", Knueppel = "Left", KnueppelSp = "Right" } }
 local TPL_DIR   = BASE .. "vorlagen/"
-local DATA_DIR  = BASE .. "modelle/"
+-- Modelldaten liegen NEBEN dem Widget-Ordner: ein Update (Ordner ersetzen) loescht sie nicht
+local DATA_DIR  = "/scripts/LiveStatusModelle/"
 local STD_MARK  = "(Standard)"   -- in Varianten: Feld uebernimmt den Standardtext
 local DIM       = {70, 70, 70}     -- inaktiv / nicht belegt
 local DIM2      = {130, 130, 130}  -- Marker, wenn nicht belegt
@@ -56,7 +57,7 @@ local LANG = {
             "und/oder solange der Schalter bei 'Aktiviert durch' an ist. Greifen mehrere, gilt die oberste (^ v).\n" ..
             "Texte einer Variante: (Standard) = Text vom Standard übernehmen, leer = nichts anzeigen.\n" ..
             "Flugphasen erscheinen in der Liste, sobald sie einmal aktiv waren.\n" ..
-            "Daten: /scripts/LiveStatus/modelle/<Modell>_<Vorlage>.lua",
+            "Daten: /scripts/LiveStatusModelle/<Modell>_<Vorlage>.lua",
         variants = "Varianten", edit = "Bearbeiten", otherwise = "wenn keine Variante greift", texts = "Texte", textsOf = "Texte von", cancel = "Abbruch", newVar = "Neue Variante", whenActive = "Aktiv bei", always = "immer", noFm = "keine Flugphase",
         switch = "Schalter", manage = "Variante verschieben / löschen", textsHint = "(Standard) = Text vom Standard",
         curFm = "Aktive Flugphase", curVar = "Aktive Variante",
@@ -78,7 +79,7 @@ local LANG = {
             "and/or while the 'Activated by' switch is on. If several apply, the topmost wins (^ v).\n" ..
             "Variant texts: (Standard) = take the default text, empty = show nothing.\n" ..
             "Flight modes appear in the list once they have been active.\n" ..
-            "Data: /scripts/LiveStatus/modelle/<model>_<template>.lua",
+            "Data: /scripts/LiveStatusModelle/<model>_<template>.lua",
         variants = "Variants", edit = "Edit", otherwise = "when no variant applies", texts = "Texts", textsOf = "Texts of", cancel = "Cancel", newVar = "New variant", whenActive = "Active when", always = "always", noFm = "no flight mode",
         switch = "switch", manage = "Move / delete variant", textsHint = "(Standard) = text from default",
         curFm = "Active flight mode", curVar = "Active variant",
@@ -289,6 +290,8 @@ local function loadData(widget)
     if not widget.id then return end
     local d = loadTable(dataPath(widget))
     -- bis 0.10.1 hiess das Widget LiveBild: alte Daten von dort uebernehmen (gespeichert wird im neuen Ordner)
+    -- bis 0.12: /scripts/LiveStatus/modelle/, davor /scripts/LiveBild/modelle/
+    if not d and widget.id then d = loadTable(BASE .. "modelle/" .. widget.id .. ".lua") end
     if not d and widget.id then d = loadTable(OLD_BASE .. "modelle/" .. widget.id .. ".lua") end
     if not d and widget.id and widget.id:match("^%x%x%x%x%x%x$") then d = loadTable(OLD_BASE .. "m_" .. widget.id .. ".lua") end
     if d then
@@ -1339,7 +1342,7 @@ local function configure(widget)
     if ok and info then
         pcall(function() info:open(false) end)
         form.addStaticText(info:addLine(tr("version")), nil, VERSION)
-        form.addStaticText(info:addLine(tr("dataFile")), nil, widget.id and dataPath(widget):sub(#BASE + 1) or "-")
+        form.addStaticText(info:addLine(tr("dataFile")), nil, widget.id and dataPath(widget):gsub("^/scripts/", "") or "-")
         form.addButton(info:addLine(tr("help")), nil, { text = "?", press = function()
             local w = 400
             local okW, ww = pcall(function() return (lcd.getWindowSize()) end)
