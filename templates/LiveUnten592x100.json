@@ -211,7 +211,7 @@
     "ctl": "Hoch/Runter R",
     "kind": "prop",
     "role": "track",
-    "src": "Gas R"
+    "src": "GasR"
    }
   },
   {
@@ -229,7 +229,7 @@
     "ctl": "Links/Rechts R",
     "kind": "prop",
     "role": "track",
-    "src": "Lenken R"
+    "src": "LenkenR"
    }
   },
   {
@@ -293,7 +293,7 @@
     "role": "label",
     "dyn": true,
     "mw": 128,
-    "src": "Gas R"
+    "src": "GasR"
    }
   },
   {
@@ -315,7 +315,7 @@
     "role": "label",
     "dyn": true,
     "mw": 128,
-    "src": "Lenken R"
+    "src": "LenkenR"
    }
   },
   {
