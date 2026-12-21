@@ -378,7 +378,9 @@ def main():
     wd7 = S7['widget_def']; w7 = wd7.create(); wd7.read(w7)
     n7 = lua7.eval('function(w) local n = 0; for _ in pairs(w.data.txt) do n = n + 1 end; return n end')(w7)
     check(w7.id == 'Actros_Kopie_PanelRechts_2' and n7 > 0, f'alte Datendatei m_<id>.lua gelesen und auf neuen Namen umgestellt ({w7.id}, {n7} Texte)')
-    check(S3['dirty'] >= 1, 'Kopie: model.dirty() damit neue id gespeichert wird')
+    check(S3['dirty'] == 0, 'Kopie: kein model.dirty() waehrend read()')
+    wd3.wakeup(w3)
+    check(S3['dirty'] == 1, 'Kopie: model.dirty() im ersten wakeup, damit neue id gespeichert wird')
     # Daten aus dem frueheren Widget-Ordner /scripts/LiveBild/modelle werden uebernommen
     os.makedirs(f'{ROOT}/scripts/LiveBild/modelle', exist_ok=True)
     _sh.copy(f'{ROOT}/scripts/LiveStatusModelle/{w3.id}.lua', f'{ROOT}/scripts/LiveBild/modelle/Alt_PanelRechts.lua')

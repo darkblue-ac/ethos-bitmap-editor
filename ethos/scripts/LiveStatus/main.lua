@@ -19,7 +19,7 @@
 -- Werte: die Kennung der Datendatei und der Vorlagenname.
 -- ============================================================
 
-local VERSION = "0.13.2"
+local VERSION = "0.13.3"
 local BASE      = "/scripts/LiveStatus/"
 local OLD_BASE  = "/scripts/LiveBild/"   -- frueherer Name
 local PROP_MID  = 40   -- Toleranz um die Mitte bei proportionalen Gebern (von +/-1024)
@@ -320,11 +320,11 @@ local function loadData(widget)
         if (d.model and d.model ~= "" and cur ~= "" and d.model ~= cur) or widget.id:match("^%x%x%x%x%x%x$") then
             widget.id = newId(widget)
             saveData(widget)
-            pcall(function() model.dirty() end)
+            widget.needDirty = true   -- nicht aus read() heraus speichern, das erledigt wakeup()
         end
     elseif widget.id:match("^%x%x%x%x%x%x$") then
         widget.id = newId(widget)
-        pcall(function() model.dirty() end)
+        widget.needDirty = true   -- nicht aus read() heraus speichern, das erledigt wakeup()
     end
 end
 
@@ -1008,6 +1008,10 @@ end
 -- links/rechts, Knueppel normal/gespiegelt) waehlt man einmal im Konfig-Menue.
 local autoPick
 local function wakeup(widget)
+    if widget.needDirty then   -- neue Kennung aus read(): Modell erst jetzt zum Speichern vormerken
+        widget.needDirty = nil
+        pcall(function() model.dirty() end)
+    end
     if not widget.tpl then
         if not widget.autoTried and widget.ww and not widget.id and (widget.tplName or "") == "" then
             widget.autoTried = true
