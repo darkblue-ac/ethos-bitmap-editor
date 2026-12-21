@@ -1,16 +1,16 @@
 -- ============================================================
--- LiveStatus - Live-Anzeige fuer FrSky Ethos
+-- LiveLabels - Live-Anzeige fuer FrSky Ethos
 --
 -- Zeigt eine "Live-Vorlage" aus dem Ethos Bitmap Editor: Grafik,
 -- Schalterstellungen (Punkt = rastet, Schieber = proportional) und
 -- Texte, die man pro Modell direkt an der Funke beschriftet.
 --
 -- Dateien auf der SD-Karte:
---   /scripts/LiveStatus/main.lua             dieses Widget
---   /scripts/LiveStatus/vorlagen/<Name>.lua  Vorlagen (Export aus dem Editor)
---   /scripts/LiveStatus/vorlagen/<Name>/     geglaettete Bilder dazu (bg.png,
+--   /scripts/LiveLabels/main.lua             dieses Widget
+--   /scripts/LiveLabels/vorlagen/<Name>.lua  Vorlagen (Export aus dem Editor)
+--   /scripts/LiveLabels/vorlagen/<Name>/     geglaettete Bilder dazu (bg.png,
 --                                          Masken e*.png zum Einfaerben)
---   /scripts/LiveStatusModelle/<Modell>_<Vorlage>.lua  Daten pro Modell und Widget (neben dem Widget-Ordner, Update-sicher)
+--   /scripts/LiveLabelsModelle/<Modell>_<Vorlage>.lua  Daten pro Modell und Widget (neben dem Widget-Ordner, Update-sicher)
 --                                          (legt das Widget selbst an)
 --
 -- Warum die Modelldaten in einer Datei liegen und nicht im Widget-
@@ -19,9 +19,9 @@
 -- Werte: die Kennung der Datendatei und der Vorlagenname.
 -- ============================================================
 
-local VERSION = "0.16.3"
-local BASE      = "/scripts/LiveStatus/"
-local OLD_BASE  = "/scripts/LiveBild/"   -- frueherer Name
+local VERSION = "0.17.0"
+local BASE      = "/scripts/LiveLabels/"
+local OLD_DATA  = { "/scripts/LiveStatusModelle/", "/scripts/LiveStatus/modelle/", "/scripts/LiveBild/modelle/" }
 local PROP_MID  = 40   -- Toleranz um die Mitte bei proportionalen Gebern (von +/-1024)
 -- Anzeigenamen der Formate und Vorlagen (Stefan 2026-12-21); unbekannte zeigen WxH bzw. Dateinamen
 local FMT_NAMES = { ["100x228"] = "Xlite-Panel", ["198x100"] = "Xlite-Gimbals", ["320x240"] = "XE-Top", ["592x100"] = "XE-Gimbals" }
@@ -29,7 +29,7 @@ local TPL_LABELS = { de = { PanelLinks = "Links", PanelRechts = "Rechts", Knuepp
                      en = { PanelLinks = "Left", PanelRechts = "Right", Knueppel = "Left", KnueppelSp = "Right" } }
 local TPL_DIR   = BASE .. "vorlagen/"
 -- Modelldaten liegen NEBEN dem Widget-Ordner: ein Update (Ordner ersetzen) loescht sie nicht
-local DATA_DIR  = "/scripts/LiveStatusModelle/"
+local DATA_DIR  = "/scripts/LiveLabelsModelle/"
 local STD_MARK  = "(Standard)"   -- in Varianten: Feld uebernimmt den Standardtext
 local DIM       = {70, 70, 70}     -- nicht belegt / abgeschaltet
 local INACTIVE  = {160, 160, 160}  -- belegt, aber gerade nicht aktiv
@@ -42,7 +42,7 @@ local BLACK     = {0, 0, 0}
 -- ------------------------------------------------------------
 local LANG = {
     de = {
-        name = "LiveStatus", template = "Vorlage", noTpl = "Vorlage wählen", format = "Format", fits = "passt",
+        name = "LiveLabels", template = "Vorlage", noTpl = "Vorlage wählen", format = "Format", fits = "passt",
         source = "Schalter / Geber", fromTpl = "Vorlage",
         textsFor = "Texte für", allFm = "Alle Flugphasen", otherTexts = "Weitere Texte",
         label = "Beschriftung", posUp = "oben/links", posMid = "Mitte", posDown = "unten/rechts",
@@ -60,13 +60,13 @@ local LANG = {
             "Flugphasen erscheinen in der Liste, sobald sie einmal aktiv waren.\n" ..
             "Unterstrich _ im Text = Leerzeichen, z. B. 1__ für 1 mit zwei Leerzeichen.\n" ..
             "'Aktiviert durch' bei einem Geber: ist der Schalter aus, wird der Geber nur noch grau angezeigt.\n" ..
-            "Daten: /scripts/LiveStatusModelle/<Modell>_<Vorlage>.lua",
+            "Daten: /scripts/LiveLabelsModelle/<Modell>_<Vorlage>.lua",
         variants = "Varianten", edit = "Bearbeiten", otherwise = "wenn keine Variante greift", texts = "Texte", textsOf = "Texte von", cancel = "Abbruch", newVar = "Neue Variante", whenActive = "Aktiv bei", always = "immer", noFm = "keine Flugphase",
         switch = "Schalter", manage = "Variante verschieben / löschen", textsHint = "(Standard) = Text vom Standard",
         curFm = "Aktive Flugphase", curVar = "Aktive Variante",
     },
     en = {
-        name = "LiveStatus", template = "Template", noTpl = "Choose template", format = "Format", fits = "fits",
+        name = "LiveLabels", template = "Template", noTpl = "Choose template", format = "Format", fits = "fits",
         source = "Switch / source", fromTpl = "template",
         textsFor = "Texts for", allFm = "All flight modes", otherTexts = "Other texts",
         label = "Label", posUp = "up/left", posMid = "middle", posDown = "down/right",
@@ -84,7 +84,7 @@ local LANG = {
             "Flight modes appear in the list once they have been active.\n" ..
             "Underscore _ in a text = space, e.g. 1__ for 1 followed by two spaces.\n" ..
             "'Activated by' of a control: while the switch is off, the control is shown in grey.\n" ..
-            "Data: /scripts/LiveStatusModelle/<model>_<template>.lua",
+            "Data: /scripts/LiveLabelsModelle/<model>_<template>.lua",
         variants = "Variants", edit = "Edit", otherwise = "when no variant applies", texts = "Texts", textsOf = "Texts of", cancel = "Cancel", newVar = "New variant", whenActive = "Active when", always = "always", noFm = "no flight mode",
         switch = "switch", manage = "Move / delete variant", textsHint = "(Standard) = text from default",
         curFm = "Active flight mode", curVar = "Active variant",
@@ -152,7 +152,7 @@ local function writeTable(path, t)
         f = io.open(path, "w")
     end
     if not f then return false end
-    f:write("-- LiveStatus Modelldaten (wird vom Widget geschrieben)\nreturn " .. serialize(t) .. "\n")
+    f:write("-- LiveLabels Modelldaten (wird vom Widget geschrieben)\nreturn " .. serialize(t) .. "\n")
     f:close()
     return true
 end
@@ -203,7 +203,7 @@ end
 -- ------------------------------------------------------------
 -- Modelldaten
 -- ------------------------------------------------------------
--- alte Widgets (bis 0.8.1): /scripts/LiveStatus/m_<6 Hex>.lua, neue: modelle/<Modell>_<Vorlage>.lua
+-- alte Widgets (bis 0.8.1): m_<6 Hex>.lua im Widget-Ordner, neue: LiveLabelsModelle/<Modell>_<Vorlage>.lua
 local function dataPath(widget)
     local id = widget.id
     if id:match("^%x%x%x%x%x%x$") and fileExists(BASE .. "m_" .. id .. ".lua") then return BASE .. "m_" .. id .. ".lua" end
@@ -294,11 +294,17 @@ local function loadData(widget)
     widget.swCache = setmetatable({}, { __mode = "k" })
     if not widget.id then return end
     local d = loadTable(dataPath(widget))
-    -- bis 0.10.1 hiess das Widget LiveBild: alte Daten von dort uebernehmen (gespeichert wird im neuen Ordner)
-    -- bis 0.12: /scripts/LiveStatus/modelle/, davor /scripts/LiveBild/modelle/
-    if not d and widget.id then d = loadTable(BASE .. "modelle/" .. widget.id .. ".lua") end
-    if not d and widget.id then d = loadTable(OLD_BASE .. "modelle/" .. widget.id .. ".lua") end
-    if not d and widget.id and widget.id:match("^%x%x%x%x%x%x$") then d = loadTable(OLD_BASE .. "m_" .. widget.id .. ".lua") end
+    -- Fruehere Namen: LiveBild (bis 0.10.1), LiveStatus (bis 0.16.3). Alte Daten werden von dort
+    -- gelesen; gespeichert wird immer im neuen Ordner.
+    if not d and widget.id then
+        for _, dir in ipairs(OLD_DATA) do
+            d = loadTable(dir .. widget.id .. ".lua")
+            if d then break end
+        end
+        if not d and widget.id:match("^%x%x%x%x%x%x$") then
+            d = loadTable("/scripts/LiveStatus/m_" .. widget.id .. ".lua") or loadTable("/scripts/LiveBild/m_" .. widget.id .. ".lua")
+        end
+    end
     if d then
         d.txt = d.txt or {}; d.fm = d.fm or {}; d.inv = d.inv or {}; d.off = d.off or {}
         d.var = d.var or {}

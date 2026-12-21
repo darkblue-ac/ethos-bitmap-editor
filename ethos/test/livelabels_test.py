@@ -1,5 +1,5 @@
-"""Aufruf: pip install lupa pillow; python3 ethos/test/livestatus_test.py
-Mock-Test fuer LiveStatus main.lua mit echtem Lua 5.4 (lupa).
+"""Aufruf: pip install lupa pillow; python3 ethos/test/livelabels_test.py
+Mock-Test fuer LiveLabels main.lua mit echtem Lua 5.4 (lupa).
 - storage als positionsbasierte Liste (Schreiben erst nach "Neustart" lesbar)
 - lcd zeichnet in ein PIL-Bild
 - form zeichnet die Struktur auf, Setter koennen aufgerufen werden
@@ -11,9 +11,9 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = '/tmp/sd'
 HERE = os.path.dirname(os.path.abspath(__file__))
-MAIN = os.path.join(HERE, '..', 'scripts', 'LiveStatus', 'main.lua')
+MAIN = os.path.join(HERE, '..', 'scripts', 'LiveLabels', 'main.lua')
 EXDIR = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, 'fixtures', 'vorlagen')  # Vorlagen mit Beispieltexten
-OUT = '/tmp/livestatus_shots'
+OUT = '/tmp/livelabels_shots'
 FONT = '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
 FONT_PX = {'FONT_XXS': 9, 'FONT_XS': 11, 'FONT_S': 13, 'FONT_STD': 16, 'FONT_L': 20, 'FONT_XL': 26, 'FONT_XXL': 36,
            'FONT_XS_BOLD': 11, 'FONT_S_BOLD': 13, 'FONT_STD_BOLD': 16, 'FONT_L_BOLD': 20, 'FONT_XL_BOLD': 26}
@@ -169,16 +169,16 @@ def make_runtime(st, srcvals, fm, mname):
 
 def setup_sd():
     shutil.rmtree(ROOT, ignore_errors=True)
-    os.makedirs(ROOT + '/scripts/LiveStatus/vorlagen')
-    os.makedirs(ROOT + '/scripts/LiveStatusModelle')
-    shutil.copy(MAIN, ROOT + '/scripts/LiveStatus/main.lua')
-    shutil.copytree(EXDIR, ROOT + '/scripts/LiveStatus/vorlagen', dirs_exist_ok=True)
+    os.makedirs(ROOT + '/scripts/LiveLabels/vorlagen')
+    os.makedirs(ROOT + '/scripts/LiveLabelsModelle')
+    shutil.copy(MAIN, ROOT + '/scripts/LiveLabels/main.lua')
+    shutil.copytree(EXDIR, ROOT + '/scripts/LiveLabels/vorlagen', dirs_exist_ok=True)
 
 
 def select_tpl(wd, w, S, name):
     """Format der Vorlage waehlen, dann die Vorlage (wie ein Nutzer im Menue)."""
     import re
-    txt = open(f'{ROOT}/scripts/LiveStatus/vorlagen/{name}.lua', encoding='utf-8').read()
+    txt = open(f'{ROOT}/scripts/LiveLabels/vorlagen/{name}.lua', encoding='utf-8').read()
     m = re.search(r'w=(\d+), h=(\d+)', txt)
     S['form'].clear(); wd.configure(w)
     fch = find(S['form'], 'addChoiceField', 'Format')
@@ -209,7 +209,7 @@ def main():
     setup_sd()
     st = Storage(); srcvals = {}; fm = {'idx': 0, 'name': 'Normal'}; mname = ['Actros']
     lua, S = make_runtime(st, srcvals, fm, mname)
-    chunk = lua.eval(f'loadfile("/scripts/LiveStatus/main.lua")')
+    chunk = lua.eval(f'loadfile("/scripts/LiveLabels/main.lua")')
     check(chunk is not None, 'main.lua laedt')
     mod = chunk(); mod.init()
     wd = S['widget_def']
@@ -235,7 +235,7 @@ def main():
     check([x.split(' ')[0] for x in fl] == ['XE-Gimbals', 'XE-Top', 'Xlite-Gimbals', 'Xlite-Panel'] and fl[3].endswith(')'), 'Formate nach Namen sortiert, passendes markiert')
     ch['args'][2](names.index('Rechts') + 1)
     check(w.tplName == 'PanelRechts' and w.tpl is not None, 'Vorlage geladen')
-    check(w.id == 'Actros_PanelRechts' and os.path.exists(f'{ROOT}/scripts/LiveStatusModelle/{w.id}.lua'), f'Datendatei LiveStatusModelle/<Modell>_<Vorlage>.lua angelegt ({w.id})')
+    check(w.id == 'Actros_PanelRechts' and os.path.exists(f'{ROOT}/scripts/LiveLabelsModelle/{w.id}.lua'), f'Datendatei LiveLabelsModelle/<Modell>_<Vorlage>.lua angelegt ({w.id})')
     check(S['dirty'] >= 1, 'model.dirty() aufgerufen')
     panels = [r[1] for r in S['form'] if isinstance(r, tuple) and r[0] == 'panel']
     print('   Panels:', panels)
@@ -291,7 +291,7 @@ def main():
     check(not bunt, 'abgeschaltet: auch Linie, Punkt und Schieber grau')
     marker = [px for px in cv.img.crop((0, 100, 100, 224)).getdata() if px == (130, 130, 130)]
     check(len(marker) > 15, 'abgeschaltet: Punkt/Schieber etwas heller abgesetzt')
-    dat = open(f'{ROOT}/scripts/LiveStatusModelle/{w.id}.lua').read()
+    dat = open(f'{ROOT}/scripts/LiveLabelsModelle/{w.id}.lua').read()
     check('act' in dat and '20' in dat, 'Aktiviert durch gespeichert')
     S['form'].clear(); wd.configure(w)
     acts = [r for r in S['form'] if isinstance(r, dict) and r['kind'] == 'addSwitchField' and r['label'] == 'Aktiviert durch']
@@ -306,7 +306,7 @@ def main():
     for eingabe in ('1  ', '1__'):
         tf[4]['args'][1](eingabe)
         check('1  ' in dict(shot().texts), f'Leerzeichen am Ende bleiben ({eingabe!r})')
-    check('"1__"' in open(f'{ROOT}/scripts/LiveStatusModelle/{w.id}.lua').read(), 'Eingabe unveraendert gespeichert')
+    check('"1__"' in open(f'{ROOT}/scripts/LiveLabelsModelle/{w.id}.lua').read(), 'Eingabe unveraendert gespeichert')
     tf[4]['args'][1](alt)
 
     # Varianten (wie BmpPro-Regeln): Standard + Varianten mit Flugphase/Schalter
@@ -390,10 +390,10 @@ def main():
     # --- Speichern + Neustart
     st.begin_write(); wd.write(w); st.reboot()
     check(list(st.saved) == [w.id, 'PanelRechts'], f'storage = [id, vorlage] ({list(st.saved)})')
-    data = open(f'{ROOT}/scripts/LiveStatusModelle/{w.id}.lua').read()
+    data = open(f'{ROOT}/scripts/LiveLabelsModelle/{w.id}.lua').read()
     print('   Datendatei:', len(data), 'Zeichen')
     lua2, S2 = make_runtime(st, srcvals, fm, mname)
-    mod2 = lua2.eval('loadfile("/scripts/LiveStatus/main.lua")')(); mod2.init()
+    mod2 = lua2.eval('loadfile("/scripts/LiveLabels/main.lua")')(); mod2.init()
     wd2 = S2['widget_def']; w2 = wd2.create(); wd2.read(w2)
     check(w2.id == w.id and w2.tpl is not None, 'Nach Neustart: Vorlage + Daten geladen')
     wd2.wakeup(w2); S2['canvas'] = Canvas(100, 228); wd2.paint(w2); T2 = dict(S2['canvas'].texts)
@@ -403,15 +403,15 @@ def main():
     # --- Modell kopiert -> neue Datei
     mname[0] = 'Actros Kopie'; st.pos = 0
     lua3, S3 = make_runtime(st, srcvals, fm, mname)
-    mod3 = lua3.eval('loadfile("/scripts/LiveStatus/main.lua")')(); mod3.init()
+    mod3 = lua3.eval('loadfile("/scripts/LiveLabels/main.lua")')(); mod3.init()
     wd3 = S3['widget_def']; w3 = wd3.create(); wd3.read(w3)
-    check(w3.id == 'Actros_Kopie_PanelRechts' and os.path.exists(f'{ROOT}/scripts/LiveStatusModelle/{w3.id}.lua'), f'Kopie bekommt eigene Datendatei ({w3.id})')
+    check(w3.id == 'Actros_Kopie_PanelRechts' and os.path.exists(f'{ROOT}/scripts/LiveLabelsModelle/{w3.id}.lua'), f'Kopie bekommt eigene Datendatei ({w3.id})')
     # alte Datendatei (bis 0.8.1) wird weiter gelesen
     import shutil as _sh
-    _sh.copy(f'{ROOT}/scripts/LiveStatusModelle/{w3.id}.lua', f'{ROOT}/scripts/LiveStatus/m_a1b2c3.lua')
+    _sh.copy(f'{ROOT}/scripts/LiveLabelsModelle/{w3.id}.lua', f'{ROOT}/scripts/LiveLabels/m_a1b2c3.lua')
     st7 = Storage(); st7.saved = ['a1b2c3', 'PanelRechts']
     lua7, S7 = make_runtime(st7, srcvals, fm, mname)
-    m7 = lua7.eval('loadfile("/scripts/LiveStatus/main.lua")')(); m7.init()
+    m7 = lua7.eval('loadfile("/scripts/LiveLabels/main.lua")')(); m7.init()
     wd7 = S7['widget_def']; w7 = wd7.create(); wd7.read(w7)
     n7 = lua7.eval('function(w) local n = 0; for _ in pairs(w.data.txt) do n = n + 1 end; return n end')(w7)
     check(w7.id == 'Actros_Kopie_PanelRechts_2' and n7 > 0, f'alte Datendatei m_<id>.lua gelesen und auf neuen Namen umgestellt ({w7.id}, {n7} Texte)')
@@ -419,14 +419,15 @@ def main():
     wd3.wakeup(w3)
     check(S3['dirty'] == 1, 'Kopie: model.dirty() im ersten wakeup, damit neue id gespeichert wird')
     # Daten aus dem frueheren Widget-Ordner /scripts/LiveBild/modelle werden uebernommen
-    os.makedirs(f'{ROOT}/scripts/LiveBild/modelle', exist_ok=True)
-    _sh.copy(f'{ROOT}/scripts/LiveStatusModelle/{w3.id}.lua', f'{ROOT}/scripts/LiveBild/modelle/Alt_PanelRechts.lua')
-    st8 = Storage(); st8.saved = ['Alt_PanelRechts', 'PanelRechts']
-    lua8, S8 = make_runtime(st8, srcvals, fm, mname)
-    m8 = lua8.eval('loadfile("/scripts/LiveStatus/main.lua")')(); m8.init()
-    wd8 = S8['widget_def']; w8 = wd8.create(); wd8.read(w8)
-    n8 = lua8.eval('function(w) local n = 0; for _ in pairs(w.data.txt) do n = n + 1 end; return n end')(w8)
-    check(n8 > 0, f'Daten aus altem Ordner LiveBild gelesen ({n8} Texte)')
+    for nr, alt in enumerate(('LiveBild/modelle', 'LiveStatus/modelle', 'LiveStatusModelle')):
+        os.makedirs(f'{ROOT}/scripts/{alt}', exist_ok=True)
+        _sh.copy(f'{ROOT}/scripts/LiveLabelsModelle/{w3.id}.lua', f'{ROOT}/scripts/{alt}/Alt{nr}_PanelRechts.lua')
+        st8 = Storage(); st8.saved = [f'Alt{nr}_PanelRechts', 'PanelRechts']
+        lua8, S8 = make_runtime(st8, srcvals, fm, mname)
+        m8 = lua8.eval('loadfile("/scripts/LiveLabels/main.lua")')(); m8.init()
+        wd8 = S8['widget_def']; w8 = wd8.create(); wd8.read(w8)
+        n8 = lua8.eval('function(w) local n = 0; for _ in pairs(w.data.txt) do n = n + 1 end; return n end')(w8)
+        check(n8 > 0, f'Daten aus altem Ordner {alt} gelesen ({n8} Texte)')
     mname[0] = 'Actros'
 
     # --- alle Vorlagen in Originalgroesse und klein (Skalierung) rendern
@@ -436,7 +437,7 @@ def main():
         for tag, sw in [('a', None), ('b', 'all')]:
             sv4 = {}
             lua4, S4 = make_runtime(Storage(), sv4, fm, mname)
-            m4 = lua4.eval('loadfile("/scripts/LiveStatus/main.lua")')(); m4.init()
+            m4 = lua4.eval('loadfile("/scripts/LiveLabels/main.lua")')(); m4.init()
             wdx = S4['widget_def']; wx = wdx.create()
             S4['canvas'] = Canvas(W, H)
             select_tpl(wdx, wx, S4, name)
@@ -454,7 +455,7 @@ def main():
         print('   gerendert', name)
     # klein: Panel in 70x160
     lua5, S5 = make_runtime(Storage(), {}, fm, mname)
-    m5 = lua5.eval('loadfile("/scripts/LiveStatus/main.lua")')(); m5.init()
+    m5 = lua5.eval('loadfile("/scripts/LiveLabels/main.lua")')(); m5.init()
     wd5 = S5['widget_def']; w5 = wd5.create(); S5['canvas'] = Canvas(70, 160)
     select_tpl(wd5, w5, S5, 'XETop')
     S5['canvas'] = Canvas(160, 120); wd5.paint(w5); S5['canvas'].img.save(OUT + '/XETop_klein.png')
@@ -462,7 +463,7 @@ def main():
     # Automatische Vorlagenwahl nach Widget-Groesse (0.7.1)
     for (W, H, want) in ((592, 100, 'Unten'), (320, 240, 'XETop'), (100, 228, None), (198, 100, None)):
         lua6, S6 = make_runtime(Storage(), {}, fm, mname)
-        m6 = lua6.eval('loadfile("/scripts/LiveStatus/main.lua")')(); m6.init()
+        m6 = lua6.eval('loadfile("/scripts/LiveLabels/main.lua")')(); m6.init()
         wd6 = S6['widget_def']; w6 = wd6.create(); S6['canvas'] = Canvas(W, H)
         wd6.paint(w6); wd6.wakeup(w6)
         got = w6.tplName

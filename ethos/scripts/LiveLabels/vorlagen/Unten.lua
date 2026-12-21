@@ -1,5 +1,5 @@
--- LiveStatus-Vorlage "Unten" (Ethos Bitmap Editor)
--- Kopieren nach /scripts/LiveStatus/vorlagen/Unten.lua
+-- LiveLabels-Vorlage "Unten" (Ethos Bitmap Editor)
+-- Kopieren nach /scripts/LiveLabels/vorlagen/Unten.lua
 return {
   v=1, name="Unten", w=592, h=100, bg={0,0,0}, img="bg.png",
   ctl={
