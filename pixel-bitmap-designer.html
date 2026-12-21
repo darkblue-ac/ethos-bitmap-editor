@@ -810,7 +810,7 @@
         const active = kind==='prop' ? (p===0 || (p<0 && v<0) || (p>0 && v>=0)) : p===pos;
         if(L.only && !active) return;   // nur die aktive Stellung zeigen
         if(!active && +L.si > 0){ e.y = el.y + ((el.fontSize||16) - L.si)/2; e.fontSize = +L.si; }
-        e.color = active ? (kind==='prop' ? el.color : (L.acolor||LIVE_ACTIVE)) : LIVE_DIM;
+        e.color = active ? (kind==='prop' ? el.color : (L.acolor||LIVE_ACTIVE)) : (L.icolor||LIVE_DIM);
       } else if(role==='press'){
         const pressed = v > 0;
         e.filled = true;
@@ -1048,6 +1048,7 @@
         if(L.role==='pos' && L.only) p.push('only=true');
         if(L.role==='pos' && +L.si > 0) p.push(`si=${+L.si}`);
         if(L.role==='pos' && L.acolor) p.push(`ac=${luaRgb(L.acolor)}`);
+        if((L.role==='pos'||L.role==='press') && L.icolor) p.push(`ic=${luaRgb(L.icolor)}`);  // belegt, aber gerade nicht aktiv
         if(L.role==='track' && L.mcolor) p.push(`mc=${luaRgb(L.mcolor)}`);
         if(L.role==='track' && +L.mi > 0) p.push(`mi=${+L.mi}`);
       }
@@ -1057,7 +1058,8 @@
       if(L && el.type==='text' && L.va==='m'){
         // Mitte der Textzeile (bzw. der Buchstabensäule): die Funke zentriert ihre Schrift genau darauf
         p.push(`my=${rnd(el.y + textLocalSize(el).h/2)}`);
-        if(el.vertical && +L.mh>0) p.push(`mh=${Math.round(L.mh)}`);
+        if((el.vertical || L.wrap) && +L.mh>0) p.push(`mh=${Math.round(L.mh)}`);
+        if(L.wrap) p.push('wrap=true');  // Funke bricht den Text bei "-" um
       }
       const A = assets && assets[el.id];
       if(A) Object.keys(A).forEach(k=>p.push(`${k}={"${A[k][0]}",${A[k][1]},${A[k][2]}}`));

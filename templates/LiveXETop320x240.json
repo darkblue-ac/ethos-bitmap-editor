@@ -12,7 +12,7 @@
    "fontSize": 12,
    "fontFamily": "Arial",
    "align": "center",
-   "color": "#a0a0a0",
+   "color": "#d8d8d8",
    "bold": false,
    "rotation": 0,
    "vertical": false,
@@ -64,6 +64,7 @@
     "dyn": true,
     "fg": "p",
     "acolor": "#ffffff",
+    "icolor": "#a0a0a0",
     "mw": 43,
     "src": "SLO1"
    }
@@ -89,6 +90,7 @@
     "dyn": true,
     "fg": "p",
     "acolor": "#ffffff",
+    "icolor": "#a0a0a0",
     "mw": 43,
     "src": "SLO1"
    }
@@ -114,6 +116,7 @@
     "dyn": true,
     "fg": "p",
     "acolor": "#ffffff",
+    "icolor": "#a0a0a0",
     "mw": 43,
     "src": "SLO1"
    }
@@ -126,7 +129,7 @@
    "fontSize": 12,
    "fontFamily": "Arial",
    "align": "center",
-   "color": "#a0a0a0",
+   "color": "#d8d8d8",
    "bold": false,
    "rotation": 0,
    "vertical": false,
@@ -177,6 +180,7 @@
     "pos": -1,
     "dyn": true,
     "fg": "p",
+    "icolor": "#a0a0a0",
     "mw": 43,
     "src": "TLU1"
    }
@@ -201,6 +205,7 @@
     "pos": 1,
     "dyn": true,
     "fg": "p",
+    "icolor": "#a0a0a0",
     "mw": 43,
     "src": "TLU1"
    }
@@ -213,7 +218,7 @@
    "fontSize": 12,
    "fontFamily": "Arial",
    "align": "center",
-   "color": "#a0a0a0",
+   "color": "#d8d8d8",
    "bold": false,
    "rotation": 0,
    "vertical": false,
@@ -265,6 +270,7 @@
     "dyn": true,
     "fg": "p",
     "acolor": "#ffffff",
+    "icolor": "#a0a0a0",
     "mw": 43,
     "src": "SLO2"
    }
@@ -290,6 +296,7 @@
     "dyn": true,
     "fg": "p",
     "acolor": "#ffffff",
+    "icolor": "#a0a0a0",
     "mw": 43,
     "src": "SLO2"
    }
@@ -315,6 +322,7 @@
     "dyn": true,
     "fg": "p",
     "acolor": "#ffffff",
+    "icolor": "#a0a0a0",
     "mw": 43,
     "src": "SLO2"
    }
@@ -327,7 +335,7 @@
    "fontSize": 12,
    "fontFamily": "Arial",
    "align": "center",
-   "color": "#a0a0a0",
+   "color": "#d8d8d8",
    "bold": false,
    "rotation": 0,
    "vertical": false,
@@ -378,6 +386,7 @@
     "pos": -1,
     "dyn": true,
     "fg": "p",
+    "icolor": "#a0a0a0",
     "mw": 43,
     "src": "TLU2"
    }
@@ -402,6 +411,7 @@
     "pos": 1,
     "dyn": true,
     "fg": "p",
+    "icolor": "#a0a0a0",
     "mw": 43,
     "src": "TLU2"
    }
@@ -414,7 +424,7 @@
    "fontSize": 12,
    "fontFamily": "Arial",
    "align": "center",
-   "color": "#a0a0a0",
+   "color": "#d8d8d8",
    "bold": false,
    "rotation": 0,
    "vertical": false,
@@ -466,6 +476,7 @@
     "dyn": true,
     "fg": "p",
     "acolor": "#ffffff",
+    "icolor": "#a0a0a0",
     "mw": 43,
     "src": "SLO3"
    }
@@ -491,6 +502,7 @@
     "dyn": true,
     "fg": "p",
     "acolor": "#ffffff",
+    "icolor": "#a0a0a0",
     "mw": 43,
     "src": "SLO3"
    }
@@ -503,7 +515,7 @@
    "fontSize": 12,
    "fontFamily": "Arial",
    "align": "center",
-   "color": "#a0a0a0",
+   "color": "#d8d8d8",
    "bold": false,
    "rotation": 0,
    "vertical": false,
@@ -554,6 +566,7 @@
     "pos": -1,
     "dyn": true,
     "fg": "p",
+    "icolor": "#a0a0a0",
     "mw": 43,
     "src": "TLU3"
    }
@@ -578,6 +591,7 @@
     "pos": 1,
     "dyn": true,
     "fg": "p",
+    "icolor": "#a0a0a0",
     "mw": 43,
     "src": "TLU3"
    }
@@ -590,7 +604,7 @@
    "fontSize": 12,
    "fontFamily": "Arial",
    "align": "center",
-   "color": "#a0a0a0",
+   "color": "#d8d8d8",
    "bold": false,
    "rotation": 0,
    "vertical": false,
@@ -642,6 +656,7 @@
     "dyn": true,
     "fg": "p",
     "acolor": "#ffffff",
+    "icolor": "#a0a0a0",
     "mw": 43,
     "src": "SRO1"
    }
@@ -667,6 +682,7 @@
     "dyn": true,
     "fg": "p",
     "acolor": "#ffffff",
+    "icolor": "#a0a0a0",
     "mw": 43,
     "src": "SRO1"
    }
@@ -679,7 +695,7 @@
    "fontSize": 12,
    "fontFamily": "Arial",
    "align": "center",
-   "color": "#a0a0a0",
+   "color": "#d8d8d8",
    "bold": false,
    "rotation": 0,
    "vertical": false,
@@ -730,6 +746,7 @@
     "pos": -1,
     "dyn": true,
     "fg": "p",
+    "icolor": "#a0a0a0",
     "mw": 43,
     "src": "TRU1"
    }
@@ -754,6 +771,7 @@
     "pos": 1,
     "dyn": true,
     "fg": "p",
+    "icolor": "#a0a0a0",
     "mw": 43,
     "src": "TRU1"
    }
@@ -766,7 +784,7 @@
    "fontSize": 12,
    "fontFamily": "Arial",
    "align": "center",
-   "color": "#a0a0a0",
+   "color": "#d8d8d8",
    "bold": false,
    "rotation": 0,
    "vertical": false,
@@ -818,6 +836,7 @@
     "dyn": true,
     "fg": "p",
     "acolor": "#ffffff",
+    "icolor": "#a0a0a0",
     "mw": 43,
     "src": "SRO2"
    }
@@ -843,6 +862,7 @@
     "dyn": true,
     "fg": "p",
     "acolor": "#ffffff",
+    "icolor": "#a0a0a0",
     "mw": 43,
     "src": "SRO2"
    }
@@ -868,6 +888,7 @@
     "dyn": true,
     "fg": "p",
     "acolor": "#ffffff",
+    "icolor": "#a0a0a0",
     "mw": 43,
     "src": "SRO2"
    }
@@ -880,7 +901,7 @@
    "fontSize": 12,
    "fontFamily": "Arial",
    "align": "center",
-   "color": "#a0a0a0",
+   "color": "#d8d8d8",
    "bold": false,
    "rotation": 0,
    "vertical": false,
@@ -931,6 +952,7 @@
     "pos": -1,
     "dyn": true,
     "fg": "p",
+    "icolor": "#a0a0a0",
     "mw": 43,
     "src": "TRU2"
    }
@@ -955,6 +977,7 @@
     "pos": 1,
     "dyn": true,
     "fg": "p",
+    "icolor": "#a0a0a0",
     "mw": 43,
     "src": "TRU2"
    }
@@ -967,7 +990,7 @@
    "fontSize": 12,
    "fontFamily": "Arial",
    "align": "center",
-   "color": "#a0a0a0",
+   "color": "#d8d8d8",
    "bold": false,
    "rotation": 0,
    "vertical": false,
@@ -1019,6 +1042,7 @@
     "dyn": true,
     "fg": "p",
     "acolor": "#ffffff",
+    "icolor": "#a0a0a0",
     "mw": 43,
     "src": "SRO3"
    }
@@ -1044,6 +1068,7 @@
     "dyn": true,
     "fg": "p",
     "acolor": "#ffffff",
+    "icolor": "#a0a0a0",
     "mw": 43,
     "src": "SRO3"
    }
@@ -1069,6 +1094,7 @@
     "dyn": true,
     "fg": "p",
     "acolor": "#ffffff",
+    "icolor": "#a0a0a0",
     "mw": 43,
     "src": "SRO3"
    }
@@ -1081,7 +1107,7 @@
    "fontSize": 12,
    "fontFamily": "Arial",
    "align": "center",
-   "color": "#a0a0a0",
+   "color": "#d8d8d8",
    "bold": false,
    "rotation": 0,
    "vertical": false,
@@ -1132,6 +1158,7 @@
     "pos": -1,
     "dyn": true,
     "fg": "p",
+    "icolor": "#a0a0a0",
     "mw": 43,
     "src": "TRU3"
    }
@@ -1156,6 +1183,7 @@
     "pos": 1,
     "dyn": true,
     "fg": "p",
+    "icolor": "#a0a0a0",
     "mw": 43,
     "src": "TRU3"
    }
@@ -1221,7 +1249,10 @@
     "kind": "prop",
     "role": "label",
     "dyn": true,
-    "mw": 70,
+    "va": "m",
+    "wrap": true,
+    "mh": 32,
+    "mw": 72,
     "src": "PotLO"
    }
   },
@@ -1276,7 +1307,10 @@
     "kind": "prop",
     "role": "label",
     "dyn": true,
-    "mw": 70,
+    "va": "m",
+    "wrap": true,
+    "mh": 32,
+    "mw": 72,
     "src": "PotRO"
    }
   },
@@ -1343,7 +1377,10 @@
     "kind": "prop",
     "role": "label",
     "dyn": true,
-    "mw": 40,
+    "va": "m",
+    "wrap": true,
+    "mh": 30,
+    "mw": 42,
     "src": "PotLU"
    }
   },
@@ -1398,7 +1435,10 @@
     "kind": "prop",
     "role": "label",
     "dyn": true,
-    "mw": 40,
+    "va": "m",
+    "wrap": true,
+    "mh": 30,
+    "mw": 42,
     "src": "PotRU"
    }
   },
@@ -1587,6 +1627,7 @@
     "ctl": "Knopf links",
     "kind": "ta",
     "role": "press",
+    "icolor": "#a0a0a0",
     "src": "TKnL"
    }
   },
@@ -1643,6 +1684,7 @@
     "ctl": "Knopf rechts",
     "kind": "ta",
     "role": "press",
+    "icolor": "#a0a0a0",
     "src": "TKnR"
    }
   },

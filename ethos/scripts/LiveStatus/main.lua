@@ -19,7 +19,7 @@
 -- Werte: die Kennung der Datendatei und der Vorlagenname.
 -- ============================================================
 
-local VERSION = "0.14.0"
+local VERSION = "0.15.0"
 local BASE      = "/scripts/LiveStatus/"
 local OLD_BASE  = "/scripts/LiveBild/"   -- frueherer Name
 local PROP_MID  = 40   -- Toleranz um die Mitte bei proportionalen Gebern (von +/-1024)
@@ -661,8 +661,9 @@ local VERT_MIN = 0.8
 local UTF8_CH = "[%z\1-\127\194-\244][\128-\191]*"
 local function charCount(txt) local n = 0; for _ in txt:gmatch(UTF8_CH) do n = n + 1 end; return n end
 
-local function fontFor(widget, el, txt)
+local function fontFor(widget, el, txt, maxH)
     local target = (el.size or 16) * S * 1.25 + 1
+    if maxH then target = math.min(target, maxH) end
     local maxW = math.huge
     if el.mw then maxW = el.mw * S + 2 elseif el.tw then maxW = el.tw * 1.2 * S + 2 end  -- 20 % Luft: Ethos-Schrift ist etwas breiter
     local smallest = widget.fonts[1]
@@ -701,8 +702,44 @@ local function fontFor(widget, el, txt)
     return smallest
 end
 
+-- wrap: Text bei "-" in Zeilen teilen ("Licht-Hell" -> Licht / Hell); das "-" selbst faellt weg
+local function wrapLines(txt)
+    local out = {}
+    for part in txt:gmatch("[^%-]+") do
+        part = part:gsub("^%s+", ""):gsub("%s+$", "")
+        if part ~= "" then out[#out + 1] = part end
+    end
+    return out
+end
+
+-- Mehrere Zeilen als Block auf die Mitte my zentriert, alle in derselben Schrift
+local function drawLines(widget, el, lines, flags)
+    local n = #lines
+    local maxH = el.mh and el.mh * S / (VERT_MIN * n) or nil
+    local fe
+    for _, l in ipairs(lines) do
+        local f = fontFor(widget, el, l, maxH)
+        if f and (not fe or f.i < fe.i) then fe = f end
+    end
+    if not fe then return end
+    lcd.font(fe.f)
+    local lh = fe.h * 0.9
+    if el.mh then lh = math.min(lh, (el.mh * S - VERT_MIN * fe.h) / (n - 1)) end
+    local y0 = Y(el.my) - (n - 1) * lh / 2 - fe.h / 2
+    for i, l in ipairs(lines) do
+        lcd.drawText(math.floor(X(el.x) + 0.5), math.floor(y0 + (i - 1) * lh + 0.5), l, flags)
+    end
+end
+
 local function drawText(widget, el, txt, small)
     if txt == nil or txt == "" then return end
+    if el.wrap and el.my and txt:find("-", 1, true) then
+        local lines = wrapLines(txt)
+        if #lines > 1 then
+            drawLines(widget, el, lines, (el.al == "c" and CENTERED) or (el.al == "r" and RIGHT) or LEFT)
+            return
+        end
+    end
     if small and el.si then
         -- inaktive Stellung kleiner, vertikal auf die Mitte der grossen Zeile gesetzt
         el = setmetatable({ size = el.si, y = el.y + ((el.size or 16) - el.si) / 2, fg = false }, { __index = el })
@@ -950,13 +987,13 @@ local function paintTemplate(widget, ww, wh)
                     if kind == "prop" then active = (p == 0) or (p < 0 and v < -PROP_MID) or (p > 0 and v > PROP_MID)
                     else active = (p == posOf(v)) end
                     if active or not el.only then
-                        text(widget, el, active and (kind == "prop" and col or el.ac or ACTIVE) or DIM, not active)
+                        text(widget, el, active and (kind == "prop" and col or el.ac or ACTIVE) or el.ic or DIM, not active)
                     end
                 end
             elseif role == "press" then
                 local pressed = v > 0
                 local f
-                if off then f = pressed and DIM2 or DIM else f = pressed and (fill or col) or DIM end
+                if off then f = pressed and DIM2 or DIM else f = pressed and (fill or col) or el.ic or DIM end
                 if not drawM(el.mf, f) then setColor(f); filledCircle(el.cx, el.cy, el.r) end
                 if not off and pressed then
                     if not drawM(el.m, col) then setColor(col); ringCircle(el.cx, el.cy, el.r, el.w or 1) end
