@@ -89,6 +89,10 @@ scripts/Lay<key>/main.lua           one folder per layout, e.g. key XLITE -> scr
 
   The Lua folder is the layout key with “Lay” in front, so it is the same on every radio using that key. The image folder can be changed per radio (default `bitmaps/BmpPro`). Short names save space in the BmpPro widget's storage.
 
+## Live templates (LiveLabels)
+
+Templates can show live switch positions on the radio. In the properties, **Live** assigns an element to a control (switch, button or proportional) and sets its role. **Export live template for the radio (ZIP)** creates a ZIP to copy to the SD card. The radio also needs the widget [LiveLabels](https://github.com/darkblue-ac/Ethos_Lua_LiveLabels), which has its own repository. Examples: `templates/Live*.json`.
+
 ## Save / Load project
 
 Independent of templates, **"Save project (.json)"** dumps the entire current state (canvas size, background color, all elements, and the background image if one is loaded) into a single `.json` file, and **"Load project"** restores it. This is the general-purpose "save my work" option — use it for anything you want to resume later, regardless of whether it's tied to a template.
