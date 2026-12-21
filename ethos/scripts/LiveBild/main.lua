@@ -19,7 +19,7 @@
 -- Werte: die Kennung der Datendatei und der Vorlagenname.
 -- ============================================================
 
-local VERSION = "0.9.9"
+local VERSION = "0.9.10"
 local BASE      = "/scripts/LiveBild/"
 local TPL_DIR   = BASE .. "vorlagen/"
 local DATA_DIR  = BASE .. "modelle/"
@@ -834,7 +834,9 @@ end
 local function paintTemplate(widget, ww, wh)
     local tpl = widget.tpl
     S = math.min(1, ww / tpl.w, wh / tpl.h)
-    OX, OY = 0, 0
+    -- Flaeche groesser als die Vorlage (z. B. Vorschau in "Bildschirm konfig."): mittig setzen
+    OX = math.max(0, math.floor((ww - tpl.w * S) / 2))
+    OY = math.max(0, math.floor((wh - tpl.h * S) / 2))
     curWidget = widget
     if not widget.fonts then measureFonts(widget) end
     local bmp = (S >= 0.999) and bgBitmap(widget) or false
@@ -842,7 +844,7 @@ local function paintTemplate(widget, ww, wh)
     if bmp then
         setColor(tpl.bg or BLACK)
         lcd.drawFilledRectangle(0, 0, ww, wh)
-        lcd.drawBitmap(0, 0, bmp)
+        lcd.drawBitmap(OX, OY, bmp)
     else
         setColor(tpl.bg or BLACK)
         lcd.drawFilledRectangle(0, 0, ww, wh)
