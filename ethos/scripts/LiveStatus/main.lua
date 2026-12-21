@@ -19,7 +19,7 @@
 -- Werte: die Kennung der Datendatei und der Vorlagenname.
 -- ============================================================
 
-local VERSION = "0.16.1"
+local VERSION = "0.16.2"
 local BASE      = "/scripts/LiveStatus/"
 local OLD_BASE  = "/scripts/LiveBild/"   -- frueherer Name
 local PROP_MID  = 40   -- Toleranz um die Mitte bei proportionalen Gebern (von +/-1024)
@@ -57,6 +57,7 @@ local LANG = {
             "und/oder solange der Schalter bei 'Aktiviert durch' an ist. Greifen mehrere, gilt die oberste (^ v).\n" ..
             "Texte einer Variante: (Standard) = Text vom Standard übernehmen, leer = nichts anzeigen.\n" ..
             "Flugphasen erscheinen in der Liste, sobald sie einmal aktiv waren.\n" ..
+            "Unterstrich _ im Text = Leerzeichen, z. B. 1__ für 1 mit zwei Leerzeichen.\n" ..
             "'Aktiviert durch' bei einem Geber: ist der Schalter aus, wird der Geber nur noch grau angezeigt.\n" ..
             "Daten: /scripts/LiveStatusModelle/<Modell>_<Vorlage>.lua",
         variants = "Varianten", edit = "Bearbeiten", otherwise = "wenn keine Variante greift", texts = "Texte", textsOf = "Texte von", cancel = "Abbruch", newVar = "Neue Variante", whenActive = "Aktiv bei", always = "immer", noFm = "keine Flugphase",
@@ -80,6 +81,7 @@ local LANG = {
             "and/or while the 'Activated by' switch is on. If several apply, the topmost wins (^ v).\n" ..
             "Variant texts: (Standard) = take the default text, empty = show nothing.\n" ..
             "Flight modes appear in the list once they have been active.\n" ..
+            "Underscore _ in a text = space, e.g. 1__ for 1 followed by two spaces.\n" ..
             "'Activated by' of a control: while the switch is off, the control is shown in grey.\n" ..
             "Data: /scripts/LiveStatusModelle/<model>_<template>.lua",
         variants = "Variants", edit = "Edit", otherwise = "when no variant applies", texts = "Texts", textsOf = "Texts of", cancel = "Cancel", newVar = "New variant", whenActive = "Active when", always = "always", noFm = "no flight mode",
@@ -704,6 +706,9 @@ local VERT_MIN = 0.8
 local UTF8_CH = "[%z\1-\127\194-\244][\128-\191]*"
 local function charCount(txt) local n = 0; for _ in txt:gmatch(UTF8_CH) do n = n + 1 end; return n end
 
+-- "_" im Text = Leerzeichen (Ethos kann Leerzeichen am Ende der Eingabe abschneiden)
+local function spaces(txt) return (txt:gsub("_", " ")) end
+
 local function fontFor(widget, el, txt, maxH)
     local target = (el.size or 16) * S * 1.25 + 1
     if maxH then target = math.min(target, maxH) end
@@ -750,7 +755,7 @@ local function wrapLines(txt)
     local out = {}
     for part in txt:gmatch("[^%-]+") do
         part = part:gsub("^%s+", ""):gsub("%s+$", "")
-        if part ~= "" then out[#out + 1] = part end
+        if part ~= "" then out[#out + 1] = spaces(part) end
     end
     return out
 end
@@ -783,6 +788,7 @@ local function drawText(widget, el, txt, small)
             return
         end
     end
+    txt = spaces(txt)
     if small and el.si then
         -- inaktive Stellung kleiner, vertikal auf die Mitte der grossen Zeile gesetzt
         el = setmetatable({ size = el.si, y = el.y + ((el.size or 16) - el.si) / 2, fg = false }, { __index = el })
@@ -976,7 +982,7 @@ local function updateFontGroups(widget)
     local best = {}
     for _, el in ipairs(widget.tpl.el) do
         if el.t == "text" and el.fg then
-            local txt = textOf(widget, el)
+            local txt = spaces(textOf(widget, el))
             if txt ~= "" then
                 local fe = fontFor(widget, el, txt)
                 if fe and (not best[el.fg] or fe.i < best[el.fg].i) then best[el.fg] = fe end

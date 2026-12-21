@@ -298,6 +298,15 @@ def main():
     check(dict(shot().texts).get('2. Gang') == (255, 255, 255), 'zurueck auf EIN = wieder normal')
     S['form'].clear(); wd.configure(w)
 
+    # Leerzeichen am Ende: getippt oder als "_"
+    tf = [r for r in S['form'] if isinstance(r, dict) and r['kind'] == 'addTextField']
+    alt = tf[4]['args'][0]()
+    for eingabe in ('1  ', '1__'):
+        tf[4]['args'][1](eingabe)
+        check('1  ' in dict(shot().texts), f'Leerzeichen am Ende bleiben ({eingabe!r})')
+    check('"1__"' in open(f'{ROOT}/scripts/LiveStatusModelle/{w.id}.lua').read(), 'Eingabe unveraendert gespeichert')
+    tf[4]['args'][1](alt)
+
     # Varianten (wie BmpPro-Regeln): Standard + Varianten mit Flugphase/Schalter
     def cfg():
         S['form'].clear(); wd.configure(w)
