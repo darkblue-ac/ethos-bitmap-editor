@@ -28,7 +28,7 @@
   {
    "type": "circle",
    "cx": 149,
-   "cy": 39,
+   "cy": 44,
    "r": 15,
    "color": "#ffffff",
    "strokeWidth": 2,
@@ -39,9 +39,9 @@
   {
    "type": "arrow",
    "x1": 175,
-   "y1": 58,
+   "y1": 63,
    "x2": 175,
-   "y2": 20,
+   "y2": 25,
    "color": "#ff9300",
    "strokeWidth": 2,
    "arrowSides": "none",
@@ -57,9 +57,9 @@
   {
    "type": "arrow",
    "x1": 129,
-   "y1": 64,
+   "y1": 69,
    "x2": 169,
-   "y2": 64,
+   "y2": 69,
    "color": "#ffffff",
    "strokeWidth": 2,
    "arrowSides": "none",

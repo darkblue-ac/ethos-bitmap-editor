@@ -15,7 +15,9 @@ MAIN = os.path.join(HERE, '..', 'scripts', 'LiveBild', 'main.lua')
 EXDIR = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, 'fixtures', 'vorlagen')  # Vorlagen mit Beispieltexten
 OUT = '/tmp/livebild_shots'
 FONT = '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
-FONT_PX = {'FONT_XXS': 9, 'FONT_XS': 11, 'FONT_S': 13, 'FONT_STD': 16, 'FONT_L': 20, 'FONT_XL': 26, 'FONT_XXL': 36}
+FONT_PX = {'FONT_XXS': 9, 'FONT_XS': 11, 'FONT_S': 13, 'FONT_STD': 16, 'FONT_L': 20, 'FONT_XL': 26, 'FONT_XXL': 36,
+           'FONT_XS_BOLD': 11, 'FONT_S_BOLD': 13, 'FONT_STD_BOLD': 16, 'FONT_L_BOLD': 20, 'FONT_XL_BOLD': 26}
+FONT_B = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
 
 NOIMG = os.environ.get('NOIMG') == '1'   # 1 = Funke ohne Bildfunktionen simulieren
 fails = []
@@ -42,7 +44,7 @@ class Canvas:
     def __init__(self, w, h):
         self.img = Image.new('RGB', (w, h), (0, 0, 0)); self.d = ImageDraw.Draw(self.img)
         self.col = (255, 255, 255); self.font = 'FONT_STD'; self.w = w; self.h = h; self.texts = []
-    def f(self): return ImageFont.truetype(FONT, FONT_PX[self.font])
+    def f(self): return ImageFont.truetype(FONT_B if self.font.endswith('_BOLD') else FONT, FONT_PX[self.font])
 
 
 def make_runtime(st, srcvals, fm, mname):

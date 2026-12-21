@@ -19,7 +19,7 @@
 -- Werte: die Kennung der Datendatei und der Vorlagenname.
 -- ============================================================
 
-local VERSION = "0.9.10"
+local VERSION = "0.10.0"
 local BASE      = "/scripts/LiveBild/"
 local TPL_DIR   = BASE .. "vorlagen/"
 local DATA_DIR  = BASE .. "modelle/"
@@ -611,7 +611,10 @@ local function ringCircle(cx, cy, r, w)
     end
 end
 
-local FONT_LIST = { "FONT_XXS", "FONT_XS", "FONT_S", "FONT_STD", "FONT_L", "FONT_XL", "FONT_XXL" }
+-- Fette Varianten direkt hinter der normalen Groesse (Stefan 2026-12-21: fetter = besser lesbar).
+-- fontFor nimmt die fette, wenn sie in die Breite passt; fehlt sie in der Firmware, wird sie uebersprungen.
+local FONT_LIST = { "FONT_XXS", "FONT_XS", "FONT_XS_BOLD", "FONT_S", "FONT_S_BOLD", "FONT_STD", "FONT_STD_BOLD",
+    "FONT_L", "FONT_L_BOLD", "FONT_XL", "FONT_XL_BOLD", "FONT_XXL" }
 local function measureFonts(widget)
     widget.fonts = {}
     for _, n in ipairs(FONT_LIST) do
@@ -619,7 +622,7 @@ local function measureFonts(widget)
         if f ~= nil then
             lcd.font(f)
             local _, th = lcd.getTextSize("Ag")
-            widget.fonts[#widget.fonts + 1] = { f = f, h = th, i = #widget.fonts + 1 }
+            widget.fonts[#widget.fonts + 1] = { f = f, h = th, i = #widget.fonts + 1, bold = n:find("_BOLD") ~= nil }
         end
     end
 end
@@ -644,7 +647,10 @@ local function fontFor(widget, el, txt)
             else
                 tw = lcd.getTextSize(txt)
             end
-            if tw <= maxW then return e end
+            -- fett ist von Natur aus ~10 % breiter: ohne feste Breite (mw) etwas mehr Luft erlauben
+            local lim = maxW
+            if e.bold and not el.mw and el.tw then lim = el.tw * 1.32 * S + 2 end
+            if tw <= lim then return e end
         end
     end
     return smallest
