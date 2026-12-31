@@ -5,7 +5,29 @@
  "smoothEdges": true,
  "live": {
   "name": "XETop",
-  "fmt": "XE-Top"
+  "fmt": "XE-Top",
+  "order": [
+   "Schalter 1",
+   "Schalter 2",
+   "Schalter 3",
+   "Schalter 4",
+   "Schalter 5",
+   "Schalter 6",
+   "Taster 1",
+   "Taster 2",
+   "Taster 3",
+   "Taster 4",
+   "Taster 5",
+   "Taster 6",
+   "Poti L1",
+   "Poti R1",
+   "Poti L2",
+   "Poti R2",
+   "Seite L",
+   "Seite R",
+   "Knopf links",
+   "Knopf rechts"
+  ]
  },
  "elements": [
   {

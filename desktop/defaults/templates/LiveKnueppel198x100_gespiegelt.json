@@ -6,7 +6,12 @@
  "live": {
   "name": "KnueppelSp",
   "fmt": "Xlite-Gimbals",
-  "label": "Rechts"
+  "label": "Rechts",
+  "order": [
+   "Taster",
+   "Knüppel hoch/runter",
+   "Knüppel links/rechts"
+  ]
  },
  "elements": [
   {

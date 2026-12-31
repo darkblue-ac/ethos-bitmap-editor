@@ -6,7 +6,13 @@
  "live": {
   "name": "PanelLinks",
   "fmt": "Xlite-Panel",
-  "label": "Links"
+  "label": "Links",
+  "order": [
+   "Schalter oben",
+   "Taster",
+   "Drehgeber",
+   "Schalter unten"
+  ]
  },
  "elements": [
   {

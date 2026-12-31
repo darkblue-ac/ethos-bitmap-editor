@@ -6,7 +6,13 @@
  "live": {
   "name": "PanelRechts",
   "fmt": "Xlite-Panel",
-  "label": "Rechts"
+  "label": "Rechts",
+  "order": [
+   "Schalter oben",
+   "Taster",
+   "Drehgeber",
+   "Schalter unten"
+  ]
  },
  "elements": [
   {

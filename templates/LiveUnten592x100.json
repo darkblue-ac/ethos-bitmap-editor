@@ -5,7 +5,17 @@
  "smoothEdges": true,
  "live": {
   "name": "Unten",
-  "fmt": "XE-Gimbals"
+  "fmt": "XE-Gimbals",
+  "order": [
+   "Drehen L",
+   "Hoch/Runter L",
+   "Links/Rechts L",
+   "Schieber L",
+   "Schieber R",
+   "Drehen R",
+   "Hoch/Runter R",
+   "Links/Rechts R"
+  ]
  },
  "elements": [
   {
