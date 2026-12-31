@@ -89,6 +89,12 @@ scripts/Lay<Key>/main.lua                je Layout ein Ordner, z. B. Key XLITE -
 
   Der Lua-Ordner heißt wie der Layout-Key mit „Lay“ davor und ist damit bei allen Funken mit gleichem Key gleich. Der Bildordner lässt sich pro Funke ändern (Standard `bitmaps/BmpPro`). Kurze Namen sparen Platz im Speicher des BmpPro-Widgets.
 
+## Live-Vorlagen (LiveLabels)
+
+Vorlagen können Schalterstellungen live auf der Funke anzeigen. In den Eigenschaften ordnet **Live** ein Element einem Geber zu (Schalter, Taster oder proportional) und legt seine Rolle fest. **Live-Vorlage für die Funke exportieren (ZIP)** erzeugt ein ZIP für die SD-Karte. Auf der Funke wird dazu das Widget [LiveLabels](https://github.com/darkblue-ac/Ethos_Lua_LiveLabels) gebraucht, das ein eigenes Repo hat. **Mitgelieferte Vorlagen …** öffnet die Vorlagen, die auch im Widget liegen, und kann sie in den Arbeitsordner übernehmen. Unter **Angaben für die Funke** stehen Dateiname, Formatname im Menü (z. B. XE-Top) und Bezeichnung (z. B. Links). So braucht eine neue Funke keine Änderung am Widget.
+
+Die Quellen liegen in `templates/Live*.json`. Nach einer Änderung dort `python3 tools/embed_live.py` ausführen, das aktualisiert Editor und Desktop-App.
+
 ## Projekt speichern/laden
 
 Unabhängig von Templates schreibt **"Projekt speichern (.json)"** den kompletten aktuellen Zustand (Leinwandgröße, Hintergrundfarbe, alle Elemente sowie das Hintergrundbild, falls geladen) in eine einzelne `.json`-Datei; **"Projekt laden"** stellt diesen wieder her. Das ist die allgemeine "meine Arbeit sichern"-Option — unabhängig davon, ob sie an ein Template gebunden ist.

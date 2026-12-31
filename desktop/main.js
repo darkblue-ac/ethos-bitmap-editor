@@ -64,6 +64,28 @@ function copyDefaults(target) {
   }
   fs.mkdirSync(path.join(target, 'models'), { recursive: true });
 }
+function addNewDefaults(target) {
+  const seen = new Set(settings.seenDefaults || []);
+  const first = !settings.seenDefaults;
+  for (const sub of ['templates']) {
+    const src = path.join(DEFAULTS, sub);
+    if (!fs.existsSync(src) || !fs.existsSync(path.join(target, sub))) continue;
+    for (const n of fs.readdirSync(src)) {
+      const key = sub + '/' + n;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const dst = path.join(target, sub, n);
+      // beim ersten Mal nur Live-Vorlagen ergänzen (die gab es vorher nicht), danach alles Neue
+      if (!fs.existsSync(dst) && (!first || n.startsWith('Live'))) fs.copyFileSync(path.join(src, n), dst);
+    }
+  }
+  settings.seenDefaults = [...seen]; saveSettings(settings);
+}
+function markDefaultsSeen() {
+  const seen = new Set(settings.seenDefaults || []);
+  for (const sub of ['templates']) { const src = path.join(DEFAULTS, sub); if (fs.existsSync(src)) for (const n of fs.readdirSync(src)) seen.add(sub + '/' + n); }
+  settings.seenDefaults = [...seen]; saveSettings(settings);
+}
 ipcMain.handle('ws:pick', async (e) => {
   const win = BrowserWindow.fromWebContents(e.sender);
   const r = await dialog.showOpenDialog(win, { title: 'Arbeitsordner wählen', properties: ['openDirectory', 'createDirectory'] });
@@ -76,6 +98,7 @@ ipcMain.handle('ws:pick', async (e) => {
       message: 'Der Ordner ist leer.', detail: 'Sollen die Standard-Vorlagen und die Beispiel-Funken (Tandem XE, X-Lite R2) hineinkopiert werden?' });
     if (r2.response === 0) copyDefaults(settings.folder);
     else for (const sub of ['templates', 'radios', 'models']) fs.mkdirSync(path.join(settings.folder, sub), { recursive: true });
+    markDefaultsSeen();
   }
   return { folder: settings.folder, name: path.basename(settings.folder) };
 });
@@ -84,6 +107,7 @@ ipcMain.handle('ws:createDefault', () => {
   fs.mkdirSync(target, { recursive: true });
   copyDefaults(target);
   settings.folder = target; saveSettings(settings);
+  markDefaultsSeen();
   return { folder: target, name: path.basename(target) };
 });
 ipcMain.handle('ws:reveal', () => { if (settings.folder) shell.openPath(settings.folder); });
@@ -147,6 +171,9 @@ function createWindow() {
 app.whenReady().then(() => {
   settings = loadSettings();
   if (settings.folder && !fs.existsSync(settings.folder)) { delete settings.folder; saveSettings(settings); }
+  // Neue Standard-Vorlagen einer neueren App-Version in den vorhandenen Arbeitsordner ergänzen.
+  // Jede Datei wird nur einmal angeboten: was der Nutzer danach löscht, kommt nicht wieder.
+  if (settings.folder) { try { addNewDefaults(settings.folder); } catch (e) { console.error(e); } }
   protocol.handle('app', (req) => {
     const u = new URL(req.url);
     const f = path.normalize(path.join(APP_DIR, decodeURIComponent(u.pathname)));
