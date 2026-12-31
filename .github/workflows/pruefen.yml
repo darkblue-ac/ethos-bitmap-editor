@@ -1,0 +1,139 @@
+# Prüfen, Desktop-Apps bauen, automatisch mergen, Apps zum Download ablegen.
+# Gleiche Regeln wie in Ethos_Lua_LiveLabels (dort pruefen.yml).
+#
+#   Pull Request   test + bauen; ist alles grün, wird per Squash nach main
+#                  gemergt und der Branch gelöscht.
+#                  Anhalten: PR als Entwurf lassen oder Label „nicht-mergen“.
+#   main           test + bauen + Release v<version aus desktop/package.json>
+#                  mit .dmg und .exe. Bleibt die Version gleich, obwohl sich
+#                  die App geändert hat, werden die Dateien ersetzt.
+#
+# Ein Merge mit dem GITHUB_TOKEN löst keinen Push-Lauf aus. Deshalb startet
+# „zusammenfuehren“ den Lauf auf main selbst (workflow_dispatch darf das).
+name: Prüfen
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pruefen-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Eingebettete Live-Vorlagen sind aktuell
+        # Unterschied: templates/Live*.json geändert, aber embed_live.py nicht ausgeführt
+        run: |
+          python3 tools/embed_live.py
+          git diff --exit-code --stat
+      # Nutzt das Chrome des Runners, kein Browser-Download nötig
+      - run: npm install --no-save --no-package-lock playwright@1
+        env: { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1' }
+      - run: node test/smoke.js
+        env: { BROWSER_CHANNEL: chrome }
+
+  bauen:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            script: dist:mac
+            files: desktop/dist/*.dmg
+          - os: windows-latest
+            script: dist:win
+            files: desktop/dist/*.exe
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - run: npm ci
+      - run: npm run ${{ matrix.script }}
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'   # kein Zertifikat: Mac ad-hoc signiert, Windows unsigniert
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ethos-Bitmap-Editor-${{ runner.os }}
+          path: ${{ matrix.files }}
+          if-no-files-found: error
+
+  zusammenfuehren:
+    needs: [test, bauen]
+    # Nur eigene Branches: Pull Requests aus Forks merged Stefan von Hand
+    if: >-
+      github.event_name == 'pull_request' &&
+      !github.event.pull_request.draft &&
+      github.event.pull_request.base.ref == 'main' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      !contains(github.event.pull_request.labels.*.name, 'nicht-mergen')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      NR: ${{ github.event.pull_request.number }}
+      KOPF: ${{ github.event.pull_request.head.sha }}
+      BRANCH: ${{ github.event.pull_request.head.ref }}
+    steps:
+      # --match-head-commit: Kam während der Prüfung ein neuer Push,
+      # merged erst dessen Lauf
+      - run: |
+          gh pr merge "$NR" --repo "$GITHUB_REPOSITORY" --squash \
+            --match-head-commit "$KOPF"
+      - name: Branch löschen
+        run: gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/$BRANCH" || true
+      - name: Lauf auf main starten
+        run: gh workflow run pruefen.yml --repo "$GITHUB_REPOSITORY" --ref main
+
+  veroeffentlichen:
+    needs: [test, bauen]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/download-artifact@v4
+        with: { path: dist, merge-multiple: true }
+      - name: Apps veröffentlichen
+        run: |
+          version=$(node -p "require('./desktop/package.json').version")
+          tag="v$version"
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" dist/* --target "$GITHUB_SHA" --title "Ethos Bitmap Editor $version" --notes \
+          "**Deutsch:** \`.dmg\` für Mac, \`.exe\` für Windows. Die Apps sind nicht signiert, beim ersten Start: Mac „Dennoch öffnen“ (Systemeinstellungen › Datenschutz & Sicherheit), Windows „Weitere Informationen › Trotzdem ausführen“.
+
+          **English:** \`.dmg\` for Mac, \`.exe\` for Windows. The apps are unsigned, on first start: Mac “Open Anyway” (System Settings › Privacy & Security), Windows “More info › Run anyway”."
+          elif ! git diff --quiet "$tag" HEAD -- pixel-bitmap-designer.html desktop; then
+            gh release upload "$tag" dist/* --clobber
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/$tag" -f sha="$GITHUB_SHA" -F force=true >/dev/null
+            echo "::notice::Apps in $tag ersetzt (Version unverändert)"
+          else
+            echo "::notice::App unverändert, $tag ist aktuell"
+          fi
