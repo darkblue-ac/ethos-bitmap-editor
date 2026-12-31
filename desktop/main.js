@@ -70,7 +70,13 @@ ipcMain.handle('ws:pick', async (e) => {
   if (r.canceled || !r.filePaths[0]) return null;
   settings.folder = r.filePaths[0]; saveSettings(settings);
   const empty = !['templates', 'radios', 'models'].some(s => fs.existsSync(path.join(settings.folder, s)));
-  if (empty) copyDefaults(settings.folder);   // a new, empty folder starts with the standard templates and radios
+  if (empty) {
+    // a new, empty folder: ask whether it should start with the standard templates and example radios
+    const r2 = await dialog.showMessageBox(win, { type: 'question', buttons: ['Mit Standard-Vorlagen', 'Leer lassen'], defaultId: 0, cancelId: 1,
+      message: 'Der Ordner ist leer.', detail: 'Sollen die Standard-Vorlagen und die Beispiel-Funken (Tandem XE, X-Lite R2) hineinkopiert werden?' });
+    if (r2.response === 0) copyDefaults(settings.folder);
+    else for (const sub of ['templates', 'radios', 'models']) fs.mkdirSync(path.join(settings.folder, sub), { recursive: true });
+  }
   return { folder: settings.folder, name: path.basename(settings.folder) };
 });
 ipcMain.handle('ws:createDefault', () => {
