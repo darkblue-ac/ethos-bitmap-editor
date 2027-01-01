@@ -1,4 +1,4 @@
-// Zeichnet mit jedem Werkzeug, kopiert, löscht, exportiert und lädt ein Projekt wieder.
+// Zeichnet mit jedem Werkzeug, kopiert, löscht, exportiert, lädt ein Projekt wieder und exportiert Live-Vorlagen.
 // Aufruf: node test/smoke.js (braucht playwright; BROWSER_CHANNEL=chrome nutzt das installierte Chrome)
 const { chromium } = require('playwright');
 const assert = require('assert');
@@ -87,6 +87,31 @@ const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'smoke-')) + path.sep;
   if(await p2.isVisible('#proj')) await p2.click('#projTop button[data-a="close"]');
   const [dl] = await Promise.all([p2.waitForEvent('download', { timeout: 5000 }).catch(() => null), p2.click('#btnExport')]);
   if (dl) { await dl.saveAs(TMP + 'fallback.bmp'); results.fallbackDownload = dl.suggestedFilename(); } else results.fallbackDownload = 'none';
+
+  // --- Pass 3: Live-Vorlagen exportieren. Ordner und Dateinamen müssen zum Widget MT3D LiveLabels passen,
+  // auch wenn die Vorlage im Arbeitsordner noch den alten deutschen Namen trägt
+  p2.removeAllListeners('dialog');
+  p2.on('dialog', d => d.accept(d.defaultValue()));
+  results.live = {};
+  const vorlagen = path.join(__dirname, '..', 'templates');
+  const ALT = { LiveKnueppel198x100: 'Knueppel', LiveKnueppel198x100_gespiegelt: 'KnueppelSp', LivePanelLinks100x228: 'PanelLinks',
+    LivePanelRechts100x228: 'PanelRechts', LiveUnten592x100: 'Unten', LiveXETop320x240: 'XETop' };
+  for (const [datei, alt] of Object.entries(ALT)) {
+    const doc = JSON.parse(fs.readFileSync(path.join(vorlagen, datei + '.json'), 'utf8'));
+    for (const name of [doc.live.name, alt]) {
+      doc.live.name = name;
+      fs.writeFileSync(TMP + 'live_' + name + '.json', JSON.stringify(doc));
+      await p2.setInputFiles('#fileLoad', TMP + 'live_' + name + '.json');
+      await p2.waitForTimeout(200);
+      const [zip] = await Promise.all([p2.waitForEvent('download', { timeout: 10000 }), p2.click('#liveExport')]);
+      const ziel = TMP + name + '.zip';
+      await zip.saveAs(ziel);
+      // ZIP ist unkomprimiert: Pfade stehen lesbar darin
+      const pfade = fs.readFileSync(ziel).toString('latin1').match(/scripts\/[\w./-]+?\.(?:lua|png)/g);
+      results.live[name] = [...new Set(pfade)].filter(p => p.endsWith('.lua'));
+      assert(pfade.every(p => p.startsWith('scripts/MT3D-LiveLabels/templates/')), 'Ordner: ' + pfade[0]);
+    }
+  }
   await browser.close();
   console.log(JSON.stringify({ results, errors }, null, 2));
 
@@ -101,5 +126,8 @@ const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'smoke-')) + path.sep;
   assert.strictEqual(results.countAfterNew, '0');
   assert.strictEqual(results.countAfterLoad, '5');
   assert.strictEqual(results.fallbackDownload, 'bitmap_320x240.bmp');
+  const neu = { Knueppel: 'StickLeft', KnueppelSp: 'StickRight', PanelLinks: 'PanelLeft', PanelRechts: 'PanelRight', Unten: 'Bottom', XETop: 'XETop' };
+  for (const [alt, n] of Object.entries(neu))
+    for (const name of [alt, n]) assert.deepStrictEqual(results.live[name], [`scripts/MT3D-LiveLabels/templates/${n}.lua`]);
   console.log('ok');
 })().catch(e => { console.error(e); process.exit(1); });

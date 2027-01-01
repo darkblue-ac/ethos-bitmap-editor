@@ -4,7 +4,7 @@
  "bg": "#000000",
  "smoothEdges": true,
  "live": {
-  "name": "Knueppel",
+  "name": "StickLeft",
   "fmt": "Xlite-Gimbals",
   "label": "Links",
   "order": [

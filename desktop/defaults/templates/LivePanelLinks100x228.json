@@ -4,7 +4,7 @@
  "bg": "#000000",
  "smoothEdges": true,
  "live": {
-  "name": "PanelLinks",
+  "name": "PanelLeft",
   "fmt": "Xlite-Panel",
   "label": "Links",
   "order": [

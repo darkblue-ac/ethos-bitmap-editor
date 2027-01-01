@@ -4,7 +4,7 @@
  "bg": "#000000",
  "smoothEdges": true,
  "live": {
-  "name": "PanelRechts",
+  "name": "PanelRight",
   "fmt": "Xlite-Panel",
   "label": "Rechts",
   "order": [
